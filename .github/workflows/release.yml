@@ -4,7 +4,10 @@
 #
 # The tag must match "version" in web-ui/package.json, and CHANGELOG.md must
 # have a part about it: that becomes the text of the release. Nothing is
-# published unless check.yml passes on every system.
+# published unless check.yml passes on every system that is released.
+#
+# macOS is left out until it has been tried: GitHub had no Mac to spare. To add
+# it, set "macos" below to true and expect 6 programs instead of 4.
 #
 # For a trial, add a suffix to both, such as 0.1.0-rc1 and v0.1.0-rc1. It becomes
 # a pre-release: nobody is offered it as an update. Its text comes from the part
@@ -34,6 +37,8 @@ jobs:
   check:
     needs: version
     uses: ./.github/workflows/check.yml
+    with:
+      macos: false
 
   publish:
     needs: check
@@ -54,7 +59,7 @@ jobs:
           merge-multiple: true
       - name: Publish
         run: |
-          [ "$(ls dist | wc -l)" = 6 ]
+          [ "$(ls dist | wc -l)" = 4 ]
           .github/scripts/release-manifest.sh "$VERSION" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION" dist
           .github/scripts/release-notes.sh "${VERSION%%-*}" > notes.md
           case $VERSION in *-*) pre=--prerelease ;; *) pre= ;; esac

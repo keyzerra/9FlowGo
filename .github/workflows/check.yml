@@ -13,6 +13,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      macos:
+        description: Whether macOS is part of it
+        type: boolean
+        default: true
     outputs:
       version:
         description: The version in web-ui/package.json
@@ -43,15 +48,17 @@ jobs:
           path: internal/adapter/inbound/http/webui
           if-no-files-found: error
 
+  # macOS has jobs of its own, with the same steps: GitHub is often out of Macs,
+  # and the other systems need not wait for one.
   test:
     needs: dashboard
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
-    steps:
+    steps: &test
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -64,6 +71,13 @@ jobs:
           path: internal/adapter/inbound/http/webui
       - run: go test ./...
 
+  test-macos:
+    if: ${{ github.ref_type != 'tag' || inputs.macos }}
+    needs: dashboard
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps: *test
+
   build:
     needs: dashboard
     strategy:
@@ -74,19 +88,15 @@ jobs:
           - { os: ubuntu-latest, goos: linux, goarch: arm64, cgo: 0 }
           - { os: windows-latest, goos: windows, goarch: amd64, cgo: 0, ext: .exe }
           - { os: windows-latest, goos: windows, goarch: arm64, cgo: 0, ext: .exe }
-          # The menu bar icon needs cgo, and so a Mac. GitHub's Intel ones build both:
-          # those with Apple silicon are often all taken.
-          - { os: macos-15-intel, goos: darwin, goarch: arm64, cgo: 1, cc: clang -arch arm64 }
-          - { os: macos-15-intel, goos: darwin, goarch: amd64, cgo: 1 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
-    defaults:
+    defaults: &bash
       run:
         shell: bash
-    env:
+    env: &program
       VERSION: ${{ needs.dashboard.outputs.version }}
       FILE: 9flow-go-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}
-    steps:
+    steps: &build
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -121,31 +131,40 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # The menu bar icon needs cgo, and so a Mac. The Intel ones can build both.
+  build-macos:
+    if: ${{ github.ref_type != 'tag' || inputs.macos }}
+    needs: dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, goos: darwin, goarch: arm64, cgo: 1, cc: clang -arch arm64 }
+          - { os: macos-15-intel, goos: darwin, goarch: amd64, cgo: 1 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: *bash
+    env: *program
+    steps: *build
+
   use:
     needs: [dashboard, build]
-    # A program that was not built fails here on its own system only. The check
-    # as a whole still fails, and nothing is released.
-    if: ${{ !cancelled() && needs.dashboard.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: Linux, os: ubuntu-latest }
           - { name: Linux on ARM, os: ubuntu-24.04-arm }
-          - { name: macOS on Apple silicon, os: macos-latest }
-          - { name: macOS on Intel, os: macos-15-intel }
           - { name: Windows, os: windows-latest }
           - { name: Windows on ARM, os: windows-11-arm }
     name: Use it on ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
-    env:
+    defaults: *bash
+    env: &use-env
       VERSION: ${{ needs.dashboard.outputs.version }}
       MSYS_NO_PATHCONV: 1 # Git's bash on Windows would take /CN= for a path
-    steps:
+    steps: &use
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -193,3 +212,18 @@ jobs:
           name: pictures-${{ matrix.os }}
           path: shots
           if-no-files-found: ignore
+
+  use-macos:
+    needs: [dashboard, build-macos]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS on Apple silicon, os: macos-latest }
+          - { name: macOS on Intel, os: macos-15-intel }
+    name: Use it on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: *bash
+    env: *use-env
+    steps: *use

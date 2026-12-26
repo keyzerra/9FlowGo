@@ -14,7 +14,7 @@ First version of 9FlowGo, a rewrite of [9Router](https://github.com/decolua/9rou
 - **Quota Tracker** groups accounts by the quota they have left.
 - **Providers page** shows the ones in use as cards and the rest as a compact catalog.
 - **Console Log** has a tidy view and a raw view that copies exactly as written.
-- **Installers** for Linux, macOS and Windows: one line, checked by checksum, no administrator rights. `9flow-go uninstall` undoes everything.
+- **Installers** for Linux and Windows: one line, checked by checksum, no administrator rights. `9flow-go uninstall` undoes everything. On macOS, build it from source for now.
 - **Command line menu**: `9flow-go` starts the gateway and offers the dashboard, menus for providers, keys, combos and tools, and the system tray.
 - **Updates**: a new version is shown in the dashboard and in the command line menu, and installed when you choose it.
 - **Terminal** opens a shell in the dashboard, and **Battle Model Arena** compares two models side by side.

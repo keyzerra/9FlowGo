@@ -10,7 +10,7 @@ One local endpoint for every AI provider. A single binary with a web dashboard.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f7a57)](LICENSE)
 [![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-2f7a57?logo=go&logoColor=white)](go.mod)
-![Linux, macOS, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-1d3c3a)
+![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Support on Saweria](https://img.shields.io/badge/support-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
 [Quick start](#quick-start) · [Benchmark](#benchmark) · [Configuration](#configuration) · [Changelog](CHANGELOG.md) · [Bahasa Indonesia](README.id.md)
@@ -73,7 +73,7 @@ The gain is in memory and in serving many requests at once. For one person sendi
 
 ### 1. Install
 
-**Linux and macOS**
+**Linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | sh
@@ -85,12 +85,14 @@ curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | 
 irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
 
+**macOS:** there is no ready-made program yet. It follows once it has been tried on a Mac. Until then, build it from source as described below.
+
 The installer picks the file for your computer, compares its checksum, and makes `9flow-go` available in every new terminal. It needs no administrator rights. Later versions can be installed from the menu or the dashboard.
 
 <details>
 <summary>Download by hand, build from source, or uninstall</summary>
 
-**By hand:** the [releases](https://github.com/keyzerra/9FlowGo/releases/latest) hold one file per system. On Linux and macOS, make it executable with `chmod +x`. The files are not signed yet, so Windows and macOS may warn you.
+**By hand:** the [releases](https://github.com/keyzerra/9FlowGo/releases/latest) hold one file per system. On Linux, make it executable with `chmod +x`. The files are not signed yet, so Windows may warn you.
 
 **From source**, with [Go](https://go.dev/dl/) 1.27+, [Node.js](https://nodejs.org/) 22+ and `make`:
 
@@ -230,7 +232,7 @@ make dev-ui               # dashboard with live reload on :20127, beside the bac
 make build                # dashboard and binary
 ```
 
-To publish a version, set it in `web-ui/package.json`, describe it in `CHANGELOG.md`, and push a tag such as `v0.2.0`. GitHub Actions builds the programs for Linux, Windows and macOS, installs and uses them there, and publishes them only if everything works. `v0.2.0-rc1` makes a trial release that nobody is offered as an update.
+To publish a version, set it in `web-ui/package.json`, describe it in `CHANGELOG.md`, and push a tag such as `v0.2.0`. GitHub Actions builds the programs for Linux and Windows, installs and uses them there, and publishes them only if everything works. `v0.2.0-rc1` makes a trial release that nobody is offered as an update.
 
 `.github/scripts/check.py` is that check. It also runs for every change on `main`. What only a person can judge is listed in [docs/pengujian.md](docs/pengujian.md) (in Indonesian).
 

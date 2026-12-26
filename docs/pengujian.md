@@ -3,7 +3,8 @@
 ## Otomatis
 
 `.github/workflows/check.yml` membangun 9FlowGo dan memakainya seperti pengguna baru di Linux, macOS, dan Windows, masing-masing
-pada prosesor biasa dan ARM. Alurnya berjalan setiap ada perubahan di `main`, untuk pull request, dan sebelum setiap rilis.
+pada prosesor biasa dan ARM. Rilis sementara hanya mencakup Linux dan Windows (`macos: false` di `release.yml`), karena
+GitHub belum punya Mac yang kosong. Alurnya berjalan setiap ada perubahan di `main`, untuk pull request, dan sebelum setiap rilis.
 Bisa juga dijalankan sendiri dari halaman *Actions → Check → Run workflow*.
 
 Yang diperiksa `.github/scripts/check.py`, berurutan:
@@ -26,10 +27,10 @@ dibutuhkannya tertulis di awal skrip.
 
 ## Oleh orang
 
-Yang ini tidak bisa dinilai mesin. Mintalah satu pengguna Windows dan satu pengguna Mac mencoba rilis percobaan
+Yang ini tidak bisa dinilai mesin. Mintalah satu pengguna Windows mencoba rilis percobaan, dan satu pengguna Mac setelah macOS ikut dirilis
 (`v0.1.0-rc1`), sekitar 10 menit. Selama belum ada rilis biasa, versinya harus disebut saat memasang.
 
-macOS, di Terminal:
+Linux, dan macOS nanti, di terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | FLOWGO_VERSION=0.1.0-rc1 sh

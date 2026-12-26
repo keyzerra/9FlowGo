@@ -10,7 +10,7 @@ Satu alamat lokal untuk semua provider AI. Satu file program, lengkap dengan das
 
 [![Lisensi: MIT](https://img.shields.io/badge/lisensi-MIT-2f7a57)](LICENSE)
 [![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-2f7a57?logo=go&logoColor=white)](go.mod)
-![Linux, macOS, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-1d3c3a)
+![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Dukung di Saweria](https://img.shields.io/badge/dukung-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
 [Mulai cepat](#mulai-cepat) · [Benchmark](#benchmark) · [Pengaturan](#pengaturan) · [Catatan versi](CHANGELOG.md) · [English](README.md)
@@ -73,7 +73,7 @@ Keunggulannya ada pada memori dan saat melayani banyak permintaan sekaligus. Unt
 
 ### 1. Pasang
 
-**Linux dan macOS**
+**Linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | sh
@@ -85,12 +85,14 @@ curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | 
 irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
 
+**macOS:** program siap pakainya belum ada, dan menyusul setelah dicoba di Mac. Sementara itu, bangun dari kode sumber seperti dijelaskan di bawah.
+
 Skrip ini memilih file yang cocok untuk komputer Anda, memeriksa checksum-nya, dan membuat `9flow-go` bisa dipanggil di setiap terminal baru. Tidak perlu hak administrator. Versi berikutnya bisa dipasang dari menu atau dashboard.
 
 <details>
 <summary>Unduh sendiri, bangun dari kode sumber, atau hapus</summary>
 
-**Unduh sendiri:** halaman [rilis](https://github.com/keyzerra/9FlowGo/releases/latest) berisi satu file untuk tiap sistem. Di Linux dan macOS, beri izin dengan `chmod +x`. File-nya belum ditandatangani, jadi Windows dan macOS bisa menampilkan peringatan.
+**Unduh sendiri:** halaman [rilis](https://github.com/keyzerra/9FlowGo/releases/latest) berisi satu file untuk tiap sistem. Di Linux, beri izin dengan `chmod +x`. File-nya belum ditandatangani, jadi Windows bisa menampilkan peringatan.
 
 **Dari kode sumber**, dengan [Go](https://go.dev/dl/) 1.27+, [Node.js](https://nodejs.org/) 22+, dan `make`:
 
@@ -230,7 +232,7 @@ make dev-ui               # dashboard dengan muat ulang otomatis di :20127, di s
 make build                # dashboard dan program
 ```
 
-Untuk merilis versi, ubah nomornya di `web-ui/package.json`, jelaskan di `CHANGELOG.md`, lalu push tag seperti `v0.2.0`. GitHub Actions membuat program untuk Linux, Windows, dan macOS, memasang dan memakainya di sana, lalu menerbitkannya hanya kalau semuanya berfungsi. `v0.2.0-rc1` membuat rilis percobaan yang tidak ditawarkan sebagai update.
+Untuk merilis versi, ubah nomornya di `web-ui/package.json`, jelaskan di `CHANGELOG.md`, lalu push tag seperti `v0.2.0`. GitHub Actions membuat program untuk Linux dan Windows, memasang dan memakainya di sana, lalu menerbitkannya hanya kalau semuanya berfungsi. `v0.2.0-rc1` membuat rilis percobaan yang tidak ditawarkan sebagai update.
 
 Pemeriksaan itu ada di `.github/scripts/check.py`, dan juga berjalan untuk setiap perubahan di `main`. Yang hanya bisa dinilai orang ada di [docs/pengujian.md](docs/pengujian.md).
 

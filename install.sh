@@ -94,6 +94,9 @@ install() {
   say "Downloading 9FlowGo for $os $arch…"
   fetch "$from/SHA256SUMS" "$tmp/sums" || fail "cannot get $from/SHA256SUMS. Is there a release yet, and are you online?"
   want=$(awk -v f="$file" '$2 == f { print $1 }' "$tmp/sums")
+  if [ -z "$want" ] && [ "$os" = darwin ]; then
+    fail "this release has no build for macOS yet. Until then you can build it from source: https://github.com/keyzerra/9FlowGo#1-install"
+  fi
   [ -n "$want" ] || fail "this release has no build for $os $arch"
   fetch "$from/$file" "$tmp/9flow-go" || fail "cannot download $from/$file"
   [ "$(checksum "$tmp/9flow-go")" = "$want" ] || fail "the download is damaged: its checksum is wrong. Nothing was installed. Please try again"
