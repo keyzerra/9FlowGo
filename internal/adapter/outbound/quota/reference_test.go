@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -171,6 +172,12 @@ func TestQuotaMatches9router(t *testing.T) {
 				}
 				slices.Sort(out) // some are sent at the same time
 				return out
+			}
+			// The reference was recorded on Linux; Google is told the real platform.
+			for i := range c.Requests {
+				b, _ := base64.StdEncoding.DecodeString(c.Requests[i].Body)
+				b = bytes.Replace(b, []byte(`"platform":3`), fmt.Appendf(nil, `"platform":%d`, platformEnum()), 1)
+				c.Requests[i].Body = base64.StdEncoding.EncodeToString(b)
 			}
 			if a, b := key(c.Requests), key(seen); !slices.Equal(a, b) {
 				t.Errorf("requests\n want %s\n got  %s", strings.Join(a, "\n      "), strings.Join(b, "\n      "))

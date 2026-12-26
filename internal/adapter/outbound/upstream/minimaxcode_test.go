@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -117,6 +118,9 @@ func fakeBroker(t *testing.T, dir string, answer func(req map[string]any) any) {
 }
 
 func TestMiniMaxCodeLease(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in broker listens on a unix socket, not a named pipe")
+	}
 	dir, err := os.MkdirTemp("", "mm") // short path: unix sockets cap it
 	if err != nil {
 		t.Fatal(err)

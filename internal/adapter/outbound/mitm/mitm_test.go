@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -45,7 +46,7 @@ func TestServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fi, _ := os.Stat(dir.rootKey()); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(dir.rootKey()); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
 		t.Errorf("CA key mode %v", fi.Mode())
 	}
 	up := &fakeUpstream{}

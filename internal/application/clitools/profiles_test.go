@@ -1,7 +1,7 @@
 package clitools
 
 import (
-	"path"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -14,7 +14,7 @@ func (d dirMem) List(dir string) ([]string, map[string]bool, error) {
 	dirs := map[string]bool{}
 	var names []string
 	for p := range d.m {
-		rest, ok := strings.CutPrefix(p, dir+"/")
+		rest, ok := strings.CutPrefix(p, filepath.ToSlash(dir)+"/")
 		if !ok {
 			continue
 		}
@@ -31,7 +31,7 @@ func (d dirMem) List(dir string) ([]string, map[string]bool, error) {
 	return names, dirs, nil
 }
 
-func (d dirMem) Remove(p string) error { delete(d.m, p); return nil }
+func (d dirMem) Remove(p string) error { delete(d.m, filepath.ToSlash(p)); return nil }
 
 func TestCodexProfiles(t *testing.T) {
 	s, f := newSvc()
@@ -80,7 +80,7 @@ func TestHermesProfiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	st, _ := ws.Status("hermes")
-	if st.ConfigPath != path.Join("/h/.hermes/profiles/work", "config.yaml") {
+	if st.ConfigPath != filepath.FromSlash("/h/.hermes/profiles/work/config.yaml") {
 		t.Fatalf("profile config path: %s", st.ConfigPath)
 	}
 	if _, err := s.ForHermesProfile("../x"); err == nil {

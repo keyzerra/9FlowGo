@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -28,7 +29,7 @@ func TestSessionFilesAndRedaction(t *testing.T) {
 	if strings.Contains(string(c), "SECRET-SIG") || strings.Contains(string(p), "ENC") || !strings.Contains(string(p), "[DONE]") {
 		t.Fatalf("redaction failed:\n%s\n%s", c, p)
 	}
-	if info, _ := os.Stat(filepath.Join(dir, "1_req_client.json")); info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(filepath.Join(dir, "1_req_client.json")); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("mode = %v", info.Mode())
 	}
 	for i := 0; i < 4; i++ {

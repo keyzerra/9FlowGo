@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 )
@@ -54,7 +55,7 @@ func TestApplyVerifiesAndReplaces(t *testing.T) {
 	if b, _ := os.ReadFile(exe); string(b) != "new binary" {
 		t.Fatal("binary not replaced")
 	}
-	if st, _ := os.Stat(exe); st.Mode().Perm()&0o100 == 0 {
+	if st, _ := os.Stat(exe); runtime.GOOS != "windows" && st.Mode().Perm()&0o100 == 0 {
 		t.Fatal("must stay executable")
 	}
 

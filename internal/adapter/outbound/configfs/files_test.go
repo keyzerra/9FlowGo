@@ -3,6 +3,7 @@ package configfs
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -15,7 +16,7 @@ func TestWriteBackupModeAndSymlink(t *testing.T) {
 	if err := f.Write(p, []byte("one")); err != nil {
 		t.Fatal(err)
 	}
-	if fi, _ := os.Stat(p); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(p); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
 		t.Fatalf("new config must be 0600, got %v", fi.Mode().Perm())
 	}
 	if _, err := os.Stat(p + BackupSuffix); !os.IsNotExist(err) {
@@ -29,7 +30,7 @@ func TestWriteBackupModeAndSymlink(t *testing.T) {
 	if b, _ := os.ReadFile(p + BackupSuffix); string(b) != "one" {
 		t.Fatalf("backup must hold the original, got %q", b)
 	}
-	if fi, _ := os.Stat(p); fi.Mode().Perm() != 0o640 {
+	if fi, _ := os.Stat(p); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o640 {
 		t.Fatalf("mode must be kept, got %v", fi.Mode().Perm())
 	}
 

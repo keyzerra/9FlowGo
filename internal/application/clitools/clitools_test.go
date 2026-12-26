@@ -2,15 +2,20 @@ package clitools
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
+// memFiles is keyed by paths with slashes, on Windows too.
 type memFiles struct{ m map[string][]byte }
 
-func (f *memFiles) Read(p string) ([]byte, bool, error) { b, ok := f.m[p]; return b, ok, nil }
-func (f *memFiles) Write(p string, b []byte) error      { f.m[p] = b; return nil }
-func (f *memFiles) OnPath(string) bool                  { return false }
+func (f *memFiles) Read(p string) ([]byte, bool, error) {
+	b, ok := f.m[filepath.ToSlash(p)]
+	return b, ok, nil
+}
+func (f *memFiles) Write(p string, b []byte) error { f.m[filepath.ToSlash(p)] = b; return nil }
+func (f *memFiles) OnPath(string) bool             { return false }
 
 func newSvc() (*Service, *memFiles) {
 	f := &memFiles{m: map[string][]byte{}}
@@ -95,7 +100,7 @@ func TestOpenCodeDroidCrush(t *testing.T) {
 		if !st.Configured || len(st.Models) != 2 || st.BaseURL != "http://localhost:20128/v1" {
 			t.Fatalf("%s status: %+v", id, st)
 		}
-		if !strings.Contains(string(f.m[st.ConfigPath]), "sk-default") {
+		if !strings.Contains(string(f.m[filepath.ToSlash(st.ConfigPath)]), "sk-default") {
 			t.Fatalf("%s: default key must be used when none sent", id)
 		}
 		st, err = s.Reset(id)

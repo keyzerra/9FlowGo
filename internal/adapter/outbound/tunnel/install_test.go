@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -50,7 +51,7 @@ func TestCloudflaredInstallerVerifiesChecksum(t *testing.T) {
 				if err != nil || res.Path != in.Path() || statErr != nil {
 					t.Fatalf("install: %v %v", err, statErr)
 				}
-				if st, _ := os.Stat(in.Path()); st.Mode().Perm()&0o100 == 0 {
+				if st, _ := os.Stat(in.Path()); runtime.GOOS != "windows" && st.Mode().Perm()&0o100 == 0 {
 					t.Fatal("binary must be executable")
 				}
 				return

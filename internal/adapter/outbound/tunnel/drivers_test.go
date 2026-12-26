@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -26,6 +27,10 @@ func TestParseQuickTunnelURL(t *testing.T) {
 
 // fakeBinary writes an executable shell script and returns its path.
 func fakeBinary(t *testing.T, script string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in is a shell script")
+	}
 	dir := t.TempDir()
 	p := filepath.Join(dir, "cloudflared")
 	if err := os.WriteFile(p, []byte("#!/bin/sh\n"+script), 0o700); err != nil {
