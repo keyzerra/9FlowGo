@@ -1,4 +1,4 @@
-# v0.1.0 (Unreleased)
+# v0.1.0 (2026-12-27)
 
 First version of 9FlowGo, a rewrite of [9Router](https://github.com/decolua/9router) in Go.
 
