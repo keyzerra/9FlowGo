@@ -74,9 +74,10 @@ jobs:
           - { os: ubuntu-latest, goos: linux, goarch: arm64, cgo: 0 }
           - { os: windows-latest, goos: windows, goarch: amd64, cgo: 0, ext: .exe }
           - { os: windows-latest, goos: windows, goarch: arm64, cgo: 0, ext: .exe }
-          # The menu bar icon needs cgo, and so a Mac.
-          - { os: macos-latest, goos: darwin, goarch: arm64, cgo: 1 }
-          - { os: macos-latest, goos: darwin, goarch: amd64, cgo: 1, cc: clang -arch x86_64 }
+          # The menu bar icon needs cgo, and so a Mac. GitHub's Intel ones build both:
+          # those with Apple silicon are often all taken.
+          - { os: macos-15-intel, goos: darwin, goarch: arm64, cgo: 1, cc: clang -arch arm64 }
+          - { os: macos-15-intel, goos: darwin, goarch: amd64, cgo: 1 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -122,6 +123,9 @@ jobs:
 
   use:
     needs: [dashboard, build]
+    # A program that was not built fails here on its own system only. The check
+    # as a whole still fails, and nothing is released.
+    if: ${{ !cancelled() && needs.dashboard.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
