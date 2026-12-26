@@ -9,11 +9,12 @@ import (
 
 func TestOpenClawAgentDirModels(t *testing.T) {
 	s, f := newSvc()
-	coderDir := "/h/agents/coder"
 	if runtime.GOOS == "windows" {
-		coderDir = "C:" + coderDir // absolute only with a drive
+		s.Env.Home = "C:/h" // absolute only with a drive
 	}
-	f.m["/h/.openclaw/openclaw.json"] = []byte(`{"agents":{"list":[
+	home := s.Env.Home
+	coderDir := home + "/agents/coder"
+	f.m[home+"/.openclaw/openclaw.json"] = []byte(`{"agents":{"list":[
 		{"id":"coder","agentDir":"` + coderDir + `"},
 		{"id":"writer","agentDir":"~/agents/writer"},
 		{"id":"nodir"}]}}`)
@@ -37,7 +38,7 @@ func TestOpenClawAgentDirModels(t *testing.T) {
 		r.API != "openai-completions" || len(r.Models) != 1 || r.Models[0].ID != "gh/gpt-5" || r.Models[0].Name != "gpt-5" {
 		t.Fatalf("coder models.json: %s", f.m[coderDir+"/models.json"])
 	}
-	if _, ok := f.m["/h/agents/writer/models.json"]; !ok {
+	if _, ok := f.m[home+"/agents/writer/models.json"]; !ok {
 		t.Fatal("~/ agentDir not expanded")
 	}
 	var models []string
