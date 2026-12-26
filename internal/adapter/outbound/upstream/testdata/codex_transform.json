@@ -1,0 +1,696 @@
+[
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": "hi"
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "hi"
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": ""
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "..."
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": [],
+   "instructions": "X",
+   "temperature": 1,
+   "max_output_tokens": 5,
+   "user": "u"
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "..."
+      }
+     ]
+    }
+   ],
+   "instructions": "X",
+   "stream": true,
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-5.5-high",
+  "body": {
+   "model": "gpt-5.5-high",
+   "input": [
+    {
+     "role": "system",
+     "content": "s"
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "q"
+      }
+     ],
+     "id": "msg_1"
+    },
+    "rs_abc",
+    {
+     "type": "item_reference",
+     "id": "rs_1"
+    }
+   ],
+   "service_tier": "fast"
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "role": "developer",
+     "content": "s"
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "q"
+      }
+     ]
+    }
+   ],
+   "service_tier": "priority",
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "high",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-6.3-astra",
+  "body": {
+   "model": "gpt-6.3-astra",
+   "input": [
+    {
+     "role": "user",
+     "content": "a"
+    }
+   ],
+   "reasoning": {
+    "effort": "persistent"
+   },
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": " f ",
+      "description": "d",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "pattern": {
+         "type": "string",
+         "pattern": "^\\p{L}+$"
+        },
+        "u": {
+         "type": "array",
+         "uniqueItems": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "bogus"
+    }
+   ]
+  },
+  "want": {
+   "model": "gpt-6.3-astra",
+   "input": [
+    {
+     "type": "additional_tools",
+     "role": "developer",
+     "tools": [
+      {
+       "type": "function",
+       "name": "f",
+       "description": "d",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "pattern": {
+          "type": "string"
+         },
+         "u": {
+          "type": "array"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "message",
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "<<DEFAULT>>"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "a"
+    }
+   ],
+   "reasoning": {
+    "effort": "disabled",
+    "context": "all_turns"
+   },
+   "tools": null,
+   "stream": true,
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "instructions": "",
+   "tool_choice": "auto",
+   "parallel_tool_calls": false,
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-6.3-astra[1m]",
+  "body": {
+   "model": "gpt-6.3-astra[1m]",
+   "input": "x",
+   "reasoning_effort": "none"
+  },
+  "want": {
+   "model": "gpt-6.3-astra",
+   "input": [
+    {
+     "type": "additional_tools",
+     "role": "developer",
+     "tools": []
+    },
+    {
+     "type": "message",
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "<<DEFAULT>>"
+      }
+     ]
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "x"
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "instructions": "",
+   "tools": null,
+   "tool_choice": "auto",
+   "parallel_tool_calls": false,
+   "reasoning": {
+    "effort": "low",
+    "context": "all_turns"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-6.2-sol",
+  "body": {
+   "model": "gpt-6.2-sol",
+   "input": "x",
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ],
+   "tool_choice": {
+    "type": "function",
+    "name": "zz"
+   }
+  },
+  "want": {
+   "model": "gpt-6.2-sol",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "x"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ],
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-6.2-sol",
+  "body": {
+   "model": "gpt-6.2-sol",
+   "input": [
+    {
+     "type": "additional_tools",
+     "role": "developer",
+     "tools": [
+      {
+       "type": "web_search"
+      },
+      {
+       "type": "function",
+       "name": "g",
+       "parameters": {
+        "type": "object"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "x"
+    }
+   ],
+   "tools": []
+  },
+  "want": {
+   "model": "gpt-6.2-sol",
+   "input": [
+    {
+     "role": "user",
+     "content": "x"
+    }
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    },
+    {
+     "type": "function",
+     "name": "g",
+     "parameters": {
+      "type": "object"
+     }
+    }
+   ],
+   "stream": true,
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-6.2-sol",
+  "body": {
+   "model": "gpt-6.2-sol",
+   "input": "x",
+   "reasoning": {
+    "effort": "ultra"
+   },
+   "parallel_tool_calls": true,
+   "_autoCodexWebSearch": true
+  },
+  "want": {
+   "model": "gpt-6.2-sol",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "x"
+      }
+     ]
+    }
+   ],
+   "reasoning": {
+    "effort": "max",
+    "summary": "auto"
+   },
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ],
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1",
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ },
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": "x",
+   "reasoning": {
+    "effort": "max",
+    "summary": "detailed"
+   },
+   "parallel_tool_calls": true,
+   "include": [
+    "a"
+   ],
+   "prompt_cache_key": "pk"
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "x"
+      }
+     ]
+    }
+   ],
+   "reasoning": {
+    "effort": "xhigh",
+    "summary": "detailed"
+   },
+   "include": [
+    "a",
+    "reasoning.encrypted_content"
+   ],
+   "prompt_cache_key": "pk",
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false
+  }
+ },
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "reasoning",
+     "id": "rs_1",
+     "encrypted_content": "bad",
+     "summary": [
+      {
+       "type": "summary_text",
+       "text": "s"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "t"
+      },
+      {
+       "type": "output_text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "fc_1",
+     "call_id": "c1",
+     "name": "f",
+     "arguments": "{}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "c1",
+     "output": "o"
+    }
+   ],
+   "reasoning": {
+    "effort": "none"
+   }
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "reasoning",
+     "summary": [
+      {
+       "type": "summary_text",
+       "text": "s"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "call_id": "c1",
+     "name": "f",
+     "arguments": "{}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "c1",
+     "output": "o"
+    }
+   ],
+   "reasoning": {
+    "effort": "none",
+    "summary": "auto"
+   },
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "ws-1"
+  }
+ },
+ {
+  "model": "gpt-5.5",
+  "body": {
+   "model": "gpt-5.5",
+   "input": "x",
+   "tools": [
+    {
+     "type": "namespace",
+     "name": "ns",
+     "tools": [
+      {
+       "name": "q",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "a": {
+          "pattern": "(?=x)"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "custom",
+     "name": "apply_patch"
+    },
+    {
+     "type": "function",
+     "name": "s",
+     "strict": false
+    }
+   ],
+   "tool_choice": {
+    "type": "function",
+    "name": "q"
+   }
+  },
+  "headers": {
+   "session_id": "sess-client"
+  },
+  "want": {
+   "model": "gpt-5.5",
+   "input": [
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "x"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "namespace",
+     "name": "ns",
+     "tools": [
+      {
+       "name": "q",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "a": {}
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "custom",
+     "name": "apply_patch"
+    },
+    {
+     "type": "function",
+     "name": "s",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     },
+     "strict": false
+    }
+   ],
+   "tool_choice": {
+    "type": "function",
+    "name": "q"
+   },
+   "stream": true,
+   "instructions": "<<DEFAULT>>",
+   "store": false,
+   "prompt_cache_key": "sess-client",
+   "reasoning": {
+    "effort": "low",
+    "summary": "auto"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  }
+ }
+]

@@ -1,0 +1,1115 @@
+{
+ "alitp-intl": {
+  "transports": [
+   {
+    "format": "claude",
+    "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages",
+    "urlSuffix": "",
+    "auth": "bearer",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   },
+   {
+    "format": "openai",
+    "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {}
+ },
+ "deeprelay": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.deeprelay.ai/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.deeprelay.ai/v1/messages",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://api.deeprelay.ai/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {}
+ },
+ "deepseek": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.deepseek.com/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.deepseek.com/anthropic/v1/messages",
+    "urlSuffix": "",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {}
+ },
+ "glm": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.z.ai/api/coding/paas/v4/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.z.ai/api/anthropic/v1/messages",
+    "urlSuffix": "?beta=true",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {}
+ },
+ "kimi": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.kimi.com/coding/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.kimi.com/coding/v1/messages",
+    "urlSuffix": "?beta=true",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://api.kimi.com/coding/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {}
+ },
+ "minimax-cn": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.minimaxi.com/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.minimaxi.com/anthropic/v1/messages",
+    "urlSuffix": "?beta=true",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {
+   "MiniMax-M3": {
+    "targetFormat": "claude"
+   },
+   "MiniMax-M4": {
+    "targetFormat": "claude"
+   },
+   "MiniMax-M4-Highspeed": {
+    "targetFormat": "claude"
+   },
+   "DeepSeek-Flash": {
+    "targetFormat": "claude"
+   }
+  }
+ },
+ "minimax": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.minimax.io/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.minimax.io/anthropic/v1/messages",
+    "urlSuffix": "?beta=true",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {
+   "MiniMax-M3": {
+    "targetFormat": "claude"
+   },
+   "MiniMax-M4": {
+    "targetFormat": "claude"
+   },
+   "MiniMax-M4-Highspeed": {
+    "targetFormat": "claude"
+   },
+   "DeepSeek-Flash": {
+    "targetFormat": "claude"
+   }
+  }
+ },
+ "muse": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.meta.ai/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://api.meta.ai/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {
+   "muse-spark-1.3": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-ember-1.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-ember-1.0": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-wonder-1.0": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.2": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.3-contributor": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.2-contributor": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   }
+  }
+ },
+ "opencode-go": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://opencode.ai/inference/go/anthropic/v1/messages",
+    "urlSuffix": "",
+    "auth": "x-api-key"
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {
+   "deepseek-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "step-5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.4": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "minimax-m4": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen4-max": {
+    "supportedFormats": [
+     "claude"
+    ],
+    "targetFormat": "claude"
+   },
+   "deepseek-v4.1-flash-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k3.1-pro-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.2": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.1": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.7-code": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.6": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k3.1-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "deepseek-v4-pro": {
+    "supportedFormats": [
+     "openai",
+     "claude",
+     "openai-responses"
+    ]
+   },
+   "deepseek-v4-flash": {
+    "supportedFormats": [
+     "openai",
+     "claude",
+     "openai-responses"
+    ]
+   },
+   "deepseek-v4-flash-vision-exp": {
+    "supportedFormats": [
+     "openai",
+     "claude",
+     "openai-responses"
+    ]
+   },
+   "deepseek-v4.1-flash": {
+    "supportedFormats": [
+     "openai",
+     "claude",
+     "openai-responses"
+    ]
+   },
+   "longcat-2.0": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.6-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.6-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.5-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2-omni": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "minimax-m3": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "minimax-m2.7": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "minimax-m2.5": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "space-bunny-free": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.8-max": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.8-flash": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.7-max": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.7-plus": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.6-plus": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "qwen3.5-plus": {
+    "supportedFormats": [
+     "openai",
+     "claude"
+    ]
+   },
+   "hy4-preview": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "hy3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "hy3-preview": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "omen-alpha": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "grok-4.7": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-4.6": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-4.5": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.6-luna": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-6-luna": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-ember-1.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.2-contributor": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.3-contributor": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "claude-haiku-5-5": {
+    "supportedFormats": [
+     "claude"
+    ],
+    "targetFormat": "claude"
+   }
+  }
+ },
+ "opencode-zen": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://opencode.ai/zen/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://opencode.ai/zen/v1/messages",
+    "urlSuffix": "",
+    "auth": "x-api-key"
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://opencode.ai/zen/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {
+   "claude-fable-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-opus-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-opus-4-8": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-opus-4-7": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-opus-4-6": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-opus-4-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-sonnet-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-sonnet-4-6": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-sonnet-4-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-sonnet-4": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "claude-haiku-4-5": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "gemini-3.6-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3.8-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3.7-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3.5-flash-lite": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3.5-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3.1-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gemini-3-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "gpt-6-astra": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-6.3-astra": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-ember-1.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-4.7": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.6-sol": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.6-terra": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.6-luna": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.5": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.5-pro": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.4": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.4-pro": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.4-mini": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.4-nano": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.3-codex-spark": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.3-codex": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.2": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.2-codex": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.1-codex-max": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.1-codex": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5.1-codex-mini": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5-codex": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "gpt-5-nano": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-build-0.1": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-4.6": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "grok-4.5": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.3": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.2": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "qwen3.6-plus": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "qwen3.5-plus": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "amazon-ergo-1.0": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "deepseek-v4.1-flash-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k3.1-pro-fast": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "deepseek-v4-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "deepseek-v4-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "deepseek-v4-flash-vision-exp": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.2": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5.1": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "glm-5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "minimax-m3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "minimax-m2.7": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "minimax-m2.5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k3": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.7-code": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.6": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "kimi-k2.5": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "big-pickle": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "union-alpha": {
+    "supportedFormats": [
+     "claude"
+    ]
+   },
+   "deepseek-v4-flash-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.6-flash-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.5-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "ling-3.0-flash-fin-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "nemotron-3-ultra-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "nemotron-3.5-lightning-free": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "muse-spark-1.3-contributor-free": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   },
+   "muse-spark-1.2-contributor-free": {
+    "supportedFormats": [
+     "openai-responses"
+    ],
+    "targetFormat": "openai-responses"
+   }
+  }
+ },
+ "opendesign-go": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://amr-link.open-design.ai/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://amr-link.open-design.ai/v1/messages",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://amr-link.open-design.ai/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {}
+ },
+ "qwencloud": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1/messages",
+    "urlSuffix": "",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   },
+   {
+    "format": "openai-responses",
+    "baseUrl": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/responses",
+    "urlSuffix": "",
+    "auth": "bearer"
+   }
+  ],
+  "models": {}
+ },
+ "xiaomi-mimo": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "https://api.xiaomimimo.com/v1/chat/completions",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "https://api.xiaomimimo.com/anthropic/v1/messages",
+    "urlSuffix": "",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {
+   "mimo-v2.6-pro": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.6-flash": {
+    "supportedFormats": [
+     "openai"
+    ]
+   },
+   "mimo-v2.6-pro-ultraspeed": {
+    "supportedFormats": [
+     "openai"
+    ]
+   }
+  }
+ },
+ "xiaomi-tokenplan": {
+  "transports": [
+   {
+    "format": "openai",
+    "baseUrl": "",
+    "urlSuffix": "",
+    "auth": "bearer"
+   },
+   {
+    "format": "claude",
+    "baseUrl": "",
+    "urlSuffix": "",
+    "auth": "x-api-key",
+    "headers": {
+     "Anthropic-Version": "2023-06-01",
+     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+    }
+   }
+  ],
+  "models": {}
+ }
+}

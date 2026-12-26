@@ -1,0 +1,27 @@
+{
+ "codePrefix": "sk-kimi-",
+ "platformBase": "https://api.moonshot.ai",
+ "endpoints": {
+  "openai": "https://api.moonshot.ai/v1/chat/completions",
+  "claude": "https://api.moonshot.ai/anthropic/v1/messages",
+  "openai-responses": "https://api.moonshot.ai/v1/responses"
+ },
+ "platformKeys": {
+  "sk-kimi-abc": false,
+  "sk-abc": true,
+  "": false,
+  "kimi": true,
+  "sk-kimi-": false,
+  "SK-KIMI-x": true
+ },
+ "headerKeys": [
+  "X-Msh-Device-Id",
+  "X-Msh-Device-Model",
+  "X-Msh-Device-Name",
+  "X-Msh-Platform",
+  "X-Msh-Version"
+ ],
+ "headerPlatform": "9router",
+ "headerDeviceId": "dev-1",
+ "headerFallbackPrefix": "kimi-"
+}

@@ -1,0 +1,2488 @@
+{
+ "checksums": [
+  {
+   "machineId": "mid",
+   "nowMs": 0,
+   "checksum": "paaoq6-0mid"
+  },
+  {
+   "machineId": "",
+   "nowMs": 1000000,
+   "checksum": "paWnqq60"
+  },
+  {
+   "machineId": "abc123",
+   "nowMs": 1766000000000,
+   "checksum": "VygqM8W6abc123"
+  },
+  {
+   "machineId": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "nowMs": 1700123456789,
+   "checksum": "VFBSTsPdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  {
+   "machineId": "x",
+   "nowMs": 999999,
+   "checksum": "paaoq6-0x"
+  },
+  {
+   "machineId": "y",
+   "nowMs": 4294967296000000,
+   "checksum": "paaoq6-0y"
+  }
+ ],
+ "hashes": [
+  {
+   "input": "",
+   "plain": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "salted": "0253bb653d79bfeac884801b8c5746abb1b882d162be91ce26955c21651f88ed",
+   "sessionId": "4ebd0208-8328-5d69-8c44-ec50939c0967"
+  },
+  {
+   "input": "tok",
+   "plain": "1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62",
+   "salted": "7f29cdcd46558d7317f7dbf5dc13981a61c6e3e1ebb536eef0fa3d9b1d5091ef",
+   "sessionId": "59eb2843-612f-503a-8ceb-68918ca1801e"
+  },
+  {
+   "input": "héllo 🌊",
+   "plain": "092d35c32fe9f614a7b11d644eec961dcff611225da35fdeb366a3482c61a8d0",
+   "salted": "30d494f98141f3d2a0fd79363eea882ebed3c5411c016d7f956adbc617ad7501",
+   "sessionId": "4945e302-a7ca-5ce7-b933-3a59df94dc53"
+  },
+  {
+   "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "plain": "9835fa6bf4e20a9b9ea812506302e98982721a6cf8d2cae67af57129bf21ae90",
+   "salted": "b63b02ae4c7d6849039314b1a0cbe739a43161067038ae23738f9da368dc99f6",
+   "sessionId": "39aaf90c-2a5a-5781-93dc-08baea928201"
+  }
+ ],
+ "headers": [
+  {
+   "accessToken": "jwt.body.sig",
+   "machineId": "mid-1",
+   "ghostMode": true,
+   "nowMs": 1766000000000,
+   "headers": {
+    "authorization": "Bearer jwt.body.sig",
+    "connect-accept-encoding": "gzip",
+    "connect-protocol-version": "1",
+    "content-type": "application/connect+proto",
+    "user-agent": "connect-es/1.6.1",
+    "x-client-key": "f8a26b0722146da093785d6564ef0e355790bf0d1dca9bcc38608e335051ebe3",
+    "x-cursor-checksum": "VygqM8W6mid-1",
+    "x-cursor-client-version": "3.12.17",
+    "x-cursor-client-commit": "0fb762053c34788bb7760d5673f8a6d4c8589d50",
+    "x-cursor-client-type": "ide",
+    "x-cursor-client-device-type": "desktop",
+    "x-ghost-mode": "true",
+    "x-session-id": "75afa08f-3f6d-5443-b417-d26683fcb522"
+   }
+  },
+  {
+   "accessToken": "user_01::jwt.body.sig",
+   "machineId": "mid-2",
+   "ghostMode": false,
+   "nowMs": 1766000000000,
+   "headers": {
+    "authorization": "Bearer jwt.body.sig",
+    "connect-accept-encoding": "gzip",
+    "connect-protocol-version": "1",
+    "content-type": "application/connect+proto",
+    "user-agent": "connect-es/1.6.1",
+    "x-client-key": "f8a26b0722146da093785d6564ef0e355790bf0d1dca9bcc38608e335051ebe3",
+    "x-cursor-checksum": "VygqM8W6mid-2",
+    "x-cursor-client-version": "3.12.17",
+    "x-cursor-client-commit": "0fb762053c34788bb7760d5673f8a6d4c8589d50",
+    "x-cursor-client-type": "ide",
+    "x-cursor-client-device-type": "desktop",
+    "x-ghost-mode": "false",
+    "x-session-id": "75afa08f-3f6d-5443-b417-d26683fcb522"
+   }
+  },
+  {
+   "accessToken": "no-machine-id",
+   "machineId": null,
+   "ghostMode": true,
+   "nowMs": 1700123456789,
+   "headers": {
+    "authorization": "Bearer no-machine-id",
+    "connect-accept-encoding": "gzip",
+    "connect-protocol-version": "1",
+    "content-type": "application/connect+proto",
+    "user-agent": "connect-es/1.6.1",
+    "x-client-key": "cde918bd54e15d74fcea1b0c0f7fe2774c8260973f161c94a903566b3d99c728",
+    "x-cursor-checksum": "VFBSTsPdcd9c6100d561ee745a756b7d94b67b75fff3f1d108fe4501059aeadae55b1f5c",
+    "x-cursor-client-version": "3.12.17",
+    "x-cursor-client-commit": "0fb762053c34788bb7760d5673f8a6d4c8589d50",
+    "x-cursor-client-type": "ide",
+    "x-cursor-client-device-type": "desktop",
+    "x-ghost-mode": "true",
+    "x-session-id": "4eeae4d0-a755-5ccf-9bd6-f490ba8e0db7"
+   }
+  }
+ ],
+ "encryptedTokenError": "Cursor access token is still encrypted at rest (cursor-safe-storage). Import the decrypted session.",
+ "requests": [
+  {
+   "name": "plain",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "reasoningEffort": null,
+   "forceAgentMode": false,
+   "messageIds": [
+    "50749c0c-a63b-4e52-9b05-f147f9748a1a"
+   ],
+   "conversationId": "eef4ae2e-15c2-4cd6-b15c-5d2177d0b145",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.220Z"
+   },
+   "framed": "00000001760af3020a320a02686910016a2435303734396330632d613633622d346535322d396230352d663134376639373438613161e80100f8020110011a0020012a0b0a076770742d352e322200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012465656634616532652d313563322d346364362d623135632d356432313737643062313435d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232305ad80100f201280a2435303734396330632d613633622d346535322d396230352d6631343766393734386131611801980200b00200f00201fa0200800301880300980300a80301b2030341736b"
+  },
+  {
+   "name": "unicodeAndHistory",
+   "messages": [
+    {
+     "role": "user",
+     "content": "héllo 🌊"
+    },
+    {
+     "role": "assistant",
+     "content": "sure"
+    },
+    {
+     "role": "user",
+     "content": "again"
+    }
+   ],
+   "model": "claude-4.5-sonnet",
+   "tools": [],
+   "reasoningEffort": "medium",
+   "forceAgentMode": false,
+   "messageIds": [
+    "c8cac6cf-3009-4396-b63a-c59bfb26bd80",
+    "9fdb3970-9754-40af-95da-01fdac5ce921",
+    "de58b262-b030-4525-a897-ae147487cb06"
+   ],
+   "conversationId": "0cc0bb0d-98c0-4553-b7b9-7273d5f6d675",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.221Z"
+   },
+   "framed": "000000024c0ac9040a3b0a0b68c3a96c6c6f20f09f8c8a10016a2463386361633663662d333030392d343339362d623633612d633539626662323662643830e80100f802010a340a047375726510026a2439666462333937302d393735342d343061662d393564612d303166646163356365393231e80100f802010a350a05616761696e10016a2464653538623236322d623033302d343532352d613839372d616531343734383763623036e80100f8020110011a0020012a150a11636c617564652d342e352d736f6e6e65742200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012430636330626230642d393863302d343535332d623762392d373237336435663664363735d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232315ad80100f201280a2463386361633663662d333030392d343339362d623633612d6335396266623236626438301801f201280a2439666462333937302d393735342d343061662d393564612d3031666461633563653932311802f201280a2464653538623236322d623033302d343532352d613839372d6165313437343837636230361801980200b00200f00201fa0200800301880301980300a80301b2030341736b"
+  },
+  {
+   "name": "withTools",
+   "messages": [
+    {
+     "role": "user",
+     "content": "read it"
+    }
+   ],
+   "model": "claude-4.5-opus-high-thinking",
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "Read",
+      "description": "read a file",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "lines": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "reasoningEffort": "high",
+   "forceAgentMode": false,
+   "messageIds": [
+    "51070896-6482-4a3b-82fd-9f8c9eabcc01"
+   ],
+   "conversationId": "6f304c58-49a0-4f8f-b934-0d090646c69e",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.221Z"
+   },
+   "framed": "00000002230aa0040a3b0a077265616420697410016a2435313037303839362d363438322d346133622d383266642d396638633965616263633031e80101f802029a03010110011a0020012a210a1d636c617564652d342e352d6f7075732d686967682d7468696e6b696e672200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012436663330346335382d343961302d346638662d623933342d306430393036343663363965d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232315ad80101ea010101f201280a2435313037303839362d363438322d346133622d383266642d3966386339656162636330311801920284010a0452656164120b7265616420612066696c651a677b2274797065223a226f626a656374222c2270726f70657274696573223a7b2270617468223a7b2274797065223a22737472696e67227d2c226c696e6573223a7b2274797065223a226e756d626572227d7d2c227265717569726564223a5b2270617468225d7d2206637573746f6d980200b00200f00202fa0200800300880302980300a80301b203054167656e74"
+  },
+  {
+   "name": "forceAgentNoTools",
+   "messages": [
+    {
+     "role": "user",
+     "content": "go"
+    }
+   ],
+   "model": "default",
+   "tools": [],
+   "reasoningEffort": "low",
+   "forceAgentMode": true,
+   "messageIds": [
+    "d2d627f8-efc8-4dc8-a099-8d15e2f923af"
+   ],
+   "conversationId": "2809d00e-1db9-444e-84a4-9817664c62cd",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.222Z"
+   },
+   "framed": "000000017c0af9020a320a02676f10016a2464326436323766382d656663382d346463382d613039392d386431356532663932336166e80100f8020110011a0020012a0b0a0764656661756c742200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012432383039643030652d316462392d343434652d383461342d393831373636346336326364d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232325ad80101ea010101f201280a2464326436323766382d656663382d346463382d613039392d3864313565326639323361661801980200b00200f00202fa0200800300880300980300a80301b203054167656e74"
+  },
+  {
+   "name": "toolResults",
+   "messages": [
+    {
+     "role": "user",
+     "content": "run"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_results": [
+      {
+       "tool_call_id": "call_1\nmc_42",
+       "tool_name": "mcp__fs__Read",
+       "raw_args": "{\"path\":\"a\"}",
+       "result_content": "ok"
+      },
+      {
+       "tool_name": "Write",
+       "result": "written",
+       "tool_index": 3
+      }
+     ]
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [
+    {
+     "function": {
+      "name": "Read"
+     }
+    }
+   ],
+   "reasoningEffort": null,
+   "forceAgentMode": false,
+   "messageIds": [
+    "953d69fa-f336-4c81-9072-c9ec2f502b50",
+    "0c37e47a-fd93-4cc6-89b1-712c18ae7859"
+   ],
+   "conversationId": "8c1f515d-8bea-4754-91f4-d8cd6c8cd7fc",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.222Z"
+   },
+   "framed": "00000002fc0af9050a330a0372756e10016a2439353364363966612d663333362d346338312d393037322d633965633266353032623530e80101f802020ac0020a0010026a2430633337653437612d666439332d346363362d383962312d373132633138616537383539920197010a0663616c6c5f31120b6d63705f66735f526561641801620234322a0c7b2270617468223a2261227d42200813e2010a0a045265616412026f6b9a020663616c6c5f3182030234328803015a4a0813da011a0a180a04526561641a0c7b2270617468223a2261227d220266731a0663616c6c5f314a0b6d63705f66735f52656164520c7b2270617468223a2261227d8003018a0302343292016e0a0012106d63705f637573746f6d5f577269746518032a027b7d421b0813e201100a05577269746512077772697474656e9a02008803035a350813da01150a130a0557726974651a027b7d2206637573746f6d1a004a106d63705f637573746f6d5f577269746552027b7d800303e80101f802029a03010110011a0020012a0b0a076770742d352e322200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012438633166353135642d386265612d343735342d393166342d643863643663386364376663d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232325ad80101ea010101f201280a2439353364363966612d663333362d346338312d393037322d6339656332663530326235301801f201280a2430633337653437612d666439332d346363362d383962312d373132633138616537383539180292020e0a04526561642206637573746f6d980200b00200f00202fa0200800300880300980300a80301b203054167656e74"
+  },
+  {
+   "name": "mixedAssistantSplit",
+   "messages": [
+    {
+     "role": "user",
+     "content": "x"
+    },
+    {
+     "role": "assistant",
+     "content": "calling",
+     "tool_calls": [
+      {
+       "id": "call_a",
+       "function": {
+        "name": "Read",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "tool_results": [
+      {
+       "tool_call_id": "call_a",
+       "tool_name": "Read",
+       "result_content": "r"
+      }
+     ]
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "reasoningEffort": null,
+   "forceAgentMode": false,
+   "messageIds": [
+    "b753f6d1-d28b-4596-9b11-d58732903540",
+    "5907c96c-13af-4773-bcb2-881b9379ea41",
+    "5bf430b3-5d19-42b4-90ba-4dde1fe75805"
+   ],
+   "conversationId": "9db1d96d-3e93-4023-a711-44db78af3b41",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.222Z"
+   },
+   "framed": "00000002b00aad050a310a017810016a2462373533663664312d643238622d343539362d396231312d643538373332393033353430e80100f802010a370a0763616c6c696e6710026a2435393037633936632d313361662d343737332d626362322d383831623933373965613431e80100f802010aa9010a0010026a2435626634333062332d356431392d343262342d393062612d3464646531666537353830359201760a0663616c6c5f61120f6d63705f637573746f6d5f5265616418012a027b7d421a0813e201090a04526561641201729a020663616c6c5f618803015a390813da01140a120a04526561641a027b7d2206637573746f6d1a0663616c6c5f614a0f6d63705f637573746f6d5f5265616452027b7d800301e80100f8020110011a0020012a0b0a076770742d352e322200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012439646231643936642d336539332d343032332d613731312d343464623738616633623431d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232325ad80100f201280a2462373533663664312d643238622d343539362d396231312d6435383733323930333534301801f201280a2435393037633936632d313361662d343737332d626362322d3838316239333739656134311802f201280a2435626634333062332d356431392d343262342d393062612d3464646531666537353830351802980200b00200f00201fa0200800301880300980300a80301b2030341736b"
+  },
+  {
+   "name": "mixedAssistantNoSplit",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "calling",
+     "tool_calls": [
+      {
+       "id": "call_b",
+       "function": {
+        "name": "Read",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "tool_results": [
+      {
+       "tool_call_id": "call_b",
+       "tool_name": "Read",
+       "result_content": "r"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_results": [
+      {
+       "tool_call_id": "call_b",
+       "tool_name": "Read",
+       "result_content": "r"
+      }
+     ]
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "reasoningEffort": null,
+   "forceAgentMode": false,
+   "messageIds": [
+    "a27f9300-8600-47e8-96c2-42f40d4d5dae",
+    "415680d7-0e53-439d-ba8e-63258fc0d6a5"
+   ],
+   "conversationId": "df2e7389-6046-4da8-bd04-1d53cb2e7ab6",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.223Z"
+   },
+   "framed": "00000002520acf040a370a0763616c6c696e6710026a2461323766393330302d383630302d343765382d393663322d343266343064346435646165e80100f802010aa9010a0010026a2434313536383064372d306535332d343339642d626138652d3633323538666330643661359201760a0663616c6c5f62120f6d63705f637573746f6d5f5265616418012a027b7d421a0813e201090a04526561641201729a020663616c6c5f628803015a390813da01140a120a04526561641a027b7d2206637573746f6d1a0663616c6c5f624a0f6d63705f637573746f6d5f5265616452027b7d800301e80100f8020110011a0020012a0b0a076770742d352e322200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012464663265373338392d363034362d346461382d626430342d316435336362326537616236d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232335ad80100f201280a2461323766393330302d383630302d343765382d393663322d3432663430643464356461651802f201280a2434313536383064372d306535332d343339642d626138652d3633323538666330643661351802980200b00200f00201fa0200800301880300980300a80301b2030341736b"
+  },
+  {
+   "name": "arrayContent",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "dropped"
+      }
+     ]
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "reasoningEffort": null,
+   "forceAgentMode": false,
+   "messageIds": [
+    "69e534c9-fadf-4955-b450-cf3f49b45522"
+   ],
+   "conversationId": "30834640-8679-4d55-b99f-dd70f68705a6",
+   "meta": {
+    "platform": "linux",
+    "arch": "x64",
+    "version": "v26.15.0",
+    "cwd": "/home/user/9flow-go/internal/adapter/outbound/upstream/testdata",
+    "timestamp": "2026-12-25T15:05:33.224Z"
+   },
+   "framed": "00000001740af1020a300a0010016a2436396535333463392d666164662d343935352d623435302d636633663439623435353232e80100f8020110011a0020012a0b0a076770742d352e322200420068017a1f0a11637572736f725c616973657474696e67731a0032040a00120040014801980101ba012433303833343634302d383637392d346435352d623939662d646437306636383730356136d2018d010a056c696e757812037836341a087632362e31352e30225b2f686f6d652f617263686b65792f446f63756d656e74732f526f7574657220476f6c616e672f726f757465722d676f2f696e7465726e616c2f616461707465722f6f7574626f756e642f757073747265616d2f74657374646174612a18323032362d31322d32355431353a30353a33332e3232345ad80100f201280a2436396535333463392d666164662d343935352d623435302d6366336634396234353532321801980200b00200f00201fa0200800301880300980300a80301b2030341736b"
+  }
+ ],
+ "toolResults": [
+  {
+   "input": {
+    "tool_call_id": "call_1",
+    "tool_name": "mcp_custom_Write",
+    "result_content": "done"
+   },
+   "framed": "000000001d121b0813e2010d0a0557726974651204646f6e659a020663616c6c5f31"
+  },
+  {
+   "input": {
+    "tool_call_id": "call_2\nmc_7",
+    "tool_name": "mcp_fs_Read",
+    "result_content": ""
+   },
+   "framed": "000000001f121d0813e2010b0a0766735f5265616412009a020663616c6c5f3282030137"
+  },
+  {
+   "input": {
+    "tool_call_id": "",
+    "tool_name": "Plain",
+    "result_content": "x"
+   },
+   "framed": "000000001412120813e2010a0a05506c61696e1201789a0200"
+  },
+  {
+   "input": {
+    "tool_call_id": "call_3",
+    "tool_name": "",
+    "result_content": "y"
+   },
+   "framed": "000000001512130813e201050a001201799a020663616c6c5f33"
+  }
+ ],
+ "responses": [
+  {
+   "name": "text",
+   "payload": "12070a0568656c6c6f",
+   "text": "hello",
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "textUnicode",
+   "payload": "120d0a0b68c3a96c6c6f20f09f8c8a",
+   "text": "héllo 🌊",
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "textEmpty",
+   "payload": "12020a00",
+   "text": null,
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "thinking",
+   "payload": "120eca010b0a09706f6e646572696e67",
+   "text": null,
+   "thinking": "pondering",
+   "toolCall": null
+  },
+  {
+   "name": "textAndThinking",
+   "payload": "120f0a036f7574ca01070a057468696e6b",
+   "text": "out",
+   "thinking": "think",
+   "toolCall": null
+  },
+  {
+   "name": "toolCall",
+   "payload": "0a241a0663616c6c5f314a0f6d63705f637573746f6d5f5265616452077b2261223a317d5801",
+   "text": null,
+   "thinking": null,
+   "toolCall": {
+    "id": "call_1",
+    "name": "mcp_custom_Read",
+    "arguments": "{\"a\":1}",
+    "isLast": true
+   }
+  },
+  {
+   "name": "toolCallMultilineId",
+   "payload": "0a241a0b63616c6c5f310a6d635f394a0f6d63705f637573746f6d5f5265616452027b7d5800",
+   "text": null,
+   "thinking": null,
+   "toolCall": {
+    "id": "call_1",
+    "name": "mcp_custom_Read",
+    "arguments": "{}",
+    "isLast": false
+   }
+  },
+  {
+   "name": "toolCallNoArgs",
+   "payload": "0a1b1a0663616c6c5f324a0f6d63705f637573746f6d5f526561645200",
+   "text": null,
+   "thinking": null,
+   "toolCall": {
+    "id": "call_2",
+    "name": "mcp_custom_Read",
+    "arguments": "{}",
+    "isLast": false
+   }
+  },
+  {
+   "name": "toolCallMcpParams",
+   "payload": "0a341a0663616c6c5f334a0f6d63705f637573746f6d5f526561645801da01160a140a04526561641a0c7b2270617468223a2278227d",
+   "text": null,
+   "thinking": null,
+   "toolCall": {
+    "id": "call_3",
+    "name": "Read",
+    "arguments": "{\"path\":\"x\"}",
+    "isLast": true
+   }
+  },
+  {
+   "name": "toolCallNoName",
+   "payload": "0a101a0663616c6c5f344a0052027b7d5801",
+   "text": null,
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "toolCallNoId",
+   "payload": "0a191a004a0f6d63705f637573746f6d5f5265616452027b7d5801",
+   "text": null,
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "empty",
+   "payload": "",
+   "text": null,
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "unknownField",
+   "payload": "3809",
+   "text": null,
+   "thinking": null,
+   "toolCall": null
+  },
+  {
+   "name": "bothToolAndText",
+   "payload": "0a1f1a0663616c6c5f354a0f6d63705f637573746f6d5f5265616452027b7d580112090a0769676e6f726564",
+   "text": null,
+   "thinking": null,
+   "toolCall": {
+    "id": "call_5",
+    "name": "mcp_custom_Read",
+    "arguments": "{}",
+    "isLast": true
+   }
+  }
+ ],
+ "frames": [
+  {
+   "name": "plain",
+   "input": "0000000003616263",
+   "parsed": {
+    "flags": 0,
+    "length": 3,
+    "payload": "616263",
+    "consumed": 8
+   }
+  },
+  {
+   "name": "gzip",
+   "input": "010000001e1f8b08000000000000034bcecf2d284a2d2e4e4d01001e4b56970a000000",
+   "parsed": {
+    "flags": 1,
+    "length": 30,
+    "payload": "636f6d70726573736564",
+    "consumed": 35
+   }
+  },
+  {
+   "name": "gzipBroken",
+   "input": "010000000f6e6f7420677a697020617420616c6c",
+   "parsed": {
+    "flags": 1,
+    "length": 15,
+    "payload": "6e6f7420677a697020617420616c6c",
+    "consumed": 20
+   }
+  },
+  {
+   "name": "short",
+   "input": "000000",
+   "parsed": null
+  },
+  {
+   "name": "truncated",
+   "input": "000000000a0102",
+   "parsed": null
+  },
+  {
+   "name": "zeroLength",
+   "input": "0000000000",
+   "parsed": {
+    "flags": 0,
+    "length": 0,
+    "payload": "",
+    "consumed": 5
+   }
+  }
+ ],
+ "agentValues": [
+  {
+   "name": "null",
+   "value": null,
+   "encoded": "0800",
+   "decoded": null
+  },
+  {
+   "name": "true",
+   "value": true,
+   "encoded": "2001",
+   "decoded": true
+  },
+  {
+   "name": "false",
+   "value": false,
+   "encoded": "2000",
+   "decoded": false
+  },
+  {
+   "name": "zero",
+   "value": 0,
+   "encoded": "110000000000000000",
+   "decoded": 0
+  },
+  {
+   "name": "number",
+   "value": 3.5,
+   "encoded": "110000000000000c40",
+   "decoded": 3.5
+  },
+  {
+   "name": "negative",
+   "value": -17.25,
+   "encoded": "1100000000004031c0",
+   "decoded": -17.25
+  },
+  {
+   "name": "string",
+   "value": "héllo 🌊",
+   "encoded": "1a0b68c3a96c6c6f20f09f8c8a",
+   "decoded": "héllo 🌊"
+  },
+  {
+   "name": "emptyString",
+   "value": "",
+   "encoded": "1a00",
+   "decoded": ""
+  },
+  {
+   "name": "emptyList",
+   "value": [],
+   "encoded": "3200",
+   "decoded": []
+  },
+  {
+   "name": "list",
+   "value": [
+    1,
+    "a",
+    false,
+    null
+   ],
+   "encoded": "32180a0911000000000000f03f0a031a01610a0220000a020800",
+   "decoded": [
+    1,
+    "a",
+    false,
+    null
+   ]
+  },
+  {
+   "name": "emptyStruct",
+   "value": {},
+   "encoded": "2a00",
+   "decoded": {}
+  },
+  {
+   "name": "struct",
+   "value": {
+    "k": "v"
+   },
+   "encoded": "2a0a0a080a016b12031a0176",
+   "decoded": {
+    "k": "v"
+   }
+  },
+  {
+   "name": "nestedStruct",
+   "value": {
+    "a": {
+     "b": [
+      1,
+      2
+     ]
+    }
+   },
+   "encoded": "2a280a260a016112212a1f0a1d0a0162121832160a0911000000000000f03f0a09110000000000000040",
+   "decoded": {
+    "a": {
+     "b": [
+      1,
+      2
+     ]
+    }
+   }
+  }
+ ],
+ "mcpTools": [
+  {
+   "tools": [],
+   "encoded": ""
+  },
+  {
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "Read",
+      "description": "read",
+      "parameters": {
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "encoded": "0a310a04526561641204726561641a142a120a100a047479706512081a066f626a656374220739726f757465722a0452656164"
+  },
+  {
+   "tools": [
+    {
+     "name": "Bare",
+     "description": "d",
+     "input_schema": {}
+    },
+    {
+     "function": {
+      "name": "Second"
+     }
+    }
+   ],
+   "encoded": "0a1c0a04426172651201641a022a00220739726f757465722a04426172650a1f0a065365636f6e6412001a022a00220739726f757465722a065365636f6e64"
+  }
+ ],
+ "mcpArgs": [
+  {
+   "name": "full",
+   "payload": "0a0f6d63705f637573746f6d5f5265616412100a047061746812081a062f746d702f7812120a056c696e657312091100000000000028401a0663616c6c5f392a0452656164",
+   "decoded": {
+    "name": "mcp_custom_Read",
+    "toolCallId": "call_9",
+    "toolName": "Read",
+    "args": {
+     "path": "/tmp/x",
+     "lines": 12
+    }
+   }
+  },
+  {
+   "name": "empty",
+   "payload": "",
+   "decoded": {
+    "name": "",
+    "toolCallId": "",
+    "toolName": "",
+    "args": {}
+   }
+  },
+  {
+   "name": "nameOnly",
+   "payload": "0a046f6e6c79",
+   "decoded": {
+    "name": "only",
+    "toolCallId": "",
+    "toolName": "",
+    "args": {}
+   }
+  }
+ ],
+ "mcpResults": {
+  "successEmpty": "0a021000",
+  "successText": "0a100a050a030a01610a050a030a01621000",
+  "successError": "0a0b0a070a050a036261641001",
+  "error": "12060a04626f6f6d",
+  "errorEmpty": "12020a00",
+  "toolNotFound": "2a060a044e6f7065"
+ },
+ "safeStorage": [
+  {
+   "plaintext": "jwt.body.sig",
+   "password": "peanuts",
+   "wrapped": "cursor-safe-storage:v1:djEwmz6SO6MwwUK532NjPRL/IQ==",
+   "roundTrip": "jwt.body.sig"
+  },
+  {
+   "plaintext": "",
+   "password": "peanuts",
+   "wrapped": "cursor-safe-storage:v1:djEwL9X5B74RU4gIw//Yc42Fvg==",
+   "roundTrip": ""
+  },
+  {
+   "plaintext": "héllo 🌊",
+   "password": "",
+   "wrapped": "cursor-safe-storage:v1:djEw2p3UFAgAsc9TrYPgLeUfvw==",
+   "roundTrip": "héllo 🌊"
+  },
+  {
+   "plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "password": "pw",
+   "wrapped": "cursor-safe-storage:v1:djEwBy+6h7hlY78ZKihfF0pg2tWc1X455EFheQangpnLClVnAitMUOKUksHjM+Q4HsdB",
+   "roundTrip": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ ],
+ "expiries": [
+  {
+   "token": "h.eyJleHAiOjE3NjYwMDAwMDB9.s",
+   "expiresAtMs": 1766000000000
+  },
+  {
+   "token": "h.eyJub3BlIjoxfQ.s",
+   "expiresAtMs": null
+  },
+  {
+   "token": "not.a.jwt.at.all",
+   "expiresAtMs": null
+  },
+  {
+   "token": "two.parts",
+   "expiresAtMs": null
+  },
+  {
+   "token": "",
+   "expiresAtMs": null
+  }
+ ],
+ "needsRefresh": [
+  {
+   "name": "dueSoon",
+   "accessToken": "h.eyJleHAiOjE3NjYwMDAwMDB9.s",
+   "refreshToken": "session_rt_a",
+   "hasDpop": true,
+   "expiresAtMs": 0,
+   "nowMs": 1765999970000,
+   "needsRefresh": true
+  },
+  {
+   "name": "notDue",
+   "accessToken": "h.eyJleHAiOjE3NjYwMDAwMDB9.s",
+   "refreshToken": "session_rt_a",
+   "hasDpop": true,
+   "expiresAtMs": 0,
+   "nowMs": 1765999400000,
+   "needsRefresh": false
+  },
+  {
+   "name": "noDpop",
+   "accessToken": "h.eyJleHAiOjE3NjYwMDAwMDB9.s",
+   "refreshToken": "session_rt_a",
+   "hasDpop": false,
+   "expiresAtMs": 0,
+   "nowMs": 1766000000000,
+   "needsRefresh": false
+  },
+  {
+   "name": "plainRefreshToken",
+   "accessToken": "h.eyJleHAiOjE3NjYwMDAwMDB9.s",
+   "refreshToken": "rt_a",
+   "hasDpop": true,
+   "expiresAtMs": 0,
+   "nowMs": 1766000000000,
+   "needsRefresh": false
+  },
+  {
+   "name": "noExpiry",
+   "accessToken": "opaque",
+   "refreshToken": "session_rt_a",
+   "hasDpop": true,
+   "expiresAtMs": 0,
+   "nowMs": 1766000000000,
+   "needsRefresh": false
+  },
+  {
+   "name": "expiresAtFallback",
+   "accessToken": "opaque",
+   "refreshToken": "session_rt_a",
+   "hasDpop": true,
+   "expiresAtMs": 1766000000000,
+   "nowMs": 1765999970000,
+   "needsRefresh": true
+  }
+ ],
+ "trailers": [
+  {
+   "name": "debugError",
+   "text": "{\"error\":{\"code\":\"unknown\",\"details\":[{\"debug\":{\"error\":\"ERROR_NOT_LOGGED_IN\",\"details\":{\"detail\":\"sign in again\"}}}]}}",
+   "error": {
+    "message": "ERROR_NOT_LOGGED_IN: sign in again",
+    "auth": true
+   },
+   "gzipError": {
+    "message": "ERROR_NOT_LOGGED_IN: sign in again",
+    "auth": true
+   }
+  },
+  {
+   "name": "debugTitle",
+   "text": "{\"error\":{\"code\":\"x\",\"details\":[{\"debug\":{\"error\":\"ERROR_X\",\"details\":{\"title\":\"a title\"}}}]}}",
+   "error": {
+    "message": "ERROR_X: a title",
+    "auth": false
+   },
+   "gzipError": {
+    "message": "ERROR_X: a title",
+    "auth": false
+   }
+  },
+  {
+   "name": "messageOnly",
+   "text": "{\"error\":{\"message\":\"plain failure\"}}",
+   "error": {
+    "message": "plain failure",
+    "auth": false
+   },
+   "gzipError": {
+    "message": "plain failure",
+    "auth": false
+   }
+  },
+  {
+   "name": "genericMessage",
+   "text": "{\"error\":{\"message\":\"Error\"}}",
+   "error": null,
+   "gzipError": null
+  },
+  {
+   "name": "unauthenticated",
+   "text": "{\"error\":{\"code\":\"unauthenticated\",\"message\":\"nope\"}}",
+   "error": {
+    "message": "unauthenticated",
+    "auth": true
+   },
+   "gzipError": {
+    "message": "unauthenticated",
+    "auth": true
+   }
+  },
+  {
+   "name": "codeOnly",
+   "text": "{\"error\":{\"code\":\"resource_exhausted\"}}",
+   "error": {
+    "message": "resource_exhausted",
+    "auth": false
+   },
+   "gzipError": {
+    "message": "resource_exhausted",
+    "auth": false
+   }
+  },
+  {
+   "name": "notAnError",
+   "text": "{\"ok\":true}",
+   "error": null,
+   "gzipError": null
+  },
+  {
+   "name": "notJson",
+   "text": "plain text",
+   "error": null,
+   "gzipError": null
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "error": null,
+   "gzipError": null
+  }
+ ],
+ "catalogs": [
+  {
+   "name": "empty",
+   "payload": "",
+   "usable": [],
+   "available": [],
+   "merged": [],
+   "auto": null
+  },
+  {
+   "name": "names",
+   "payload": "0a260a11636c617564652d342e352d736f6e6e65742211436c6175646520342e3520536f6e6e65740a210a076770742d352e321a076770742d352d322a0d47505420352e322073686f72740a140a0867726f6b2d342e371a0867726f6b2d342d370a040a0220200a260a11636c617564652d342e352d736f6e6e657422116475706c69636174652064726f70706564",
+   "usable": [
+    {
+     "id": "claude-4.5-sonnet",
+     "name": "Claude 4.5 Sonnet"
+    },
+    {
+     "id": "gpt-5.2",
+     "name": "GPT 5.2 short"
+    },
+    {
+     "id": "grok-4.7",
+     "name": "grok-4-7"
+    }
+   ],
+   "available": [],
+   "merged": [
+    {
+     "id": "claude-4.5-sonnet",
+     "name": "Claude 4.5 Sonnet"
+    },
+    {
+     "id": "gpt-5.2",
+     "name": "GPT 5.2 short"
+    },
+    {
+     "id": "grok-4.7",
+     "name": "grok-4-7"
+    }
+   ],
+   "auto": null
+  },
+  {
+   "name": "withFlags",
+   "payload": "0a0c0a016122074d6f64656c20410a0c0a016222074d6f64656c20420a0c0a016322074d6f64656c2043120c0a0161100020012800980200120c0a0162100020002801980200120c0a0163100120002801980200",
+   "usable": [
+    {
+     "id": "a",
+     "name": "Model A"
+    },
+    {
+     "id": "b",
+     "name": "Model B"
+    },
+    {
+     "id": "c",
+     "name": "Model C"
+    }
+   ],
+   "available": [
+    {
+     "id": "a",
+     "defaultOn": false,
+     "isChatOnly": true,
+     "supportsAgent": false,
+     "isHidden": false
+    },
+    {
+     "id": "b",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    },
+    {
+     "id": "c",
+     "defaultOn": true,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    }
+   ],
+   "merged": [
+    {
+     "id": "a",
+     "name": "Model A",
+     "defaultOn": false,
+     "isChatOnly": true,
+     "supportsAgent": false,
+     "isHidden": false
+    },
+    {
+     "id": "b",
+     "name": "Model B",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    },
+    {
+     "id": "c",
+     "name": "Model C",
+     "defaultOn": true,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    }
+   ],
+   "auto": {
+    "modelId": "c",
+    "matchedBy": "auto-default"
+   }
+  },
+  {
+   "name": "hiddenOnly",
+   "payload": "0a0b0a0168220648696464656e120c0a0168100020002801980201",
+   "usable": [
+    {
+     "id": "h",
+     "name": "Hidden"
+    }
+   ],
+   "available": [
+    {
+     "id": "h",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": true
+    }
+   ],
+   "merged": [
+    {
+     "id": "h",
+     "name": "Hidden",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": true
+    }
+   ],
+   "auto": null
+  },
+  {
+   "name": "agentNoDefault",
+   "payload": "0a060a01702201500a060a0171220151120c0a0170100020002801980200120c0a0171100020002801980200",
+   "usable": [
+    {
+     "id": "p",
+     "name": "P"
+    },
+    {
+     "id": "q",
+     "name": "Q"
+    }
+   ],
+   "available": [
+    {
+     "id": "p",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    },
+    {
+     "id": "q",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    }
+   ],
+   "merged": [
+    {
+     "id": "p",
+     "name": "P",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    },
+    {
+     "id": "q",
+     "name": "Q",
+     "defaultOn": false,
+     "isChatOnly": false,
+     "supportsAgent": true,
+     "isHidden": false
+    }
+   ],
+   "auto": {
+    "modelId": "p",
+    "matchedBy": "auto-default"
+   }
+  }
+ ],
+ "translator": [
+  {
+   "name": "systemToUser",
+   "body": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "be brief"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "[System Instructions]\nbe brief"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "arrayContent",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "a"
+       },
+       {
+        "type": "image_url"
+       },
+       {
+        "type": "text",
+        "text": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "a\nb"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "toolRoleResult",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "Read",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "file body"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "Read",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>Read</tool_name>\n<tool_call_id>call_1</tool_call_id>\n<result>file body</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "toolRoleUnknownId",
+   "body": {
+    "messages": [
+     {
+      "role": "tool",
+      "tool_call_id": "call_x",
+      "content": "orphan"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>tool</tool_name>\n<tool_call_id>call_x</tool_call_id>\n<result>orphan</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "toolRoleControlChars",
+   "body": {
+    "messages": [
+     {
+      "role": "tool",
+      "tool_call_id": "c",
+      "content": "a\u0000b\u001fcd"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>tool</tool_name>\n<tool_call_id>c</tool_call_id>\n<result>abcd</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "toolRoleXmlEscape",
+   "body": {
+    "messages": [
+     {
+      "role": "tool",
+      "tool_call_id": "c",
+      "name": "T<>&",
+      "content": "<result> & </result>"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>T&lt;&gt;&amp;</tool_name>\n<tool_call_id>c</tool_call_id>\n<result>&lt;result&gt; &amp; &lt;/result&gt;</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "claudeToolUse",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "calling"
+       },
+       {
+        "type": "tool_use",
+        "id": "tu_1",
+        "name": "Read",
+        "input": {
+         "path": "x"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "tu_1",
+        "content": [
+         {
+          "type": "text",
+          "text": "body"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "calling",
+      "tool_calls": [
+       {
+        "id": "tu_1",
+        "type": "function",
+        "function": {
+         "name": "Read",
+         "arguments": "{\"path\":\"x\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>Read</tool_name>\n<tool_call_id>tu_1</tool_call_id>\n<result>body</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "claudeToolUseNoId",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "name": "Read",
+        "input": {}
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "messages": [],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "multilineToolCallId",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1\nmc_2",
+        "type": "function",
+        "function": {
+         "name": "Read",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "body"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1\nmc_2",
+        "type": "function",
+        "function": {
+         "name": "Read",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "<tool_result>\n<tool_name>Read</tool_name>\n<tool_call_id>call_1</tool_call_id>\n<result>body</result>\n</tool_result>"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "toolCallIndexStripped",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "x",
+      "tool_calls": [
+       {
+        "index": 0,
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "R",
+         "arguments": "{}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": "x",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "R",
+         "arguments": "{}"
+        }
+       }
+      ]
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "emptyAssistant",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": ""
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "droppedFields",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "user": "u",
+    "metadata": {
+     "a": 1
+    },
+    "tool_choice": "auto",
+    "stream_options": {
+     "include_usage": true
+    },
+    "system": "sys",
+    "temperature": 0.4,
+    "max_tokens": 10
+   },
+   "result": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "temperature": 0.4,
+    "max_tokens": 32000
+   }
+  },
+  {
+   "name": "noMessages",
+   "body": {},
+   "result": {
+    "messages": [],
+    "max_tokens": 32000
+   }
+  }
+ ],
+ "streams": [
+  {
+   "name": "textOnly",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000000612040a026865000000000712050a036c6c6f",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"he\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"llo\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hello\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}"
+  },
+  {
+   "name": "textAndTool",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000000a12080a066265666f726500000000240a221a0663616c6c5f314a0f6d63705f637573746f6d5f5265616452057b2261223a580000000000210a1f1a0663616c6c5f314a0f6d63705f637573746f6d5f526561645202317d5801",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"before\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_Read\",\"arguments\":\"{\\\"a\\\":\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_Read\",\"arguments\":\"1}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"before\",\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_Read\",\"arguments\":\"{\\\"a\\\":1}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}"
+  },
+  {
+   "name": "toolNoIsLast",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000001f0a1d1a0663616c6c5f324a0f6d63705f637573746f6d5f5265616452027b7d",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_Read\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_Read\",\"arguments\":\"{}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}"
+  },
+  {
+   "name": "composerThinking",
+   "model": "grok-composer-2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "grok-composer-2"
+   },
+   "buffer": "00000000231221ca011e0a1c726561736f6e3c2f7468696e6b3e76697369626c6520616e73776572",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"grok-composer-2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"grok-composer-2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2018,\"completion_tokens\":0,\"total_tokens\":2018,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"grok-composer-2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2018,\"completion_tokens\":0,\"total_tokens\":2018,\"estimated\":true}}"
+  },
+  {
+   "name": "composerThinkingSplit",
+   "model": "composer-1",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "composer-1"
+   },
+   "buffer": "00000000181216ca01130a11726561736f6e3c2f7468696e6b3e766973000000000b1209ca01060a0469626c65",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"composer-1\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"vis\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"composer-1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ible\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"composer-1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2017,\"completion_tokens\":1,\"total_tokens\":2018,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"composer-1\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"visible\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2017,\"completion_tokens\":1,\"total_tokens\":2018,\"estimated\":true}}"
+  },
+  {
+   "name": "nonComposerThinking",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "00000000191217ca01140a1268696464656e3c2f7468696e6b3e74657874",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}"
+  },
+  {
+   "name": "jsonErrorFirst",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "00000000837b226572726f72223a7b22636f6465223a227265736f757263655f657868617573746564222c226d657373616765223a22736c6f7720646f776e222c2264657461696c73223a5b7b226465627567223a7b226572726f72223a2252415445222c2264657461696c73223a7b227469746c65223a22546f6f206d616e79227d7d7d5d7d7d",
+   "sseStatus": 429,
+   "sse": "{\"error\":{\"message\":\"Too many\",\"type\":\"rate_limit_error\",\"code\":\"RATE\"}}",
+   "jsonStatus": 429,
+   "json": "{\"error\":{\"message\":\"Too many\",\"type\":\"rate_limit_error\",\"code\":\"RATE\"}}"
+  },
+  {
+   "name": "jsonErrorAfterText",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000000b12090a077061727469616c000000001c7b226572726f72223a7b226d657373616765223a226c617465227d7d",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"partial\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"partial\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":1,\"total_tokens\":2017,\"estimated\":true}}"
+  },
+  {
+   "name": "emptyStream",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}"
+  },
+  {
+   "name": "onlyEmptyText",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000000412020a00",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}"
+  },
+  {
+   "name": "twoTools",
+   "model": "gpt-5.2",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "model": "gpt-5.2"
+   },
+   "buffer": "000000001e0a1c1a0663616c6c5f614a0c6d63705f637573746f6d5f4152027b7d5801000000001e0a1c1a0663616c6c5f624a0c6d63705f637573746f6d5f4252027b7d5801",
+   "sseStatus": 200,
+   "sse": "data: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_A\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":1,\"id\":\"call_b\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_B\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}\n\ndata: [DONE]\n\n",
+   "jsonStatus": 200,
+   "json": "{\"id\":\"chatcmpl-cursor-0\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gpt-5.2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_A\",\"arguments\":\"{}\"}},{\"id\":\"call_b\",\"type\":\"function\",\"function\":{\"name\":\"mcp_custom_B\",\"arguments\":\"{}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2016,\"completion_tokens\":0,\"total_tokens\":2016,\"estimated\":true}}"
+  }
+ ],
+ "agentFrames": [
+  {
+   "name": "plain",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "model": "claude-4.5-sonnet",
+   "tools": [],
+   "effort": null,
+   "userUuid": "04e989bd-db45-4f62-a140-b57db708dbfd",
+   "frame": "000000008b0a88010a0012320a300a2e0a026869122430346539383962642d646234352d346636322d613134302d6235376462373038646266641a0020011a390a11636c617564652d342e352d736f6e6e65741a11636c617564652d342e352d736f6e6e65742211636c617564652d342e352d736f6e6e65744a150a11636c617564652d342e352d736f6e6e65743801"
+  },
+  {
+   "name": "systemFolded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "be brief"
+    },
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "model": "claude-4.5-sonnet",
+   "tools": [],
+   "effort": "high",
+   "userUuid": "43230e76-0a6f-4be7-8ed8-4448b9e1e9e3",
+   "frame": "00000000a50aa2010a00123c0a3a0a380a0c62652062726965660a0a6869122434333233306537362d306136662d346265372d386564382d3434343862396531653965331a0020011a390a11636c617564652d342e352d736f6e6e65741a11636c617564652d342e352d736f6e6e65742211636c617564652d342e352d736f6e6e65744a250a11636c617564652d342e352d736f6e6e657438011a0e0a066566666f7274120468696768"
+  },
+  {
+   "name": "history",
+   "messages": [
+    {
+     "role": "user",
+     "content": "first"
+    },
+    {
+     "role": "assistant",
+     "content": "answer",
+     "tool_calls": [
+      {
+       "id": "c1",
+       "function": {
+        "name": "Read",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c1",
+     "content": "body"
+    },
+    {
+     "role": "user",
+     "content": "second"
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "effort": "ultra",
+   "userUuid": "57fd256b-d6db-42d3-a79a-3d0347403b32",
+   "frame": "00000000e20adf010a00129e010a9b010a320a067365636f6e64122435376664323536622d643664622d343264332d613739612d3364303334373430336233321a0020013a650a0d0a0b0a090a070a0566697273740a3212300a2e0a2c0a2a616e737765720a5b746f6f6c5f63616c6c2069643d6331206e616d653d5265616420617267733d7b7d5d0a200a1e0a1c0a1a0a18626f64790a5b746f6f6c5f726573756c742069643d63315d1a1b0a076770742d352e321a076770742d352e3222076770742d352e324a1d0a076770742d352e3238011a100a09726561736f6e696e6712036d6178"
+  },
+  {
+   "name": "gptReasoning",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "model": "gpt-5.3-codex",
+   "tools": [],
+   "effort": "minimal",
+   "userUuid": "f93fc147-dee0-4554-b28a-bb2d99d562cb",
+   "frame": "000000008d0a8a010a0012320a300a2e0a026869122466393366633134372d646565302d343535342d623238612d6262326439396435363263621a0020011a2d0a0d6770742d352e332d636f6465781a0d6770742d352e332d636f646578220d6770742d352e332d636f6465784a230a0d6770742d352e332d636f64657838011a100a09726561736f6e696e6712036c6f77"
+  },
+  {
+   "name": "withTools",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "model": "claude-4.5-sonnet",
+   "tools": [
+    {
+     "function": {
+      "name": "Read",
+      "description": "d",
+      "parameters": {
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "effort": null,
+   "userUuid": "df351256-9c14-431e-b95a-51c2c3aa81c8",
+   "frame": "00000000bd0aba010a0012320a300a2e0a026869122464663335313235362d396331342d343331652d623935612d3531633263336161383163381a0020011a390a11636c617564652d342e352d736f6e6e65741a11636c617564652d342e352d736f6e6e65742211636c617564652d342e352d736f6e6e657422300a2e0a04526561641201641a142a120a100a047479706512081a066f626a656374220739726f757465722a04526561644a150a11636c617564652d342e352d736f6e6e65743801"
+  },
+  {
+   "name": "noUser",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "only"
+    }
+   ],
+   "model": "gpt-5.2",
+   "tools": [],
+   "effort": "none",
+   "userUuid": "fd34111f-b115-43d7-9d8a-308da39251b2",
+   "frame": "00000000640a620a0012340a320a300a046f6e6c79122466643334313131662d623131352d343364372d396438612d3330386461333932353162321a0020011a1b0a076770742d352e321a076770742d352e3222076770742d352e324a0b0a076770742d352e323801"
+  }
+ ],
+ "agentCapable": [
+  {
+   "name": "strings",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "agentCapable": true
+  },
+  {
+   "name": "textParts",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hi"
+       }
+      ]
+     }
+    ]
+   },
+   "agentCapable": true
+  },
+  {
+   "name": "imagePart",
+   "body": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "image_url",
+        "image_url": {}
+       }
+      ]
+     }
+    ]
+   },
+   "agentCapable": false
+  },
+  {
+   "name": "nullContent",
+   "body": {
+    "messages": [
+     {
+      "role": "assistant",
+      "content": null
+     }
+    ]
+   },
+   "agentCapable": true
+  },
+  {
+   "name": "noMessages",
+   "body": {},
+   "agentCapable": false
+  },
+  {
+   "name": "emptyMessages",
+   "body": {
+    "messages": []
+   },
+   "agentCapable": false
+  }
+ ],
+ "tailOnlyCases": [
+  {
+   "name": "longSession",
+   "messages": [
+    {
+     "role": "system",
+     "content": "keep"
+    },
+    {
+     "role": "system",
+     "content": "[9router] dropped"
+    },
+    {
+     "role": "user",
+     "content": "old"
+    },
+    {
+     "role": "assistant",
+     "content": "older answer"
+    },
+    {
+     "role": "user",
+     "content": "latest"
+    }
+   ],
+   "tail": [
+    {
+     "role": "system",
+     "content": "keep"
+    },
+    {
+     "role": "system",
+     "content": "[9router] Long session: 5 messages trimmed to the latest turn. Answer the current request; re-read files if needed."
+    },
+    {
+     "role": "assistant",
+     "content": "older answer"
+    },
+    {
+     "role": "user",
+     "content": "latest"
+    }
+   ]
+  },
+  {
+   "name": "assistantTail",
+   "messages": [
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "assistant",
+     "content": "b"
+    }
+   ],
+   "tail": [
+    {
+     "role": "system",
+     "content": "[9router] Long session: 2 messages trimmed to the latest turn. Answer the current request; re-read files if needed."
+    },
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "assistant",
+     "content": "b"
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "messages": [],
+   "tail": []
+  }
+ ],
+ "kvMessages": [
+  {
+   "kvId": 0,
+   "field": 2,
+   "payload": "",
+   "metadata": "",
+   "encoded": "00000000041a021200"
+  },
+  {
+   "kvId": 5,
+   "field": 2,
+   "payload": "",
+   "metadata": "6d657461",
+   "encoded": "000000000c1a0a0805120022046d657461"
+  },
+  {
+   "kvId": 7,
+   "field": 3,
+   "payload": "",
+   "metadata": "",
+   "encoded": "00000000061a0408071a00"
+  }
+ ],
+ "presets": {
+  "static": [
+   {
+    "name": "default",
+    "models": [
+     "cu/default"
+    ]
+   },
+   {
+    "name": "grok-4.7",
+    "models": [
+     "cu/grok-4.7"
+    ]
+   },
+   {
+    "name": "grok-4.6",
+    "models": [
+     "cu/grok-4.6"
+    ]
+   },
+   {
+    "name": "grok-4.5",
+    "models": [
+     "cu/grok-4.5"
+    ]
+   },
+   {
+    "name": "grok-4",
+    "models": [
+     "cu/grok-4"
+    ]
+   },
+   {
+    "name": "grok-3",
+    "models": [
+     "cu/grok-3"
+    ]
+   },
+   {
+    "name": "grok-composer-2.5",
+    "models": [
+     "cu/grok-composer-2.5"
+    ]
+   },
+   {
+    "name": "grok-composer-2",
+    "models": [
+     "cu/grok-composer-2"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus-high-thinking",
+    "models": [
+     "cu/claude-4.5-opus-high-thinking"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus-high",
+    "models": [
+     "cu/claude-4.5-opus-high"
+    ]
+   },
+   {
+    "name": "claude-4.5-sonnet-thinking",
+    "models": [
+     "cu/claude-4.5-sonnet-thinking"
+    ]
+   },
+   {
+    "name": "claude-4.5-sonnet",
+    "models": [
+     "cu/claude-4.5-sonnet"
+    ]
+   },
+   {
+    "name": "claude-4.5-haiku",
+    "models": [
+     "cu/claude-4.5-haiku"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus",
+    "models": [
+     "cu/claude-4.5-opus"
+    ]
+   },
+   {
+    "name": "gpt-5.2-codex",
+    "models": [
+     "cu/gpt-5.2-codex"
+    ]
+   },
+   {
+    "name": "claude-4.6-opus-max",
+    "models": [
+     "cu/claude-4.6-opus-max"
+    ]
+   },
+   {
+    "name": "claude-4.6-sonnet-medium-thinking",
+    "models": [
+     "cu/claude-4.6-sonnet-medium-thinking"
+    ]
+   },
+   {
+    "name": "kimi-k2.5",
+    "models": [
+     "cu/kimi-k2.5"
+    ]
+   },
+   {
+    "name": "gemini-3-flash-preview",
+    "models": [
+     "cu/gemini-3-flash-preview"
+    ]
+   },
+   {
+    "name": "gpt-5.2",
+    "models": [
+     "cu/gpt-5.2"
+    ]
+   },
+   {
+    "name": "gpt-5.3-codex",
+    "models": [
+     "cu/gpt-5.3-codex"
+    ]
+   }
+  ],
+  "live": [
+   {
+    "name": "live-a",
+    "models": [
+     "cu/live-a"
+    ]
+   },
+   {
+    "name": "live-b",
+    "models": [
+     "cu/live-b"
+    ]
+   }
+  ],
+  "emptyLive": [
+   {
+    "name": "default",
+    "models": [
+     "cu/default"
+    ]
+   },
+   {
+    "name": "grok-4.7",
+    "models": [
+     "cu/grok-4.7"
+    ]
+   },
+   {
+    "name": "grok-4.6",
+    "models": [
+     "cu/grok-4.6"
+    ]
+   },
+   {
+    "name": "grok-4.5",
+    "models": [
+     "cu/grok-4.5"
+    ]
+   },
+   {
+    "name": "grok-4",
+    "models": [
+     "cu/grok-4"
+    ]
+   },
+   {
+    "name": "grok-3",
+    "models": [
+     "cu/grok-3"
+    ]
+   },
+   {
+    "name": "grok-composer-2.5",
+    "models": [
+     "cu/grok-composer-2.5"
+    ]
+   },
+   {
+    "name": "grok-composer-2",
+    "models": [
+     "cu/grok-composer-2"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus-high-thinking",
+    "models": [
+     "cu/claude-4.5-opus-high-thinking"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus-high",
+    "models": [
+     "cu/claude-4.5-opus-high"
+    ]
+   },
+   {
+    "name": "claude-4.5-sonnet-thinking",
+    "models": [
+     "cu/claude-4.5-sonnet-thinking"
+    ]
+   },
+   {
+    "name": "claude-4.5-sonnet",
+    "models": [
+     "cu/claude-4.5-sonnet"
+    ]
+   },
+   {
+    "name": "claude-4.5-haiku",
+    "models": [
+     "cu/claude-4.5-haiku"
+    ]
+   },
+   {
+    "name": "claude-4.5-opus",
+    "models": [
+     "cu/claude-4.5-opus"
+    ]
+   },
+   {
+    "name": "gpt-5.2-codex",
+    "models": [
+     "cu/gpt-5.2-codex"
+    ]
+   },
+   {
+    "name": "claude-4.6-opus-max",
+    "models": [
+     "cu/claude-4.6-opus-max"
+    ]
+   },
+   {
+    "name": "claude-4.6-sonnet-medium-thinking",
+    "models": [
+     "cu/claude-4.6-sonnet-medium-thinking"
+    ]
+   },
+   {
+    "name": "kimi-k2.5",
+    "models": [
+     "cu/kimi-k2.5"
+    ]
+   },
+   {
+    "name": "gemini-3-flash-preview",
+    "models": [
+     "cu/gemini-3-flash-preview"
+    ]
+   },
+   {
+    "name": "gpt-5.2",
+    "models": [
+     "cu/gpt-5.2"
+    ]
+   },
+   {
+    "name": "gpt-5.3-codex",
+    "models": [
+     "cu/gpt-5.3-codex"
+    ]
+   }
+  ]
+ },
+ "registryModels": [
+  {
+   "id": "default",
+   "name": "Auto (Server Picks)"
+  },
+  {
+   "id": "grok-4.7",
+   "name": "Grok 4.7"
+  },
+  {
+   "id": "grok-4.6",
+   "name": "Grok 4.6"
+  },
+  {
+   "id": "grok-4.5",
+   "name": "Grok 4.5"
+  },
+  {
+   "id": "grok-4",
+   "name": "Grok 4"
+  },
+  {
+   "id": "grok-3",
+   "name": "Grok 3"
+  },
+  {
+   "id": "grok-composer-2.5",
+   "name": "Grok Composer 2.5"
+  },
+  {
+   "id": "grok-composer-2",
+   "name": "Grok Composer 2"
+  },
+  {
+   "id": "claude-4.5-opus-high-thinking",
+   "name": "Claude 4.5 Opus High Thinking"
+  },
+  {
+   "id": "claude-4.5-opus-high",
+   "name": "Claude 4.5 Opus High"
+  },
+  {
+   "id": "claude-4.5-sonnet-thinking",
+   "name": "Claude 4.5 Sonnet Thinking"
+  },
+  {
+   "id": "claude-4.5-sonnet",
+   "name": "Claude 4.5 Sonnet"
+  },
+  {
+   "id": "claude-4.5-haiku",
+   "name": "Claude 4.5 Haiku"
+  },
+  {
+   "id": "claude-4.5-opus",
+   "name": "Claude 4.5 Opus"
+  },
+  {
+   "id": "gpt-5.2-codex",
+   "name": "GPT 5.2 Codex"
+  },
+  {
+   "id": "claude-4.6-opus-max",
+   "name": "Claude 4.6 Opus Max"
+  },
+  {
+   "id": "claude-4.6-sonnet-medium-thinking",
+   "name": "Claude 4.6 Sonnet Medium Thinking"
+  },
+  {
+   "id": "kimi-k2.5",
+   "name": "Kimi K2.5"
+  },
+  {
+   "id": "gemini-3-flash-preview",
+   "name": "Gemini 3 Flash Preview"
+  },
+  {
+   "id": "gpt-5.2",
+   "name": "GPT 5.2"
+  },
+  {
+   "id": "gpt-5.3-codex",
+   "name": "GPT 5.3 Codex"
+  }
+ ]
+}

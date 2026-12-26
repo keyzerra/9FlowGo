@@ -1,0 +1,51 @@
+package clitools
+
+import (
+	"context"
+	"encoding/json"
+	"testing"
+)
+
+func TestOpenClawAgentDirModels(t *testing.T) {
+	s, f := newSvc()
+	f.m["/h/.openclaw/openclaw.json"] = []byte(`{"agents":{"list":[
+		{"id":"coder","agentDir":"/h/agents/coder"},
+		{"id":"writer","agentDir":"~/agents/writer"},
+		{"id":"nodir"}]}}`)
+	f.m["/h/agents/coder/models.json"] = []byte(`{"providers":{"other":{"baseUrl":"x"}}}`)
+	st, err := s.Apply(context.Background(), "openclaw", Params{BaseURL: "http://localhost:20128", APIKey: "sk-k",
+		Models: []string{"cc/claude-opus"}, AgentModels: map[string]string{"coder": "gh/gpt-5"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var coder struct {
+		Providers map[string]struct {
+			BaseURL, APIKey, API string
+			Models               []struct{ ID, Name string }
+		}
+	}
+	if err := json.Unmarshal(f.m["/h/agents/coder/models.json"], &coder); err != nil {
+		t.Fatal(err)
+	}
+	r := coder.Providers[ProviderKey]
+	if _, kept := coder.Providers["other"]; !kept || r.BaseURL != "http://localhost:20128/v1" || r.APIKey != "sk-k" ||
+		r.API != "openai-completions" || len(r.Models) != 1 || r.Models[0].ID != "gh/gpt-5" || r.Models[0].Name != "gpt-5" {
+		t.Fatalf("coder models.json: %s", f.m["/h/agents/coder/models.json"])
+	}
+	if _, ok := f.m["/h/agents/writer/models.json"]; !ok {
+		t.Fatal("~/ agentDir not expanded")
+	}
+	var models []string
+	for _, a := range st.Agents {
+		models = append(models, a.ID+"="+a.Model)
+	}
+	want := map[string]bool{"coder=gh/gpt-5": true, "writer=cc/claude-opus": true, "nodir=": true}
+	if len(models) != 3 {
+		t.Fatalf("agents: %v", models)
+	}
+	for _, m := range models {
+		if !want[m] {
+			t.Fatalf("agents: %v", models)
+		}
+	}
+}

@@ -1,0 +1,143 @@
+{
+ "cases": [
+  {
+   "name": "string-input",
+   "ok": true,
+   "body": {
+    "input": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "stream": true,
+    "model": "gpt-5.6-sol",
+    "store": false
+   }
+  },
+  {
+   "name": "array-input",
+   "ok": true,
+   "body": {
+    "input": [
+     {
+      "role": "developer",
+      "content": "be nice"
+     },
+     {
+      "role": "user",
+      "content": "q"
+     },
+     {
+      "type": "additional_tools",
+      "role": "developer",
+      "tools": [
+       {
+        "type": "function",
+        "name": "f"
+       },
+       {
+        "type": "web_search_preview"
+       }
+      ]
+     }
+    ],
+    "model": "gpt-5.6-sol",
+    "store": false,
+    "stream": true
+   }
+  },
+  {
+   "name": "tools-mix",
+   "ok": true,
+   "body": {
+    "input": [
+     {
+      "type": "additional_tools",
+      "role": "developer",
+      "tools": [
+       {
+        "type": "function",
+        "name": "f"
+       },
+       {
+        "type": "custom",
+        "name": "c"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "q"
+     }
+    ],
+    "tools": [
+     {
+      "type": "web_search"
+     }
+    ],
+    "model": "gpt-5.6-sol",
+    "store": false,
+    "stream": true
+   }
+  },
+  {
+   "name": "empty",
+   "ok": true,
+   "body": {
+    "model": "gpt-5.6-sol",
+    "store": false,
+    "stream": true,
+    "input": []
+   }
+  },
+  {
+   "name": "bad-tools",
+   "ok": false,
+   "error": "Invalid ChatGPT tools."
+  },
+  {
+   "name": "nested-namespace",
+   "ok": true,
+   "body": {
+    "input": [
+     {
+      "type": "additional_tools",
+      "role": "developer",
+      "tools": [
+       {
+        "type": "function",
+        "name": "z"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "q"
+     }
+    ],
+    "tools": [],
+    "model": "gpt-5.6-sol",
+    "store": false,
+    "stream": true
+   }
+  }
+ ],
+ "scope": {
+  "chatgpt.tokens.use.direct": true,
+  "other": false,
+  "empty": false,
+  "nonarray": false
+ },
+ "config": {
+  "clientId": "dynamic_agent_client",
+  "authorizeUrl": "https://auth.openai.com/api/accounts/authorize",
+  "tokenUrl": "https://auth.openai.com/api/accounts/oauth/token",
+  "scope": "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct",
+  "resource": "https://api.openai.com/v1",
+  "responsesUrl": "https://api.openai.com/v1/responses",
+  "planScope": "chatgpt.tokens.use.direct",
+  "fixedPort": 1456
+ },
+ "omitFields": null
+}

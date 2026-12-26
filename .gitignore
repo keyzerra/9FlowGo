@@ -1,0 +1,17 @@
+/internal/adapter/inbound/http/webui/*
+!/internal/adapter/inbound/http/webui/README.md
+# hasil build
+/9flow-go
+*.exe
+/dist/
+
+# data dan rahasia lokal
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+
+# alat ukur
+/bench/bench
+/bench/results/

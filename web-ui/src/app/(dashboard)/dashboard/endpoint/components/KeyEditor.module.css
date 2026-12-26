@@ -1,0 +1,132 @@
+/* Keep actions available even when custom rules overflow the editor. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - 2rem);
+}
+
+.editor > :global(.custom-scrollbar) {
+  min-block-size: 0;
+  max-block-size: none;
+  padding: clamp(1rem, 4vw, 1.5rem) clamp(0.75rem, 3vw, 1rem);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+
+.editor > :global(.custom-scrollbar),
+.editor textarea {
+  --scroll-thumb: color-mix(in srgb, var(--color-text-muted) 82%, var(--color-surface));
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-width: auto;
+}
+
+.editor :focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.content {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+/* The settings of a key share one box, a line between them. */
+.group {
+  border: 1px solid var(--kz-line);
+  border-radius: 14px;
+  background-color: var(--kz-box);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--kz-line);
+}
+
+.text {
+  min-inline-size: 0;
+}
+
+.text > :first-child {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-main);
+}
+
+.text > p {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.control {
+  min-inline-size: 0;
+}
+
+.control select {
+  min-inline-size: 9.5rem;
+}
+
+.more {
+  grid-column: 2 / -1;
+  min-inline-size: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.segments {
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
+}
+
+.segments > button {
+  flex: 1 0 auto;
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+}
+
+/* Narrow: the control goes below its label, over the full width. */
+@container (max-width: 27rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .control,
+  .more {
+    grid-column: 1 / -1;
+  }
+
+  .segments {
+    display: flex;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .editor > :global(.custom-scrollbar),
+  .editor textarea {
+    scrollbar-color: var(--color-text-main) var(--color-surface);
+  }
+}
+
+@media (forced-colors: active) {
+  .editor > :global(.custom-scrollbar),
+  .editor textarea {
+    scrollbar-color: auto;
+  }
+}

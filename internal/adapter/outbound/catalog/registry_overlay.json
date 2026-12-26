@@ -1,0 +1,829 @@
+{
+ "anthropic": {
+  "headers": {
+   "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+  }
+ },
+ "assemblyai": {
+  "aliases": [
+   "aai"
+  ],
+  "alias": "aai"
+ },
+ "black-forest-labs": {
+  "aliases": [
+   "bfl"
+  ],
+  "alias": "bfl"
+ },
+ "blackbox": {
+  "upstream": {
+   "claude-fable-5": "blackboxai/anthropic/claude-fable-5",
+   "claude-opus-4.8": "blackboxai/anthropic/claude-opus-4.8",
+   "claude-sonnet-4.6": "blackboxai/anthropic/claude-sonnet-4.6",
+   "gpt-5.5": "blackboxai/openai/gpt-5.5",
+   "gpt-5.4-pro": "blackboxai/openai/gpt-5.4-pro",
+   "gpt-5.4": "blackboxai/openai/gpt-5.4",
+   "gpt-5.3-codex": "blackboxai/openai/gpt-5.3-codex",
+   "gpt-5.4-nano": "blackboxai/openai/gpt-5.4-nano",
+   "deepseek-v4-flash": "blackboxai/deepseek/deepseek-v4-flash",
+   "grok-4.3": "blackboxai/x-ai/grok-4.3"
+  },
+  "alias": "bb"
+ },
+ "cartesia": {
+  "hidden": true
+ },
+ "codex": {
+  "models": [
+   {
+    "id": "gpt-image-2.5",
+    "name": "GPT Image 2.5",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-2.5-flare",
+    "name": "GPT Image 2.5 Flare",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-2.5-sunburst",
+    "name": "GPT Image 2.5 Sunburst",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-2.6-flare",
+    "name": "GPT Image 2.6 Flare",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-2.6-sunburst",
+    "name": "GPT Image 2.6 Sunburst",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-2",
+    "name": "GPT Image 2",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-image-1.5",
+    "name": "GPT Image 1.5",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "gpt-6-sol-image",
+    "name": "GPT 6.0 Sol Image",
+    "kind": "image",
+    "params": [
+     "size",
+     "quality",
+     "background",
+     "image_detail",
+     "output_format"
+    ]
+   },
+   {
+    "id": "transcribe",
+    "name": "Codex Transcription",
+    "kind": "stt",
+    "params": [
+     "response_format"
+    ]
+   }
+  ]
+ },
+ "coqui": {
+  "hidden": true
+ },
+ "deepgram": {
+  "aliases": [
+   "dg"
+  ],
+  "alias": "dg"
+ },
+ "deepseek": {
+  "upstream": {
+   "deepseek-v4-pro-max": "deepseek-v4-pro",
+   "deepseek-v4-pro-none": "deepseek-v4-pro",
+   "deepseek-v4.1-flash": "deepseek-flash"
+  },
+  "alias": "ds"
+ },
+ "fal-ai": {
+  "aliases": [
+   "fal"
+  ],
+  "alias": "fal"
+ },
+ "gemini": {
+  "models": [
+   {
+    "id": "gemini-4-hydrogen",
+    "name": "Gemini 4 Hydrogen"
+   },
+   {
+    "id": "gemini-helium",
+    "name": "Gemini Helium"
+   },
+   {
+    "id": "gemini-4-carbon",
+    "name": "Gemini 4 Carbon"
+   },
+   {
+    "id": "gemini-4-neon",
+    "name": "Gemini 4 Neon"
+   },
+   {
+    "id": "gemini-4-argon",
+    "name": "Gemini 4 Argon"
+   },
+   {
+    "id": "gemini-3.8-flash",
+    "name": "Gemini 3.8 Flash"
+   },
+   {
+    "id": "gemini-3.7-flash",
+    "name": "Gemini 3.7 Flash"
+   },
+   {
+    "id": "gemini-3.6-flash",
+    "name": "Gemini 3.6 Flash"
+   },
+   {
+    "id": "gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash Lite"
+   },
+   {
+    "id": "gemma-4-31b-it",
+    "name": "Gemma 4 31B IT"
+   }
+  ],
+  "names": {
+   "gemini-3.1-pro-preview": "Gemini 3.1 Pro Preview",
+   "gemini-3-flash-preview": "Gemini 3 Flash Preview",
+   "gemini-3.1-flash-lite-preview": "Gemini 3.1 Flash Lite Preview"
+  }
+ },
+ "gitlab": {
+  "hidden": true
+ },
+ "glm": {
+  "headers": {
+   "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+  }
+ },
+ "huggingface": {
+  "aliases": [
+   "hf"
+  ],
+  "alias": "hf"
+ },
+ "iflow": {
+  "hidden": true
+ },
+ "kimi": {
+  "headers": {
+   "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+  }
+ },
+ "minimax-cn": {
+  "headers": {
+   "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+  }
+ },
+ "minimax": {
+  "headers": {
+   "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14"
+  }
+ },
+ "mistral": {
+  "models": [
+   {
+    "id": "mistral-5-nano",
+    "name": "Mistral 5 Nano (Preview)"
+   },
+   {
+    "id": "mistral-5-flash",
+    "name": "Mistral 5 Flash (Preview)"
+   },
+   {
+    "id": "zai-glm-5-4",
+    "name": "GLM 5.4"
+   }
+  ],
+  "names": {
+   "mistral-large-latest": "Mistral Large 4",
+   "mistral-medium-latest": "Mistral Medium 3",
+   "codestral-latest": "Codestral"
+  }
+ },
+ "ollama": {
+  "models": [
+   {
+    "id": "ergo",
+    "name": "Amazon Ergo"
+   },
+   {
+    "id": "deepseek-v4.1-flash:1214",
+    "name": "DeepSeek V4.1 Flash 1214"
+   },
+   {
+    "id": "minimax-m3.1-flash",
+    "name": "MiniMax M3.1 Flash"
+   },
+   {
+    "id": "inkling-2-small",
+    "name": "Inkling 2 Small"
+   },
+   {
+    "id": "kimi-k2.5",
+    "name": "Kimi K2.5"
+   },
+   {
+    "id": "glm-5",
+    "name": "GLM 5"
+   },
+   {
+    "id": "minimax-m2.5",
+    "name": "MiniMax M2.5"
+   },
+   {
+    "id": "glm-4.7-flash",
+    "name": "GLM 4.7 Flash"
+   }
+  ],
+  "names": {
+   "gpt-oss:120b": "GPT OSS 120B",
+   "glm-5.4": "GLM 5.4",
+   "kimi-k3.1-pro": "Kimi K3.1 Pro",
+   "deepseek-v4.1-flash:cloud": "DeepSeek V4.1 Flash",
+   "qwen3.5": "Qwen3.5",
+   "minimax-m3": "MiniMax M3"
+  }
+ },
+ "opencode-go": {
+  "models": [
+   {
+    "id": "qwen4-max",
+    "name": "Qwen4 Max",
+    "targetFormat": "claude"
+   },
+   {
+    "id": "grok-4.7",
+    "name": "Grok 4.7",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "grok-4.6",
+    "name": "Grok 4.6",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "grok-4.5",
+    "name": "Grok 4.5",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "gpt-5.6-luna",
+    "name": "GPT 5.6 Luna",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "gpt-6-luna",
+    "name": "GPT 6 Luna",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "muse-ember-1.1",
+    "name": "Muse Ember 1.1",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "muse-spark-1.2-contributor",
+    "name": "Muse Spark 1.2 Contributor",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "muse-spark-1.3-contributor",
+    "name": "Muse Spark 1.3 Contributor",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "targetFormat": "claude"
+   }
+  ],
+  "alias": "ocg"
+ },
+ "opencode-zen": {
+  "models": [
+   {
+    "id": "deepseek-v4-flash-free",
+    "name": "DeepSeek V4 Flash Free"
+   },
+   {
+    "id": "mimo-v2.6-flash-free",
+    "name": "MiMo V2.6 Flash Free"
+   },
+   {
+    "id": "mimo-v2.5-free",
+    "name": "MiMo V2.5 Free"
+   },
+   {
+    "id": "ling-3.0-flash-fin-free",
+    "name": "Ling 3.0 Flash Fin Free"
+   },
+   {
+    "id": "nemotron-3-ultra-free",
+    "name": "Nemotron 3 Ultra Free"
+   },
+   {
+    "id": "nemotron-3.5-lightning-free",
+    "name": "Nemotron 3.5 Lightning Free"
+   },
+   {
+    "id": "muse-spark-1.3-contributor-free",
+    "name": "Muse Spark 1.3 Contributor Free",
+    "targetFormat": "openai-responses"
+   },
+   {
+    "id": "muse-spark-1.2-contributor-free",
+    "name": "Muse Spark 1.2 Contributor Free",
+    "targetFormat": "openai-responses"
+   }
+  ]
+ },
+ "openrouter": {
+  "headers": {
+   "HTTP-Referer": "https://endpoint-proxy.local",
+   "X-Title": "Endpoint Proxy"
+  }
+ },
+ "perplexity-agent": {
+  "aliases": [
+   "pplx-agent",
+   "pplx-responses"
+  ],
+  "baseUrl": "https://api.perplexity.ai/v1/responses",
+  "format": "openai-responses",
+  "alias": "pa"
+ },
+ "playht": {
+  "hidden": true
+ },
+ "runwayml": {
+  "aliases": [
+   "runway"
+  ],
+  "alias": "runway"
+ },
+ "stability-ai": {
+  "aliases": [
+   "stability"
+  ],
+  "alias": "stability"
+ },
+ "tortoise": {
+  "hidden": true
+ },
+ "vertex": {
+  "aliases": [
+   "vx"
+  ],
+  "models": [
+   {
+    "id": "gemini-4-argon",
+    "name": "Gemini 4 Argon"
+   },
+   {
+    "id": "gemini-3.1-flash-lite-preview",
+    "name": "Gemini 3.1 Flash Lite Preview"
+   }
+  ],
+  "alias": "vx",
+  "names": {
+   "gemini-3.1-pro-preview": "Gemini 3.1 Pro Preview",
+   "gemini-3-flash-preview": "Gemini 3 Flash Preview",
+   "gemini-2.5-flash": "Gemini 2.5 Flash"
+  }
+ },
+ "xiaomi-mimo": {
+  "aliases": [
+   "mimo-desktop"
+  ],
+  "alias": "mimo"
+ },
+ "api-airforce": {
+  "headers": {
+   "HTTP-Referer": "https://endpoint-proxy.local",
+   "X-Title": "Endpoint Proxy"
+  },
+  "forceStream": true
+ },
+ "bluesminds": {
+  "hidden": true
+ },
+ "sambanova": {
+  "hidden": true
+ },
+ "bedrock": {
+  "aliases": [
+   "aws-bedrock"
+  ],
+  "models": [
+   {
+    "id": "us.anthropic.claude-opus-5",
+    "name": "Claude Opus 5"
+   },
+   {
+    "id": "us.anthropic.claude-sonnet-5",
+    "name": "Claude Sonnet 5"
+   },
+   {
+    "id": "us.anthropic.claude-fable-5",
+    "name": "Claude Fable 5"
+   },
+   {
+    "id": "us.anthropic.claude-opus-4-8",
+    "name": "Claude Opus 4.8"
+   },
+   {
+    "id": "us.anthropic.claude-opus-4-7",
+    "name": "Claude Opus 4.7"
+   },
+   {
+    "id": "us.anthropic.claude-sonnet-4-6",
+    "name": "Claude Sonnet 4.6"
+   },
+   {
+    "id": "us.anthropic.claude-opus-4-1-20250805-v1:0",
+    "name": "Claude Opus 4.1"
+   }
+  ],
+  "names": {
+   "us.anthropic.claude-opus-4-5-20251101-v1:0": "Claude Opus 4.5",
+   "us.anthropic.claude-sonnet-4-5-20250929-v1:0": "Claude Sonnet 4.5",
+   "us.anthropic.claude-sonnet-4-20250514-v1:0": "Claude Sonnet 4",
+   "us.anthropic.claude-3-haiku-20240307-v1:0": "Claude 3 Haiku"
+  }
+ },
+ "uc-web": {
+  "models": [
+   {
+    "id": "seedream-v5-flash",
+    "name": "Seedream v5 Flash (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "nano-banana-pro-ultra",
+    "name": "Nano Banana Pro Ultra (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "nano-banana-pro",
+    "name": "Nano Banana Pro (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "nano-banana-2",
+    "name": "Nano Banana 2 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "gpt-image-2",
+    "name": "GPT Image 2 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "gpt-image-2.5-flare",
+    "name": "GPT Image 2.5 Flare (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "gpt-image-2.5-sunburst",
+    "name": "GPT Image 2.5 Sunburst (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "wan-2.6-image",
+    "name": "Wan 2.6 Image (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "wan-2.7-text-to-image",
+    "name": "Wan 2.7 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "wan-2.7-text-to-image-pro",
+    "name": "Wan 2.7 Pro (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "prefect-pony-xl",
+    "name": "Prefect Pony XL (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "1.1",
+    "name": "Flux.1.1 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "2.0",
+    "name": "Flux.2 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "flux-2-max",
+    "name": "Flux 2 Max (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "SDXL",
+    "name": "SDXL Uncensored (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "realism",
+    "name": "Realism (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "realism-2",
+    "name": "Realism 2 (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "z-image-turbo",
+    "name": "Z-Image Turbo (UC)",
+    "kind": "image"
+   },
+   {
+    "id": "wan-2.2-uncensored",
+    "name": "Wan Ultra Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.2-uncensored-v2",
+    "name": "Wan Ultra Uncensored v2 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.6",
+    "name": "Wan 2.6 Video (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.6-ultra",
+    "name": "Wan 2.6 Ultra Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.7",
+    "name": "Wan 2.7 Video (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.7-pro",
+    "name": "Wan 2.7 Pro Video (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.7-uncensored",
+    "name": "Wan 2.7 Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-2.7-uncensored-v2",
+    "name": "Wan 2.7 Uncensored v2 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-3.0",
+    "name": "Wan 3.0 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-3.0-uncensored",
+    "name": "Wan 3.0 Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "wan-3.0-uncensored-pro",
+    "name": "Wan 3.0 Uncensored Pro (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "sora-2",
+    "name": "Sora 2 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "sora-2-pro",
+    "name": "Sora 2 Pro (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "grok-imagine-video",
+    "name": "Grok Imagine Video (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "bytedance-seedance-2.0",
+    "name": "Seedance 2.0 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.0-fast",
+    "name": "Seedance 2.0 Fast (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.0-uncensored",
+    "name": "Seedance 2.0 Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.0-fast-uncensored",
+    "name": "Seedance 2.0 Fast Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.0-mini-uncensored",
+    "name": "Seedance 2.0 Mini Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.0-mini-turbo",
+    "name": "Seedance 2.0 Mini Turbo Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-v1.5-pro-uncensored",
+    "name": "Seedance v1.5 Pro Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.5-uncensored",
+    "name": "Seedance 2.5 Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "seedance-2.5",
+    "name": "Seedance 2.5 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "vidu-q3-uncensored",
+    "name": "Vidu Q3 Uncensored (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "av-gen-v2",
+    "name": "AV-Gen v2 with audio (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "cosmos-predict",
+    "name": "Cosmos Predict 2.5 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "minimax-h3",
+    "name": "MiniMax H3 (UC)",
+    "kind": "video"
+   },
+   {
+    "id": "happyhorse-1.0",
+    "name": "Happy Horse 1.0 (UC)",
+    "kind": "video"
+   }
+  ]
+ },
+ "byteplus": {
+  "alias": "bpm"
+ },
+ "chutes": {
+  "alias": "ch"
+ },
+ "cloudflare-ai": {
+  "alias": "cf"
+ },
+ "commandcode": {
+  "alias": "cmc"
+ },
+ "featherless": {
+  "alias": "fl"
+ },
+ "grok-web": {
+  "alias": "gw"
+ },
+ "hyperbolic": {
+  "alias": "hyp"
+ },
+ "nanobanana": {
+  "alias": "nb"
+ },
+ "perplexity-web": {
+  "alias": "pw"
+ },
+ "perplexity": {
+  "alias": "pplx"
+ },
+ "vercel-ai-gateway": {
+  "alias": "vercel"
+ },
+ "vertex-partner": {
+  "alias": "vxp"
+ },
+ "volcengine-ark": {
+  "alias": "ark"
+ },
+ "voyage-ai": {
+  "alias": "voyage"
+ },
+ "xai": {
+  "names": {
+   "grok-4.7": "Grok 4.7",
+   "grok-4.6": "Grok 4.6",
+   "grok-4.5": "Grok 4.5",
+   "grok-4": "Grok 4",
+   "grok-4-fast-reasoning": "Grok 4 Fast Reasoning",
+   "grok-code-fast-1": "Grok Code Fast",
+   "grok-3": "Grok 3"
+  }
+ },
+ "xiaomi-tokenplan": {
+  "alias": "xmtp"
+ },
+ "poolside": {
+  "alias": "ps"
+ },
+ "runcrate": {
+  "alias": "rc"
+ },
+ "synthetic": {
+  "alias": "syn"
+ },
+ "opendesign-go": {
+  "alias": "odg"
+ },
+ "deeprelay": {
+  "alias": "dr"
+ },
+ "qwencloud": {
+  "alias": "qc"
+ }
+}

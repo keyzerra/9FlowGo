@@ -1,0 +1,183 @@
+{
+ "cases": [
+  {
+   "name": "arrayOfObjects",
+   "input": [
+    {
+     "id": "grok-4.5",
+     "display_name": "Grok 4.5",
+     "context_length": 256000
+    },
+    {
+     "model_id": "grok-4.6",
+     "name": "Grok 4.6"
+    }
+   ],
+   "output": [
+    {
+     "id": "grok-4.5",
+     "name": "Grok 4.5",
+     "contextLength": 256000,
+     "maxOutputTokens": 0
+    },
+    {
+     "id": "grok-4.6",
+     "name": "Grok 4.6",
+     "contextLength": 0,
+     "maxOutputTokens": 0
+    }
+   ]
+  },
+  {
+   "name": "arrayOfStrings",
+   "input": [
+    "grok-4.5",
+    "grok-4.5",
+    "  "
+   ],
+   "output": [
+    {
+     "id": "grok-4.5",
+     "name": "grok-4.5",
+     "contextLength": 0,
+     "maxOutputTokens": 0
+    }
+   ]
+  },
+  {
+   "name": "dataWrapper",
+   "input": {
+    "data": [
+     {
+      "id": "grok-build"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "grok-build",
+     "name": "grok-build",
+     "contextLength": 500000,
+     "maxOutputTokens": 64000
+    }
+   ]
+  },
+  {
+   "name": "modelsWrapper",
+   "input": {
+    "models": [
+     {
+      "slug": "grok-x",
+      "maxOutputTokens": 1024
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "grok-x",
+     "name": "grok-x",
+     "contextLength": 0,
+     "maxOutputTokens": 1024
+    }
+   ]
+  },
+  {
+   "name": "resultsWrapper",
+   "input": {
+    "results": [
+     {
+      "modelId": "grok-y",
+      "contextWindow": 999
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "grok-y",
+     "name": "grok-y",
+     "contextLength": 999,
+     "maxOutputTokens": 0
+    }
+   ]
+  },
+  {
+   "name": "keyedObject",
+   "input": {
+    "grok-a": {
+     "name": "A"
+    },
+    "grok-b": {}
+   },
+   "output": []
+  },
+  {
+   "name": "defaultsFilledIn",
+   "input": [
+    {
+     "id": "grok-build"
+    }
+   ],
+   "output": [
+    {
+     "id": "grok-build",
+     "name": "grok-build",
+     "contextLength": 500000,
+     "maxOutputTokens": 64000
+    }
+   ]
+  },
+  {
+   "name": "defaultsKept",
+   "input": [
+    {
+     "id": "grok-build",
+     "context_length": 10,
+     "max_output_tokens": 20
+    }
+   ],
+   "output": [
+    {
+     "id": "grok-build",
+     "name": "grok-build",
+     "contextLength": 10,
+     "maxOutputTokens": 20
+    }
+   ]
+  },
+  {
+   "name": "junk",
+   "input": [
+    null,
+    1,
+    [],
+    {},
+    {
+     "id": ""
+    },
+    {
+     "name": "from-name"
+    }
+   ],
+   "output": [
+    {
+     "id": "from-name",
+     "name": "from-name",
+     "contextLength": 0,
+     "maxOutputTokens": 0
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "input": [],
+   "output": []
+  },
+  {
+   "name": "notAList",
+   "input": {
+    "foo": 1
+   },
+   "output": []
+  }
+ ]
+}

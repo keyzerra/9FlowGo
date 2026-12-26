@@ -1,0 +1,191 @@
+# Builds 9FlowGo for every system and uses it there as a new user would:
+# .github/scripts/check.py installs it, signs in, sends requests, updates it,
+# looks at the dashboard in a browser, and uninstalls it.
+#
+# It runs for every change on main and every pull request, by hand from the
+# Actions page, and before each release. The pictures of the dashboard are among
+# the artifacts of the run.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      version:
+        description: The version in web-ui/package.json
+        value: ${{ jobs.dashboard.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        run: echo "version=$(jq -r .version web-ui/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web-ui/.nvmrc
+      - run: make webui
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard
+          path: internal/adapter/inbound/http/webui
+          if-no-files-found: error
+
+  test:
+    needs: dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dashboard
+          path: internal/adapter/inbound/http/webui
+      - run: go test ./...
+
+  build:
+    needs: dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, goos: linux, goarch: amd64, cgo: 0 }
+          - { os: ubuntu-latest, goos: linux, goarch: arm64, cgo: 0 }
+          - { os: windows-latest, goos: windows, goarch: amd64, cgo: 0, ext: .exe }
+          - { os: windows-latest, goos: windows, goarch: arm64, cgo: 0, ext: .exe }
+          # The menu bar icon needs cgo, and so a Mac.
+          - { os: macos-latest, goos: darwin, goarch: arm64, cgo: 1 }
+          - { os: macos-latest, goos: darwin, goarch: amd64, cgo: 1, cc: clang -arch x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.dashboard.outputs.version }}
+      FILE: 9flow-go-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dashboard
+          path: internal/adapter/inbound/http/webui
+      # The same program under an old version number is what gets updated.
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: ${{ matrix.cgo }}
+          CC: ${{ matrix.cc }}
+        run: |
+          [ -n "$CC" ] || unset CC
+          go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "dist/$FILE" ./cmd/9flow-go
+          go build -trimpath -ldflags "-s -w -X main.version=0.0.1" -o "old/$FILE" ./cmd/9flow-go
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.FILE }}
+          path: dist/${{ env.FILE }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: old-${{ env.FILE }}
+          path: old/${{ env.FILE }}
+          if-no-files-found: error
+          retention-days: 1
+
+  use:
+    needs: [dashboard, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest }
+          - { name: Linux on ARM, os: ubuntu-24.04-arm }
+          - { name: macOS on Apple silicon, os: macos-latest }
+          - { name: macOS on Intel, os: macos-15-intel }
+          - { name: Windows, os: windows-latest }
+          - { name: Windows on ARM, os: windows-11-arm }
+    name: Use it on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.dashboard.outputs.version }}
+      MSYS_NO_PATHCONV: 1 # Git's bash on Windows would take /CN= for a path
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 9flow-go-*
+          path: releases/latest/download
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: old-9flow-go-*
+          path: releases/download/v0.0.1
+          merge-multiple: true
+      - name: Stand-in for GitHub's releases
+        run: |
+          sh .github/scripts/release-manifest.sh "$VERSION" https://127.0.0.1:20973/latest/download releases/latest/download
+          sh .github/scripts/release-manifest.sh 0.0.1 https://127.0.0.1:20973/download/v0.0.1 releases/download/v0.0.1
+          cd releases
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -keyout tls.key -out tls.crt -subj "/CN=127.0.0.1" \
+            -addext "subjectAltName=IP:127.0.0.1" -addext "extendedKeyUsage=serverAuth"
+      # Updates come over https only. Linux reads the certificate from a variable.
+      - name: Trust its certificate (macOS)
+        if: runner.os == 'macOS'
+        run: sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain releases/tls.crt
+      - name: Trust its certificate (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: Import-Certificate -FilePath releases\tls.crt -CertStoreLocation Cert:\LocalMachine\Root
+      - name: Use 9FlowGo
+        run: |
+          chrome=
+          for c in "$(command -v google-chrome || command -v chromium || :)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+                   "C:/Program Files/Google/Chrome/Application/chrome.exe" "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; do
+            if [ -z "$chrome" ] && [ -n "$c" ] && [ -e "$c" ]; then chrome=$c; fi
+          done
+          echo "Browser: ${chrome:-none}"
+          if [ -n "$chrome" ]; then set -- --chrome "$chrome"; else set --; fi
+          python .github/scripts/check.py releases --shots shots "$@"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: shots
+          if-no-files-found: ignore

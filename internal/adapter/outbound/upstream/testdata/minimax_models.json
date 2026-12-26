@@ -1,0 +1,522 @@
+{
+ "static": [
+  {
+   "id": "MiniMax-M3.1-Flash",
+   "name": "MiniMax M3.1 Flash"
+  },
+  {
+   "id": "MiniMax-M3",
+   "name": "MiniMax M3"
+  },
+  {
+   "id": "MiniMax-M4",
+   "name": "MiniMax M4"
+  },
+  {
+   "id": "MiniMax-M4-Highspeed",
+   "name": "MiniMax M4 Highspeed"
+  },
+  {
+   "id": "DeepSeek-Flash",
+   "name": "DeepSeek Flash"
+  },
+  {
+   "id": "MiniMax-M2.7",
+   "name": "MiniMax M2.7"
+  },
+  {
+   "id": "MiniMax-M2.5",
+   "name": "MiniMax M2.5"
+  },
+  {
+   "id": "MiniMax-M2.1",
+   "name": "MiniMax M2.1"
+  },
+  {
+   "id": "minimax-image-01",
+   "name": "MiniMax Image 01"
+  },
+  {
+   "id": "speech-2.8-hd",
+   "name": "Speech 2.8 HD"
+  },
+  {
+   "id": "speech-2.8-turbo",
+   "name": "Speech 2.8 Turbo"
+  },
+  {
+   "id": "speech-2.6-hd",
+   "name": "Speech 2.6 HD"
+  },
+  {
+   "id": "speech-2.6-turbo",
+   "name": "Speech 2.6 Turbo"
+  },
+  {
+   "id": "speech-02-hd",
+   "name": "Speech 02 HD"
+  },
+  {
+   "id": "speech-02-turbo",
+   "name": "Speech 02 Turbo"
+  },
+  {
+   "id": "speech-01-hd",
+   "name": "Speech 01 HD"
+  },
+  {
+   "id": "speech-01-turbo",
+   "name": "Speech 01 Turbo"
+  }
+ ],
+ "cases": [
+  {
+   "name": "bothLists",
+   "openai": [
+    {
+     "id": "MiniMax-M3",
+     "display_name": "MiniMax M3 Live"
+    },
+    {
+     "id": "new-1"
+    }
+   ],
+   "anthropic": [
+    {
+     "id": "MiniMax-M4",
+     "display_name": "M4 Anthropic"
+    }
+   ],
+   "models": [
+    {
+     "id": "MiniMax-M3.1-Flash",
+     "name": "MiniMax M3.1 Flash"
+    },
+    {
+     "id": "MiniMax-M3",
+     "name": "MiniMax M3 Live"
+    },
+    {
+     "id": "MiniMax-M4",
+     "name": "M4 Anthropic"
+    },
+    {
+     "id": "MiniMax-M4-Highspeed",
+     "name": "MiniMax M4 Highspeed"
+    },
+    {
+     "id": "DeepSeek-Flash",
+     "name": "DeepSeek Flash"
+    },
+    {
+     "id": "MiniMax-M2.7",
+     "name": "MiniMax M2.7"
+    },
+    {
+     "id": "MiniMax-M2.5",
+     "name": "MiniMax M2.5"
+    },
+    {
+     "id": "MiniMax-M2.1",
+     "name": "MiniMax M2.1"
+    },
+    {
+     "id": "minimax-image-01",
+     "name": "MiniMax Image 01"
+    },
+    {
+     "id": "speech-2.8-hd",
+     "name": "Speech 2.8 HD"
+    },
+    {
+     "id": "speech-2.8-turbo",
+     "name": "Speech 2.8 Turbo"
+    },
+    {
+     "id": "speech-2.6-hd",
+     "name": "Speech 2.6 HD"
+    },
+    {
+     "id": "speech-2.6-turbo",
+     "name": "Speech 2.6 Turbo"
+    },
+    {
+     "id": "speech-02-hd",
+     "name": "Speech 02 HD"
+    },
+    {
+     "id": "speech-02-turbo",
+     "name": "Speech 02 Turbo"
+    },
+    {
+     "id": "speech-01-hd",
+     "name": "Speech 01 HD"
+    },
+    {
+     "id": "speech-01-turbo",
+     "name": "Speech 01 Turbo"
+    },
+    {
+     "id": "new-1",
+     "name": "new-1"
+    }
+   ]
+  },
+  {
+   "name": "openaiOnly",
+   "openai": [
+    {
+     "id": "only-openai",
+     "display_name": "Only OpenAI"
+    }
+   ],
+   "anthropic": null,
+   "models": [
+    {
+     "id": "MiniMax-M3.1-Flash",
+     "name": "MiniMax M3.1 Flash"
+    },
+    {
+     "id": "MiniMax-M3",
+     "name": "MiniMax M3"
+    },
+    {
+     "id": "MiniMax-M4",
+     "name": "MiniMax M4"
+    },
+    {
+     "id": "MiniMax-M4-Highspeed",
+     "name": "MiniMax M4 Highspeed"
+    },
+    {
+     "id": "DeepSeek-Flash",
+     "name": "DeepSeek Flash"
+    },
+    {
+     "id": "MiniMax-M2.7",
+     "name": "MiniMax M2.7"
+    },
+    {
+     "id": "MiniMax-M2.5",
+     "name": "MiniMax M2.5"
+    },
+    {
+     "id": "MiniMax-M2.1",
+     "name": "MiniMax M2.1"
+    },
+    {
+     "id": "minimax-image-01",
+     "name": "MiniMax Image 01"
+    },
+    {
+     "id": "speech-2.8-hd",
+     "name": "Speech 2.8 HD"
+    },
+    {
+     "id": "speech-2.8-turbo",
+     "name": "Speech 2.8 Turbo"
+    },
+    {
+     "id": "speech-2.6-hd",
+     "name": "Speech 2.6 HD"
+    },
+    {
+     "id": "speech-2.6-turbo",
+     "name": "Speech 2.6 Turbo"
+    },
+    {
+     "id": "speech-02-hd",
+     "name": "Speech 02 HD"
+    },
+    {
+     "id": "speech-02-turbo",
+     "name": "Speech 02 Turbo"
+    },
+    {
+     "id": "speech-01-hd",
+     "name": "Speech 01 HD"
+    },
+    {
+     "id": "speech-01-turbo",
+     "name": "Speech 01 Turbo"
+    },
+    {
+     "id": "only-openai",
+     "name": "Only OpenAI"
+    }
+   ]
+  },
+  {
+   "name": "anthropicOnly",
+   "openai": null,
+   "anthropic": [
+    {
+     "id": "only-anthropic"
+    }
+   ],
+   "models": [
+    {
+     "id": "MiniMax-M3.1-Flash",
+     "name": "MiniMax M3.1 Flash"
+    },
+    {
+     "id": "MiniMax-M3",
+     "name": "MiniMax M3"
+    },
+    {
+     "id": "MiniMax-M4",
+     "name": "MiniMax M4"
+    },
+    {
+     "id": "MiniMax-M4-Highspeed",
+     "name": "MiniMax M4 Highspeed"
+    },
+    {
+     "id": "DeepSeek-Flash",
+     "name": "DeepSeek Flash"
+    },
+    {
+     "id": "MiniMax-M2.7",
+     "name": "MiniMax M2.7"
+    },
+    {
+     "id": "MiniMax-M2.5",
+     "name": "MiniMax M2.5"
+    },
+    {
+     "id": "MiniMax-M2.1",
+     "name": "MiniMax M2.1"
+    },
+    {
+     "id": "minimax-image-01",
+     "name": "MiniMax Image 01"
+    },
+    {
+     "id": "speech-2.8-hd",
+     "name": "Speech 2.8 HD"
+    },
+    {
+     "id": "speech-2.8-turbo",
+     "name": "Speech 2.8 Turbo"
+    },
+    {
+     "id": "speech-2.6-hd",
+     "name": "Speech 2.6 HD"
+    },
+    {
+     "id": "speech-2.6-turbo",
+     "name": "Speech 2.6 Turbo"
+    },
+    {
+     "id": "speech-02-hd",
+     "name": "Speech 02 HD"
+    },
+    {
+     "id": "speech-02-turbo",
+     "name": "Speech 02 Turbo"
+    },
+    {
+     "id": "speech-01-hd",
+     "name": "Speech 01 HD"
+    },
+    {
+     "id": "speech-01-turbo",
+     "name": "Speech 01 Turbo"
+    },
+    {
+     "id": "only-anthropic",
+     "name": "only-anthropic"
+    }
+   ]
+  },
+  {
+   "name": "neither",
+   "openai": null,
+   "anthropic": null,
+   "models": null
+  },
+  {
+   "name": "blankIds",
+   "openai": [
+    {
+     "id": "   "
+    },
+    {
+     "id": "",
+     "display_name": "x"
+    },
+    1,
+    null
+   ],
+   "anthropic": null,
+   "models": null
+  },
+  {
+   "name": "nameFallsBackToStatic",
+   "openai": [
+    {
+     "id": "MiniMax-M3"
+    }
+   ],
+   "anthropic": null,
+   "models": [
+    {
+     "id": "MiniMax-M3.1-Flash",
+     "name": "MiniMax M3.1 Flash"
+    },
+    {
+     "id": "MiniMax-M3",
+     "name": "MiniMax M3"
+    },
+    {
+     "id": "MiniMax-M4",
+     "name": "MiniMax M4"
+    },
+    {
+     "id": "MiniMax-M4-Highspeed",
+     "name": "MiniMax M4 Highspeed"
+    },
+    {
+     "id": "DeepSeek-Flash",
+     "name": "DeepSeek Flash"
+    },
+    {
+     "id": "MiniMax-M2.7",
+     "name": "MiniMax M2.7"
+    },
+    {
+     "id": "MiniMax-M2.5",
+     "name": "MiniMax M2.5"
+    },
+    {
+     "id": "MiniMax-M2.1",
+     "name": "MiniMax M2.1"
+    },
+    {
+     "id": "minimax-image-01",
+     "name": "MiniMax Image 01"
+    },
+    {
+     "id": "speech-2.8-hd",
+     "name": "Speech 2.8 HD"
+    },
+    {
+     "id": "speech-2.8-turbo",
+     "name": "Speech 2.8 Turbo"
+    },
+    {
+     "id": "speech-2.6-hd",
+     "name": "Speech 2.6 HD"
+    },
+    {
+     "id": "speech-2.6-turbo",
+     "name": "Speech 2.6 Turbo"
+    },
+    {
+     "id": "speech-02-hd",
+     "name": "Speech 02 HD"
+    },
+    {
+     "id": "speech-02-turbo",
+     "name": "Speech 02 Turbo"
+    },
+    {
+     "id": "speech-01-hd",
+     "name": "Speech 01 HD"
+    },
+    {
+     "id": "speech-01-turbo",
+     "name": "Speech 01 Turbo"
+    }
+   ]
+  },
+  {
+   "name": "duplicateAcrossLists",
+   "openai": [
+    {
+     "id": "dup",
+     "display_name": "from openai"
+    }
+   ],
+   "anthropic": [
+    {
+     "id": "dup"
+    }
+   ],
+   "models": [
+    {
+     "id": "MiniMax-M3.1-Flash",
+     "name": "MiniMax M3.1 Flash"
+    },
+    {
+     "id": "MiniMax-M3",
+     "name": "MiniMax M3"
+    },
+    {
+     "id": "MiniMax-M4",
+     "name": "MiniMax M4"
+    },
+    {
+     "id": "MiniMax-M4-Highspeed",
+     "name": "MiniMax M4 Highspeed"
+    },
+    {
+     "id": "DeepSeek-Flash",
+     "name": "DeepSeek Flash"
+    },
+    {
+     "id": "MiniMax-M2.7",
+     "name": "MiniMax M2.7"
+    },
+    {
+     "id": "MiniMax-M2.5",
+     "name": "MiniMax M2.5"
+    },
+    {
+     "id": "MiniMax-M2.1",
+     "name": "MiniMax M2.1"
+    },
+    {
+     "id": "minimax-image-01",
+     "name": "MiniMax Image 01"
+    },
+    {
+     "id": "speech-2.8-hd",
+     "name": "Speech 2.8 HD"
+    },
+    {
+     "id": "speech-2.8-turbo",
+     "name": "Speech 2.8 Turbo"
+    },
+    {
+     "id": "speech-2.6-hd",
+     "name": "Speech 2.6 HD"
+    },
+    {
+     "id": "speech-2.6-turbo",
+     "name": "Speech 2.6 Turbo"
+    },
+    {
+     "id": "speech-02-hd",
+     "name": "Speech 02 HD"
+    },
+    {
+     "id": "speech-02-turbo",
+     "name": "Speech 02 Turbo"
+    },
+    {
+     "id": "speech-01-hd",
+     "name": "Speech 01 HD"
+    },
+    {
+     "id": "speech-01-turbo",
+     "name": "Speech 01 Turbo"
+    },
+    {
+     "id": "dup",
+     "name": "from openai"
+    }
+   ]
+  }
+ ]
+}

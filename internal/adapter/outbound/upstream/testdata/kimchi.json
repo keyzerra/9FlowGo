@@ -1,0 +1,464 @@
+{
+ "modelsUrl": {
+  "": "https://llm.kimchi.dev/v1/models/metadata?include_in_cli=true",
+  "https://x.test/": "https://x.test/v1/models/metadata?include_in_cli=true",
+  "  https://y.test//  ": "https://y.test/v1/models/metadata?include_in_cli=true"
+ },
+ "userAgent": "kimchi/0.1.40",
+ "api": "https://llm.kimchi.dev",
+ "registry": {
+  "baseUrl": "https://llm.kimchi.dev/openai/v1/chat/completions",
+  "headers": {
+   "User-Agent": "kimchi/0.1.50"
+  },
+  "name": "Kimchi",
+  "alias": "kimchi",
+  "models": [
+   {
+    "id": "minimax-m3",
+    "name": "MiniMax-M3"
+   },
+   {
+    "id": "kimi-k2.7",
+    "name": "Kimi-K2.7"
+   },
+   {
+    "id": "kimi-k2.6",
+    "name": "Kimi-K2.6"
+   },
+   {
+    "id": "kimi-k2.5",
+    "name": "Kimi-K2.5"
+   },
+   {
+    "id": "nemotron-3-ultra-fp4",
+    "name": "Nemotron 3 Ultra FP4"
+   },
+   {
+    "id": "minimax-m2.7",
+    "name": "MiniMax-M2.7"
+   },
+   {
+    "id": "claude-opus-4-6",
+    "name": "Claude Opus 4.6"
+   },
+   {
+    "id": "claude-sonnet-4-6",
+    "name": "Claude Sonnet 4.6"
+   }
+  ]
+ },
+ "transforms": [
+  {
+   "name": "stringSystem",
+   "model": "claude-opus-4-6",
+   "input": {
+    "model": "claude-opus-4-6",
+    "system": "  be brief  ",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "claude-opus-4-6",
+    "messages": [
+     {
+      "role": "system",
+      "content": "be brief"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "arraySystem",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "system": [
+     "a",
+     {
+      "text": "b"
+     },
+     {
+      "notText": 1
+     },
+     ""
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "system",
+      "content": "a\nb"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "existingStringSystem",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "system": "top",
+    "messages": [
+     {
+      "role": "system",
+      "content": "old"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "system",
+      "content": "top\n\nold"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "existingArraySystem",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "system": "top",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "old"
+       }
+      ]
+     }
+    ]
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "top"
+       },
+       {
+        "type": "text",
+        "text": "old"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "blankSystem",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "system": "   ",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "noMessages",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "system": "top"
+   },
+   "output": {
+    "model": "minimax-m3"
+   }
+  },
+  {
+   "name": "gatewayDrops",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "anthropic_version": "2023-06-01",
+    "anthropic_beta": [
+     "x"
+    ],
+    "client_metadata": {
+     "a": 1
+    },
+    "mcp_servers": [],
+    "stop_sequences": [
+     "\n"
+    ],
+    "thinking": {
+     "type": "enabled"
+    },
+    "top_k": 5,
+    "temperature": 0.3
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "temperature": 0.3
+   }
+  },
+  {
+   "name": "anthropicBackedByName",
+   "model": "claude-sonnet-4-6",
+   "input": {
+    "model": "claude-sonnet-4-6",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "reasoning_effort": "high",
+    "reasoning": {
+     "effort": "high"
+    },
+    "thinking": {
+     "type": "enabled"
+    }
+   },
+   "output": {
+    "model": "claude-sonnet-4-6",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nonAnthropicKeepsReasoning",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "reasoning_effort": "high",
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "reasoning_effort": "high",
+    "reasoning": {
+     "effort": "high"
+    }
+   }
+  },
+  {
+   "name": "artifacts",
+   "model": "minimax-m3",
+   "input": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "cache_control": {
+       "type": "ephemeral"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "a",
+        "cache_control": {
+         "type": "ephemeral"
+        },
+        "signature": "sig"
+       },
+       "plain",
+       null
+      ]
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": "a long thinking block",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": " ",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": "12345678",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": "123456789",
+      "content": "ok"
+     },
+     null
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "f"
+      },
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     null
+    ]
+   },
+   "output": {
+    "model": "minimax-m3",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "a"
+       },
+       "plain",
+       null
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": " ",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "reasoning_content": "12345678",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "content": "ok"
+     },
+     null
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "f"
+      }
+     },
+     null
+    ]
+   }
+  }
+ ],
+ "normalized": [
+  {
+   "id": "claude-opus-4-6",
+   "name": "Claude Opus 4.6",
+   "upstreamProvider": "anthropic",
+   "reasoning": true,
+   "vision": true
+  },
+  {
+   "id": "minimax-m3",
+   "name": "MiniMax-M3",
+   "upstreamProvider": "minimax",
+   "reasoning": false,
+   "vision": false
+  },
+  {
+   "id": "kimi-k2.7",
+   "name": "Kimi K2.7",
+   "upstreamProvider": "moonshot",
+   "reasoning": false,
+   "vision": false
+  },
+  {
+   "id": "spaced",
+   "name": "spaced",
+   "upstreamProvider": "",
+   "reasoning": false,
+   "vision": false
+  },
+  null,
+  null,
+  null
+ ],
+ "anthropicByName": {
+  "claude-opus-4-6": true,
+  "anthropic/foo": true,
+  "x-claude": true,
+  "claude": true,
+  "declawed": false,
+  "minimax-m3": false,
+  "kimi-k2.7": false,
+  "vendor/claude-3": true,
+  "": false
+ }
+}

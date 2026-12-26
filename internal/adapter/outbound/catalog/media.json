@@ -1,0 +1,5550 @@
+[
+  {
+    "id": "assemblyai",
+    "alias": "assemblyai",
+    "name": "AssemblyAI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "universal-3-pro",
+        "name": "Universal 3 Pro",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "universal-2",
+        "name": "Universal 2",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "best",
+        "name": "Best (Nano + Universal)",
+        "kind": "stt"
+      },
+      {
+        "id": "nano",
+        "name": "Nano (Fast)",
+        "kind": "stt"
+      }
+    ],
+    "media": {
+      "stt": {
+        "baseUrl": "https://api.assemblyai.com/v2/transcript",
+        "authType": "apikey",
+        "authHeader": "authorization",
+        "format": "assemblyai"
+      }
+    }
+  },
+  {
+    "id": "aws-polly",
+    "alias": "polly",
+    "name": "AWS Polly",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "https://polly.{region}.amazonaws.com/v1/speech",
+        "authType": "apikey",
+        "authHeader": "aws-sigv4",
+        "format": "aws-polly",
+        "models": [
+          {
+            "id": "standard",
+            "name": "Standard"
+          },
+          {
+            "id": "neural",
+            "name": "Neural"
+          },
+          {
+            "id": "long-form",
+            "name": "Long-form"
+          },
+          {
+            "id": "generative",
+            "name": "Generative"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "black-forest-labs",
+    "alias": "black-forest-labs",
+    "name": "Black Forest Labs",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "flux-pro-1.1",
+        "name": "FLUX Pro 1.1",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "flux-pro-1.1-ultra",
+        "name": "FLUX Pro 1.1 Ultra",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "flux-pro",
+        "name": "FLUX Pro",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "flux-dev",
+        "name": "FLUX Dev",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "flux-kontext-pro",
+        "name": "FLUX Kontext Pro (Edit)",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "flux-kontext-max",
+        "name": "FLUX Kontext Max (Edit)",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.bfl.ai/v1"
+      }
+    }
+  },
+  {
+    "id": "brave-search",
+    "alias": "brave",
+    "name": "Brave Search",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.search.brave.com/res/v1",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "x-subscription-token",
+        "costPerQuery": 0.005,
+        "freeMonthlyQuota": 1000,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 20,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "cartesia",
+    "alias": "cartesia",
+    "name": "Cartesia",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.cartesia.ai/tts/bytes",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "format": "cartesia",
+        "models": [
+          {
+            "id": "sonic-2",
+            "name": "Sonic 2"
+          },
+          {
+            "id": "sonic-3",
+            "name": "Sonic 3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudflare-ai",
+    "alias": "cloudflare-ai",
+    "name": "Cloudflare",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "image",
+      "systemone"
+    ],
+    "models": [
+      {
+        "id": "@cf/cloudflare/clef-flash",
+        "name": "Clef Flash",
+        "kind": "systemone"
+      },
+      {
+        "id": "@cf/cloudflare/clef",
+        "name": "Clef",
+        "kind": "systemone"
+      },
+      {
+        "id": "@cf/cloudflare/clef-omni",
+        "name": "Clef Omni",
+        "kind": "systemone"
+      },
+      {
+        "id": "@cf/cloudflare/clairic",
+        "name": "Clairic",
+        "kind": "systemone"
+      },
+      {
+        "id": "@cf/meta/llama-3.1-8b-instruct-awq",
+        "name": "Llama 3.1 8B Instruct AWQ",
+        "kind": ""
+      },
+      {
+        "id": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+        "name": "Mistral Small 3.1 24B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "name": "Llama 3.3 70B Instruct FP8 Fast",
+        "kind": ""
+      },
+      {
+        "id": "@cf/meta/llama-4-scout-17b-16e-instruct",
+        "name": "Llama 4 Scout 17B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        "name": "DeepSeek V4.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "@cf/thinkingmachines/inkling-2-small",
+        "name": "Inkling 2 Small",
+        "kind": ""
+      },
+      {
+        "id": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "kind": ""
+      },
+      {
+        "id": "@cf/google/gemma-4-26b-a4b-it",
+        "name": "Gemma 4 26B A4B IT",
+        "kind": ""
+      },
+      {
+        "id": "@cf/moonshotai/kimi-k2.5",
+        "name": "Kimi K2.5",
+        "kind": ""
+      },
+      {
+        "id": "@cf/zai-org/glm-4.7-flash",
+        "name": "GLM 4.7 Flash",
+        "kind": ""
+      },
+      {
+        "id": "@cf/zai-org/glm-5.3",
+        "name": "GLM 5.3",
+        "kind": ""
+      },
+      {
+        "id": "@cf/openai/gpt-oss-120b",
+        "name": "GPT OSS 120B",
+        "kind": ""
+      },
+      {
+        "id": "@cf/openai/gpt-oss-20b",
+        "name": "GPT OSS 20B",
+        "kind": ""
+      },
+      {
+        "id": "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "name": "Qwen 2.5 Coder 32B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "@cf/qwen/qwen3.8-27b",
+        "name": "Qwen 3.8 27B",
+        "kind": ""
+      },
+      {
+        "id": "@cf/black-forest-labs/flux-2-klein-9b",
+        "name": "FLUX.2 Klein 9B",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "@cf/black-forest-labs/flux-2-klein-4b",
+        "name": "FLUX.2 Klein 4B",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "@cf/black-forest-labs/flux-2-dev",
+        "name": "FLUX.2 Dev",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "@cf/leonardo/lucid-origin",
+        "name": "Lucid Origin",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "@cf/leonardo/phoenix-1.0",
+        "name": "Phoenix 1.0",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "@cf/black-forest-labs/flux-1-schnell",
+        "name": "FLUX.1 Schnell",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.cloudflare.com/client/v4/accounts"
+      }
+    }
+  },
+  {
+    "id": "comfyui",
+    "alias": "comfyui",
+    "name": "ComfyUI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "flux-dev",
+        "name": "FLUX Dev",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "sdxl",
+        "name": "SDXL",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "http://localhost:8188"
+      }
+    }
+  },
+  {
+    "id": "coqui",
+    "alias": "coqui",
+    "name": "Coqui TTS",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "http://localhost:5002/api/tts",
+        "authType": "none",
+        "authHeader": "none",
+        "format": "coqui",
+        "models": [
+          {
+            "id": "tts_models/en/ljspeech/tacotron2-DDC",
+            "name": "Tacotron2 DDC (LJSpeech)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "deepgram",
+    "alias": "deepgram",
+    "name": "Deepgram",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "nova-3",
+        "name": "Nova 3",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "nova-2",
+        "name": "Nova 2",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "whisper-large",
+        "name": "Whisper Large",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "nova",
+        "name": "Nova",
+        "kind": "stt"
+      }
+    ],
+    "media": {
+      "stt": {
+        "baseUrl": "https://api.deepgram.com/v1/listen",
+        "authType": "apikey",
+        "authHeader": "token",
+        "format": "deepgram"
+      }
+    }
+  },
+  {
+    "id": "desearch",
+    "alias": "desearch",
+    "name": "Desearch",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.desearch.ai/web",
+        "validateUrl": "https://api.desearch.ai/desearch/balance",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "authorization",
+        "searchTypes": [
+          "web"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 20,
+        "maxRedirects": 0,
+        "timeoutMs": 10000
+      }
+    }
+  },
+  {
+    "id": "elevenlabs",
+    "alias": "el",
+    "name": "ElevenLabs",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts",
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "scribe_v1",
+        "name": "Scribe v1",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "timestamps_granularity",
+          "tag_audio_events",
+          "diarize",
+          "num_speakers"
+        ]
+      },
+      {
+        "id": "scribe_v3",
+        "name": "Scribe v3",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "timestamps_granularity",
+          "tag_audio_events",
+          "diarize",
+          "num_speakers"
+        ]
+      },
+      {
+        "id": "scribe_v2",
+        "name": "Scribe v2",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "timestamps_granularity",
+          "tag_audio_events",
+          "diarize",
+          "num_speakers"
+        ]
+      }
+    ],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.elevenlabs.io/v1/text-to-speech",
+        "authType": "apikey",
+        "authHeader": "xi-api-key",
+        "format": "elevenlabs",
+        "models": [
+          {
+            "id": "eleven_v4",
+            "name": "Eleven v4"
+          }
+        ]
+      },
+      "stt": {
+        "baseUrl": "https://api.elevenlabs.io/v1/speech-to-text",
+        "authType": "apikey",
+        "authHeader": "xi-api-key",
+        "format": "elevenlabs-stt",
+        "responseFormats": {
+          "segments": "seg_json",
+          "subtitles": "srt",
+          "captions": "vtt"
+        }
+      }
+    }
+  },
+  {
+    "id": "exa",
+    "alias": "exa",
+    "name": "Exa",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch",
+      "webFetch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.exa.ai/search",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0.007,
+        "freeMonthlyQuota": 1000,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 100,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      },
+      "fetch": {
+        "baseUrl": "https://api.exa.ai/contents",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0.001,
+        "freeMonthlyQuota": 1000,
+        "formats": [
+          "text",
+          "markdown"
+        ],
+        "maxCharacters": 100000,
+        "timeoutMs": 15000
+      }
+    }
+  },
+  {
+    "id": "fal-ai",
+    "alias": "fal-ai",
+    "name": "Fal.ai",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "fal-ai/flux/schnell",
+        "name": "FLUX Schnell",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "fal-ai/flux/dev",
+        "name": "FLUX Dev",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "fal-ai/flux-pro/v1.1",
+        "name": "FLUX Pro v1.1",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "fal-ai/flux-pro/v1.1-ultra",
+        "name": "FLUX Pro v1.1 Ultra",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "fal-ai/recraft-v3",
+        "name": "Recraft V3",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "style"
+        ]
+      },
+      {
+        "id": "fal-ai/ideogram/v2",
+        "name": "Ideogram V2",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "style"
+        ]
+      },
+      {
+        "id": "fal-ai/stable-diffusion-v35-large",
+        "name": "SD 3.5 Large",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://queue.fal.run"
+      }
+    }
+  },
+  {
+    "id": "firecrawl",
+    "alias": "firecrawl",
+    "name": "Firecrawl",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webFetch"
+    ],
+    "models": [],
+    "media": {
+      "fetch": {
+        "baseUrl": "https://api.firecrawl.dev/v2/scrape",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0.002,
+        "freeMonthlyQuota": 500,
+        "formats": [
+          "markdown",
+          "html"
+        ],
+        "maxCharacters": 200000,
+        "timeoutMs": 30000
+      }
+    }
+  },
+  {
+    "id": "fireworks",
+    "alias": "fireworks",
+    "name": "Fireworks AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "accounts/fireworks/models/deepseek-v3p1",
+        "name": "DeepSeek V3.1",
+        "kind": ""
+      },
+      {
+        "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "kind": ""
+      },
+      {
+        "id": "accounts/fireworks/models/kimi-k3p1-pro",
+        "name": "Kimi K3.1 Pro",
+        "kind": ""
+      },
+      {
+        "id": "accounts/fireworks/models/minimax-m3p1-flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "accounts/fireworks/models/llama-v3p3-70b-instruct",
+        "name": "Llama 3.3 70B",
+        "kind": ""
+      },
+      {
+        "id": "accounts/fireworks/models/qwen3-235b-a22b",
+        "name": "Qwen3 235B",
+        "kind": ""
+      },
+      {
+        "id": "nomic-ai/nomic-embed-text-v1.5",
+        "name": "Nomic Embed Text v1.5",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.fireworks.ai/inference/v1/embeddings"
+      }
+    }
+  },
+  {
+    "id": "fish-audio",
+    "alias": "fish",
+    "name": "Fish Audio",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.fish.audio/v1/tts",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "fish-audio",
+        "models": [
+          {
+            "id": "s2.1-pro-free",
+            "name": "S2.1 Pro Free"
+          },
+          {
+            "id": "s2.1-pro",
+            "name": "S2.1 Pro"
+          },
+          {
+            "id": "s2-pro",
+            "name": "S2 Pro"
+          },
+          {
+            "id": "s1",
+            "name": "S1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gemini",
+    "alias": "gemini",
+    "name": "Gemini (AI Studio)",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "image",
+      "imageToText",
+      "webSearch",
+      "tts",
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "gemini-4-hydrogen",
+        "name": "Gemini 4 Hydrogen",
+        "kind": ""
+      },
+      {
+        "id": "gemini-helium",
+        "name": "Gemini Helium",
+        "kind": ""
+      },
+      {
+        "id": "gemini-4-carbon",
+        "name": "Gemini 4 Carbon",
+        "kind": ""
+      },
+      {
+        "id": "gemini-4-neon",
+        "name": "Gemini 4 Neon",
+        "kind": ""
+      },
+      {
+        "id": "gemini-4-argon",
+        "name": "Gemini 4 Argon",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.8-flash",
+        "name": "Gemini 3.8 Flash",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.7-flash",
+        "name": "Gemini 3.7 Flash",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.6-flash",
+        "name": "Gemini 3.6 Flash",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash Lite",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.1-pro-preview",
+        "name": "Gemini 3.1 Pro Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.1-flash-lite-preview",
+        "name": "Gemini 3.1 Flash Lite Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3-flash-preview",
+        "name": "Gemini 3 Flash Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-2.5-pro",
+        "name": "Gemini 2.5 Pro",
+        "kind": ""
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "name": "Gemini 2.5 Flash",
+        "kind": ""
+      },
+      {
+        "id": "gemini-2.5-flash-lite",
+        "name": "Gemini 2.5 Flash Lite",
+        "kind": ""
+      },
+      {
+        "id": "gemma-4-31b-it",
+        "name": "Gemma 4 31B IT",
+        "kind": ""
+      },
+      {
+        "id": "gemini-embedding-2-preview",
+        "name": "Gemini Embedding 2 Preview",
+        "kind": "embedding"
+      },
+      {
+        "id": "gemini-embedding-001",
+        "name": "Gemini Embedding 001",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-005",
+        "name": "Text Embedding 005",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-004",
+        "name": "Text Embedding 004 (Legacy)",
+        "kind": "embedding"
+      },
+      {
+        "id": "gemini-3.1-flash-image-preview",
+        "name": "Gemini 3.1 Flash Image (Nano Banana 2)",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "gemini-3-pro-image-preview",
+        "name": "Gemini 3 Pro Image (Nano Banana Pro)",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "gemini-2.5-flash-image",
+        "name": "Gemini 2.5 Flash Image (Nano Banana)",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "gemini-2.5-pro",
+        "name": "Gemini 2.5 Pro (Best)",
+        "kind": "stt",
+        "params": [
+          "language",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "name": "Gemini 2.5 Flash",
+        "kind": "stt",
+        "params": [
+          "language",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gemini-2.5-flash-lite",
+        "name": "Gemini 2.5 Flash Lite (Cheapest)",
+        "kind": "stt",
+        "params": [
+          "language",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gemini-2.0-flash",
+        "name": "Gemini 2.0 Flash",
+        "kind": "stt",
+        "params": [
+          "language",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gemini-2.5-flash-native-audio-preview-09-17",
+        "name": "Gemini Live Transcription (Realtime)",
+        "kind": "stt",
+        "transport": "gemini-live",
+        "params": [
+          "language",
+          "prompt",
+          "system_instruction",
+          "setup_timeout_ms",
+          "turn_timeout_ms"
+        ]
+      },
+      {
+        "id": "gemini-3.5-transcribe-live",
+        "name": "Gemini 3.5 Transcribe Live",
+        "kind": "stt",
+        "transport": "gemini-live",
+        "params": [
+          "setup_timeout_ms",
+          "turn_timeout_ms"
+        ]
+      },
+      {
+        "id": "gemini-3.1-flash-tts-preview",
+        "name": "Gemini 3.1 Flash TTS",
+        "kind": "tts"
+      },
+      {
+        "id": "gemini-2.5-flash-preview-tts",
+        "name": "Gemini 2.5 Flash TTS",
+        "kind": "tts"
+      },
+      {
+        "id": "gemini-2.5-pro-preview-tts",
+        "name": "Gemini 2.5 Pro TTS",
+        "kind": "tts"
+      },
+      {
+        "id": "embedding-001",
+        "name": "Embedding 001",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models",
+        "authType": "apikey",
+        "authHeader": "key"
+      },
+      "image": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models"
+      },
+      "tts": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models",
+        "authType": "apikey",
+        "authHeader": "key",
+        "format": "gemini-tts"
+      },
+      "stt": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models",
+        "authType": "apikey",
+        "authHeader": "key",
+        "format": "gemini-stt"
+      },
+      "searchChat": {
+        "defaultModel": "gemini-2.5-flash",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        "pricingUrl": "https://ai.google.dev/pricing",
+        "freeTier": "Free tier: 15 RPM, 1M tokens/day on gemini-2.5-flash via AI Studio."
+      }
+    }
+  },
+  {
+    "id": "glm",
+    "alias": "glm",
+    "name": "Zai GLM Coding",
+    "category": "oauth",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "webSearch"
+    ],
+    "models": [
+      {
+        "id": "glm-5.4",
+        "name": "GLM 5.4",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.3",
+        "name": "GLM 5.3",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.3-flash",
+        "name": "GLM 5.3 Flash (Vision)",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.2",
+        "name": "GLM 5.2",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.1",
+        "name": "GLM 5.1",
+        "kind": ""
+      },
+      {
+        "id": "glm-5-turbo",
+        "name": "GLM 5 Turbo",
+        "kind": ""
+      },
+      {
+        "id": "glm-5",
+        "name": "GLM 5",
+        "kind": ""
+      },
+      {
+        "id": "glm-4.7",
+        "name": "GLM 4.7",
+        "kind": ""
+      },
+      {
+        "id": "glm-4.6v",
+        "name": "GLM 4.6V (Vision)",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.z.ai/api/mcp/web_search_prime/mcp",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0,
+        "searchTypes": [
+          "web"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 50,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "google-pse",
+    "alias": "gpse",
+    "name": "Google PSE",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://www.googleapis.com/customsearch/v1",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "key",
+        "costPerQuery": 0.005,
+        "freeMonthlyQuota": 3000,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 10,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "groq",
+    "alias": "groq",
+    "name": "Groq",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "imageToText",
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "llama-3.3-70b-versatile",
+        "name": "Llama 3.3 70B",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen3.8-27b",
+        "name": "Qwen 3.8 27B",
+        "kind": ""
+      },
+      {
+        "id": "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "name": "Llama 4 Maverick",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen3-32b",
+        "name": "Qwen3 32B",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-oss-120b",
+        "name": "GPT-OSS 120B",
+        "kind": ""
+      },
+      {
+        "id": "whisper-large-v3",
+        "name": "Whisper Large v3",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      },
+      {
+        "id": "whisper-large-v3-turbo",
+        "name": "Whisper Large v3 Turbo",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      },
+      {
+        "id": "distil-whisper-large-v3-en",
+        "name": "Distil Whisper Large v3 EN",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      }
+    ],
+    "media": {
+      "stt": {
+        "baseUrl": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "openai"
+      }
+    }
+  },
+  {
+    "id": "huggingface",
+    "alias": "huggingface",
+    "name": "HuggingFace",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image",
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "black-forest-labs/FLUX.1-schnell",
+        "name": "FLUX.1 Schnell",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.1-dev",
+        "name": "FLUX.1 Dev",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.1-Krea-dev",
+        "name": "FLUX.1 Krea",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.1-Kontext-dev",
+        "name": "FLUX.1 Kontext",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.2-dev",
+        "name": "FLUX.2 Dev",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.2-klein-9B",
+        "name": "FLUX.2 Klein 9B",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.2-klein-4B",
+        "name": "FLUX.2 Klein 4B",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.2-klein-base-9B",
+        "name": "FLUX.2 Klein Base 9B",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "black-forest-labs/FLUX.2-klein-base-4B",
+        "name": "FLUX.2 Klein Base 4B",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "stabilityai/stable-diffusion-xl-base-1.0",
+        "name": "SDXL Base 1.0",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "stabilityai/stable-diffusion-3.5-large",
+        "name": "Stable Diffusion 3.5 Large",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "stabilityai/stable-diffusion-3.5-large-turbo",
+        "name": "Stable Diffusion 3.5 Large Turbo",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Qwen/Qwen-Image",
+        "name": "Qwen Image",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Qwen/Qwen-Image-2512",
+        "name": "Qwen Image 2512",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Qwen/Qwen-Image-Edit",
+        "name": "Qwen Image Edit",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Qwen/Qwen-Image-Edit-2509",
+        "name": "Qwen Image Edit 2509",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Qwen/Qwen-Image-Edit-2511",
+        "name": "Qwen Image Edit 2511",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "ideogram-ai/ideogram-4-fp8",
+        "name": "Ideogram 4",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "tencent/HunyuanImage-3.0",
+        "name": "HunyuanImage 3.0",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "Tongyi-MAI/Z-Image-Turbo",
+        "name": "Z-Image Turbo",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "krea/Krea-2-Turbo",
+        "name": "Krea 2 Turbo",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "HiDream-ai/HiDream-I1-Fast",
+        "name": "HiDream I1 Fast",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "playgroundai/playground-v2.5-1024px-aesthetic",
+        "name": "Playground v2.5",
+        "kind": "image",
+        "params": []
+      },
+      {
+        "id": "openai/whisper-large-v3",
+        "name": "Whisper Large v3 (HF)",
+        "kind": "stt",
+        "params": []
+      },
+      {
+        "id": "openai/whisper-large-v3-turbo",
+        "name": "Whisper Large v3 Turbo (HF)",
+        "kind": "stt",
+        "params": []
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://router.huggingface.co",
+        "modelMap": {
+          "black-forest-labs/FLUX.1-schnell": "fal-ai/fal-ai/flux/schnell",
+          "black-forest-labs/FLUX.1-dev": "fal-ai/fal-ai/flux/dev",
+          "black-forest-labs/FLUX.1-Krea-dev": "fal-ai/fal-ai/flux/krea",
+          "black-forest-labs/FLUX.1-Kontext-dev": {
+            "path": "fal-ai/fal-ai/flux-kontext/dev",
+            "task": "image-to-image",
+            "imageField": "image_url"
+          },
+          "black-forest-labs/FLUX.2-dev": {
+            "path": "fal-ai/fal-ai/flux-2/edit",
+            "task": "image-to-image"
+          },
+          "black-forest-labs/FLUX.2-klein-9B": {
+            "path": "fal-ai/fal-ai/flux-2/klein/9b/edit",
+            "task": "image-to-image"
+          },
+          "black-forest-labs/FLUX.2-klein-4B": {
+            "path": "fal-ai/fal-ai/flux-2/klein/4b/distilled/edit",
+            "task": "image-to-image"
+          },
+          "black-forest-labs/FLUX.2-klein-base-9B": {
+            "path": "fal-ai/fal-ai/flux-2/klein/9b/base/edit",
+            "task": "image-to-image"
+          },
+          "black-forest-labs/FLUX.2-klein-base-4B": {
+            "path": "fal-ai/fal-ai/flux-2/klein/4b/base/edit",
+            "task": "image-to-image"
+          },
+          "stabilityai/stable-diffusion-xl-base-1.0": "fal-ai/fal-ai/fast-sdxl",
+          "stabilityai/stable-diffusion-3.5-large": "fal-ai/fal-ai/stable-diffusion-v35-large",
+          "stabilityai/stable-diffusion-3.5-large-turbo": "fal-ai/fal-ai/stable-diffusion-v35-large/turbo",
+          "Qwen/Qwen-Image": "fal-ai/fal-ai/qwen-image",
+          "Qwen/Qwen-Image-2512": "fal-ai/fal-ai/qwen-image-2512",
+          "Qwen/Qwen-Image-Edit": {
+            "path": "fal-ai/fal-ai/qwen-image-edit",
+            "task": "image-to-image"
+          },
+          "Qwen/Qwen-Image-Edit-2509": {
+            "path": "fal-ai/fal-ai/qwen-image-edit-2509",
+            "task": "image-to-image"
+          },
+          "Qwen/Qwen-Image-Edit-2511": {
+            "path": "fal-ai/fal-ai/qwen-image-edit-plus",
+            "task": "image-to-image"
+          },
+          "ideogram-ai/ideogram-4-fp8": "fal-ai/ideogram/v4",
+          "tencent/HunyuanImage-3.0": "fal-ai/fal-ai/hunyuan-image/v3/text-to-image",
+          "Tongyi-MAI/Z-Image-Turbo": "fal-ai/fal-ai/z-image/turbo",
+          "krea/Krea-2-Turbo": "fal-ai/fal-ai/krea-2/turbo",
+          "HiDream-ai/HiDream-I1-Fast": "fal-ai/fal-ai/hidream-i1-fast",
+          "playgroundai/playground-v2.5-1024px-aesthetic": "fal-ai/fal-ai/playground-v25"
+        }
+      },
+      "stt": {
+        "baseUrl": "https://router.huggingface.co/hf-inference/models",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "huggingface-asr"
+      }
+    }
+  },
+  {
+    "id": "inworld",
+    "alias": "inworld",
+    "name": "Inworld TTS",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.inworld.ai/tts/v1/voice",
+        "authType": "apikey",
+        "authHeader": "basic",
+        "format": "inworld",
+        "models": [
+          {
+            "id": "inworld-tts-1.5-mini",
+            "name": "Inworld TTS 1.5 Mini ($0.01/min)"
+          },
+          {
+            "id": "inworld-tts-1.5-max",
+            "name": "Inworld TTS 1.5 Max ($0.025/min)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jina-ai",
+    "alias": "jina",
+    "name": "Jina AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "embedding"
+    ],
+    "models": [],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.jina.ai/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "models": [
+          {
+            "id": "jina-embeddings-v3",
+            "name": "Jina Embeddings v3",
+            "dimensions": 1024
+          },
+          {
+            "id": "jina-embeddings-v2-base-en",
+            "name": "Jina Embeddings v2 Base EN",
+            "dimensions": 768
+          },
+          {
+            "id": "jina-embeddings-v2-base-code",
+            "name": "Jina Embeddings v2 Base Code",
+            "dimensions": 768
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jina-reader",
+    "alias": "jina-reader",
+    "name": "Jina Reader",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webFetch",
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://s.jina.ai",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 20,
+        "timeoutMs": 20000,
+        "cacheTTLMs": 300000
+      },
+      "fetch": {
+        "baseUrl": "https://r.jina.ai",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0,
+        "freeMonthlyQuota": 1000000,
+        "formats": [
+          "markdown",
+          "text",
+          "html"
+        ],
+        "maxCharacters": 200000,
+        "timeoutMs": 30000
+      }
+    }
+  },
+  {
+    "id": "kimi",
+    "alias": "kimi",
+    "name": "Kimi",
+    "category": "oauth",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "webSearch"
+    ],
+    "models": [
+      {
+        "id": "kimi-k3",
+        "name": "Kimi K3",
+        "kind": ""
+      },
+      {
+        "id": "k3",
+        "name": "Kimi K3 (Code)",
+        "kind": ""
+      },
+      {
+        "id": "k3.1-pro",
+        "name": "Kimi K3.1 Pro (Code)",
+        "kind": ""
+      },
+      {
+        "id": "k3.1-pro-highspeed",
+        "name": "Kimi K3.1 Pro Highspeed (Code)",
+        "kind": ""
+      },
+      {
+        "id": "kimi-for-coding",
+        "name": "Kimi for Coding",
+        "kind": ""
+      },
+      {
+        "id": "kimi-for-coding-highspeed",
+        "name": "Kimi for Coding Highspeed",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.7-code",
+        "name": "Kimi K2.7 Code",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.7-code-highspeed",
+        "name": "Kimi K2.7 Code Highspeed",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.6",
+        "name": "Kimi K2.6",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.5",
+        "name": "Kimi K2.5",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.5-thinking",
+        "name": "Kimi K2.5 Thinking",
+        "kind": ""
+      },
+      {
+        "id": "kimi-latest",
+        "name": "Kimi Latest",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "searchChat": {
+        "defaultModel": "kimi-k3",
+        "endpoint": "https://api.moonshot.cn/v1/chat/completions",
+        "pricingUrl": "https://platform.kimi.ai/docs/pricing/chat"
+      }
+    }
+  },
+  {
+    "id": "linkup",
+    "alias": "linkup",
+    "name": "Linkup",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.linkup.so/v1/search",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0.005,
+        "freeMonthlyQuota": 1000,
+        "searchTypes": [
+          "web"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 50,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "local-device",
+    "alias": "local-device",
+    "name": "Local Device",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "local-device",
+        "authType": "none",
+        "authHeader": "none",
+        "format": "local-device",
+        "models": []
+      }
+    }
+  },
+  {
+    "id": "minimax-cn",
+    "alias": "minimax-cn",
+    "name": "Minimax (China)",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "tts"
+    ],
+    "models": [
+      {
+        "id": "MiniMax-M3.1-Flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M3",
+        "name": "MiniMax M3",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M4",
+        "name": "MiniMax M4",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M4-Highspeed",
+        "name": "MiniMax M4 Highspeed",
+        "kind": ""
+      },
+      {
+        "id": "DeepSeek-Flash",
+        "name": "DeepSeek Flash",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.7",
+        "name": "MiniMax M2.7",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.5",
+        "name": "MiniMax M2.5",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.1",
+        "name": "MiniMax M2.1",
+        "kind": ""
+      },
+      {
+        "id": "speech-2.8-hd",
+        "name": "Speech 2.8 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.8-turbo",
+        "name": "Speech 2.8 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.6-hd",
+        "name": "Speech 2.6 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.6-turbo",
+        "name": "Speech 2.6 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-02-hd",
+        "name": "Speech 02 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-02-turbo",
+        "name": "Speech 02 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-01-hd",
+        "name": "Speech 01 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-01-turbo",
+        "name": "Speech 01 Turbo",
+        "kind": "tts"
+      }
+    ],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.minimaxi.com/v1/t2a_v2",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "minimax-tts"
+      }
+    }
+  },
+  {
+    "id": "minimax",
+    "alias": "minimax",
+    "name": "Minimax Coding",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "image",
+      "imageToText",
+      "webSearch",
+      "tts"
+    ],
+    "models": [
+      {
+        "id": "MiniMax-M3.1-Flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M3",
+        "name": "MiniMax M3",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M4",
+        "name": "MiniMax M4",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M4-Highspeed",
+        "name": "MiniMax M4 Highspeed",
+        "kind": ""
+      },
+      {
+        "id": "DeepSeek-Flash",
+        "name": "DeepSeek Flash",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.7",
+        "name": "MiniMax M2.7",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.5",
+        "name": "MiniMax M2.5",
+        "kind": ""
+      },
+      {
+        "id": "MiniMax-M2.1",
+        "name": "MiniMax M2.1",
+        "kind": ""
+      },
+      {
+        "id": "minimax-image-01",
+        "name": "MiniMax Image 01",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "response_format"
+        ]
+      },
+      {
+        "id": "speech-2.8-hd",
+        "name": "Speech 2.8 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.8-turbo",
+        "name": "Speech 2.8 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.6-hd",
+        "name": "Speech 2.6 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-2.6-turbo",
+        "name": "Speech 2.6 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-02-hd",
+        "name": "Speech 02 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-02-turbo",
+        "name": "Speech 02 Turbo",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-01-hd",
+        "name": "Speech 01 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "speech-01-turbo",
+        "name": "Speech 01 Turbo",
+        "kind": "tts"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.minimaxi.com/v1/images/generations"
+      },
+      "tts": {
+        "baseUrl": "https://api.minimax.io/v1/t2a_v2",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "minimax-tts"
+      },
+      "searchChat": {
+        "defaultModel": "MiniMax-M2.7",
+        "endpoint": "https://api.minimaxi.com/v1/text/chatcompletion_v2",
+        "pricingUrl": "https://www.minimaxi.com/document/price"
+      }
+    }
+  },
+  {
+    "id": "mistral",
+    "alias": "mistral",
+    "name": "Mistral",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "imageToText",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "mistral-large-latest",
+        "name": "Mistral Large 4",
+        "kind": ""
+      },
+      {
+        "id": "mistral-5-nano",
+        "name": "Mistral 5 Nano (Preview)",
+        "kind": ""
+      },
+      {
+        "id": "mistral-5-flash",
+        "name": "Mistral 5 Flash (Preview)",
+        "kind": ""
+      },
+      {
+        "id": "zai-glm-5-4",
+        "name": "GLM 5.4",
+        "kind": ""
+      },
+      {
+        "id": "codestral-latest",
+        "name": "Codestral",
+        "kind": ""
+      },
+      {
+        "id": "mistral-medium-latest",
+        "name": "Mistral Medium 3",
+        "kind": ""
+      },
+      {
+        "id": "mistral-embed",
+        "name": "Mistral Embed",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.mistral.ai/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      }
+    }
+  },
+  {
+    "id": "nanobanana",
+    "alias": "nanobanana",
+    "name": "NanoBanana API",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "nanobanana-flash",
+        "name": "NanoBanana Flash",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "nanobanana-pro",
+        "name": "NanoBanana Pro",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.nanobananaapi.ai/api/v1/nanobanana/generate",
+        "pollUrl": "https://api.nanobananaapi.ai/api/v1/nanobanana/record-info"
+      }
+    }
+  },
+  {
+    "id": "nebius",
+    "alias": "nebius",
+    "name": "Nebius AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "meta-llama/Llama-3.3-70B-Instruct",
+        "name": "Llama 3.3 70B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "Qwen/Qwen3-Embedding-8B",
+        "name": "Qwen3 Embedding 8B",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.tokenfactory.nebius.com/v1/embeddings"
+      }
+    }
+  },
+  {
+    "id": "nvidia",
+    "alias": "nvidia",
+    "name": "NVIDIA NIM",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "tts",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "name": "Nemotron 3.5 Lightning",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen4-35b-a3b",
+        "name": "Qwen4 35B A3B",
+        "kind": ""
+      },
+      {
+        "id": "stepfun-ai/step-5-preview",
+        "name": "Step 5 Preview",
+        "kind": ""
+      },
+      {
+        "id": "thinkingmachines/inkling-2-mini",
+        "name": "Inkling 2 Mini",
+        "kind": ""
+      },
+      {
+        "id": "thinkingmachines/inkling-2-small",
+        "name": "Inkling 2 Small",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "name": "Nemotron 3.5 Super VL 120B",
+        "kind": ""
+      },
+      {
+        "id": "moonshotai/kimi-k3.1-pro",
+        "name": "Kimi K3.1 Pro",
+        "kind": ""
+      },
+      {
+        "id": "z-ai/glm-5.3-flash",
+        "name": "GLM 5.3 Flash",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3.5-bolt-e4b",
+        "name": "Nemotron 3.5 Bolt",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "name": "Nemotron 3 Nano Omni",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b",
+        "name": "Nemotron 3 Ultra",
+        "kind": ""
+      },
+      {
+        "id": "poolside/laguna-xs-2.1",
+        "name": "Laguna XS 2.1",
+        "kind": ""
+      },
+      {
+        "id": "meta/llama-guard-4-12b",
+        "name": "Llama Guard 4 12B",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/riva-translate-4b-instruct-v2",
+        "name": "Riva Translate 4B v2",
+        "kind": ""
+      },
+      {
+        "id": "meta/llama-3.3-70b-instruct",
+        "name": "Llama 3.3 70B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "minimaxai/minimax-m2.7",
+        "name": "MiniMax M2.7",
+        "kind": ""
+      },
+      {
+        "id": "minimaxai/minimax-m3",
+        "name": "MiniMax M3",
+        "kind": ""
+      },
+      {
+        "id": "minimaxai/minimax-m3.1-flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "z-ai/glm-5.2",
+        "name": "GLM 5.2",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-ai/deepseek-v4-pro",
+        "name": "DeepSeek V4 Pro",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-ai/deepseek-v4-flash",
+        "name": "DeepSeek V4 Flash",
+        "kind": ""
+      },
+      {
+        "id": "moonshotai/kimi-k2.6",
+        "name": "Kimi K2.6",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3.5-embed-8b",
+        "name": "Nemotron 3.5 Embed 8B",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/nemotron-3.5-embed-1b",
+        "name": "Nemotron 3.5 Embed 1B",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/nemotron-3-embed-1b",
+        "name": "Nemotron 3 Embed 1B",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/nv-embedqa-mistral-7b-v2",
+        "name": "NV EmbedQA Mistral 7B v2",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/embed-qa-4",
+        "name": "Embed QA 4",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+        "name": "Llama 3.2 Nemoretriever 1B VLM Embed v1",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+        "name": "Llama 3.2 NV EmbedQA 1B v1",
+        "kind": "embedding",
+        "params": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "nvidia/nvclip",
+        "name": "NVCLIP",
+        "kind": "embedding"
+      },
+      {
+        "id": "nvidia/parakeet-ctc-1.1b-asr",
+        "name": "Parakeet CTC 1.1B",
+        "kind": "stt",
+        "params": [
+          "language"
+        ]
+      },
+      {
+        "id": "fastpitch",
+        "name": "FastPitch",
+        "kind": "tts"
+      },
+      {
+        "id": "tacotron2",
+        "name": "Tacotron2",
+        "kind": "tts"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://integrate.api.nvidia.com/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      },
+      "tts": {
+        "baseUrl": "https://integrate.api.nvidia.com/v1/audio/speech",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "nvidia-tts"
+      }
+    }
+  },
+  {
+    "id": "ollama-local",
+    "alias": "ollama-local",
+    "name": "Ollama Local",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "systemone",
+      "tts",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "clef",
+        "name": "Clef",
+        "kind": "systemone"
+      },
+      {
+        "id": "clef-flash",
+        "name": "Clef Flash",
+        "kind": "systemone"
+      },
+      {
+        "id": "phonon:latest",
+        "name": "Phonon (Latest)",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon",
+        "name": "Phonon",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:multilingual",
+        "name": "Phonon Multilingual",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-multilingual",
+        "name": "Phonon 40M Multilingual",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:en",
+        "name": "Phonon English",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:31m-en",
+        "name": "Phonon 31M English",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-en",
+        "name": "Phonon 40M English",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:de",
+        "name": "Phonon German",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-de",
+        "name": "Phonon 40M German",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:es",
+        "name": "Phonon Spanish",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-es",
+        "name": "Phonon 40M Spanish",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:fr",
+        "name": "Phonon French",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-fr",
+        "name": "Phonon 40M French",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:pt",
+        "name": "Phonon Portuguese",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "phonon:40m-pt",
+        "name": "Phonon 40M Portuguese",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format"
+        ]
+      },
+      {
+        "id": "nomic-embed-text",
+        "name": "Nomic Embed Text",
+        "kind": "embedding"
+      },
+      {
+        "id": "nomic-embed-text:latest",
+        "name": "Nomic Embed Text (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "nomic-embed-text:v1.5",
+        "name": "Nomic Embed Text v1.5",
+        "kind": "embedding"
+      },
+      {
+        "id": "nomic-embed-text:137m-v1.5-fp16",
+        "name": "Nomic Embed Text 137M v1.5 (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "nomic-embed-text-v2-moe",
+        "name": "Nomic Embed Text v2 MoE",
+        "kind": "embedding"
+      },
+      {
+        "id": "nomic-embed-text-v2-moe:latest",
+        "name": "Nomic Embed Text v2 MoE (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding",
+        "name": "Qwen3 Embedding",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:latest",
+        "name": "Qwen3 Embedding (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:8b",
+        "name": "Qwen3 Embedding 8B",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:8b-q4_K_M",
+        "name": "Qwen3 Embedding 8B (Q4_K_M)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:8b-q8_0",
+        "name": "Qwen3 Embedding 8B (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:8b-fp16",
+        "name": "Qwen3 Embedding 8B (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:4b",
+        "name": "Qwen3 Embedding 4B",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:4b-q4_K_M",
+        "name": "Qwen3 Embedding 4B (Q4_K_M)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:4b-q8_0",
+        "name": "Qwen3 Embedding 4B (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:4b-fp16",
+        "name": "Qwen3 Embedding 4B (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:0.6b",
+        "name": "Qwen3 Embedding 0.6B",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:0.6b-q8_0",
+        "name": "Qwen3 Embedding 0.6B (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen3-embedding:0.6b-fp16",
+        "name": "Qwen3 Embedding 0.6B (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-m3",
+        "name": "BGE M3",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-m3:latest",
+        "name": "BGE M3 (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-m3:567m",
+        "name": "BGE M3 567M",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-m3:567m-fp16",
+        "name": "BGE M3 567M (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-large",
+        "name": "BGE Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-large:latest",
+        "name": "BGE Large (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-large:335m",
+        "name": "BGE Large 335M",
+        "kind": "embedding"
+      },
+      {
+        "id": "bge-large:335m-en-v1.5-fp16",
+        "name": "BGE Large 335M EN v1.5 (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "mxbai-embed-large",
+        "name": "mxbai Embed Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "mxbai-embed-large:latest",
+        "name": "mxbai Embed Large (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "mxbai-embed-large:335m",
+        "name": "mxbai Embed Large 335M",
+        "kind": "embedding"
+      },
+      {
+        "id": "mxbai-embed-large:v1",
+        "name": "mxbai Embed Large v1",
+        "kind": "embedding"
+      },
+      {
+        "id": "mxbai-embed-large:335m-v1-fp16",
+        "name": "mxbai Embed Large 335M v1 (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma",
+        "name": "EmbeddingGemma",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma:latest",
+        "name": "EmbeddingGemma (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma:300m",
+        "name": "EmbeddingGemma 300M",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma:300m-bf16",
+        "name": "EmbeddingGemma 300M (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma:300m-qat-q4_0",
+        "name": "EmbeddingGemma 300M (QAT Q4_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma:300m-qat-q8_0",
+        "name": "EmbeddingGemma 300M (QAT Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2",
+        "name": "EmbeddingGemma 2",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:latest",
+        "name": "EmbeddingGemma 2 (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:740m",
+        "name": "EmbeddingGemma 2 740M",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:740m-bf16",
+        "name": "EmbeddingGemma 2 740M (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:740m-q8_0",
+        "name": "EmbeddingGemma 2 740M (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:570m",
+        "name": "EmbeddingGemma 2 570M",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:570m-bf16-text-audio",
+        "name": "EmbeddingGemma 2 570M Audio (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:570m-q8_0-text-audio",
+        "name": "EmbeddingGemma 2 570M Audio (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:440m",
+        "name": "EmbeddingGemma 2 440M",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:440m-bf16-text-vision",
+        "name": "EmbeddingGemma 2 440M Vision (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:440m-q8_0-text-vision",
+        "name": "EmbeddingGemma 2 440M Vision (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:270m",
+        "name": "EmbeddingGemma 2 270M",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:270m-bf16-text",
+        "name": "EmbeddingGemma 2 270M Text (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "embeddinggemma-2:270m-q8_0-text",
+        "name": "EmbeddingGemma 2 270M Text (Q8_0)",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm",
+        "name": "All-MiniLM",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:latest",
+        "name": "All-MiniLM (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:33m",
+        "name": "All-MiniLM 33M (L12)",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:22m",
+        "name": "All-MiniLM 22M (L6)",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:l12-v2",
+        "name": "All-MiniLM L12 v2",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:l6-v2",
+        "name": "All-MiniLM L6 v2",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:33m-l12-v2-fp16",
+        "name": "All-MiniLM 33M L12 v2 (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "all-minilm:22m-l6-v2-fp16",
+        "name": "All-MiniLM 22M L6 v2 (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed",
+        "name": "Snowflake Arctic Embed",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:latest",
+        "name": "Snowflake Arctic Embed (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:335m",
+        "name": "Snowflake Arctic Embed 335M (L)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:137m",
+        "name": "Snowflake Arctic Embed 137M (M-Long)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:110m",
+        "name": "Snowflake Arctic Embed 110M (M)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:33m",
+        "name": "Snowflake Arctic Embed 33M (S)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:22m",
+        "name": "Snowflake Arctic Embed 22M (XS)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:l",
+        "name": "Snowflake Arctic Embed L",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:m",
+        "name": "Snowflake Arctic Embed M",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:m-long",
+        "name": "Snowflake Arctic Embed M-Long",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:s",
+        "name": "Snowflake Arctic Embed S",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:xs",
+        "name": "Snowflake Arctic Embed XS",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:335m-l-fp16",
+        "name": "Snowflake Arctic Embed 335M L (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:137m-m-long-fp16",
+        "name": "Snowflake Arctic Embed 137M M-Long (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:110m-m-fp16",
+        "name": "Snowflake Arctic Embed 110M M (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:33m-s-fp16",
+        "name": "Snowflake Arctic Embed 33M S (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed:22m-xs-fp16",
+        "name": "Snowflake Arctic Embed 22M XS (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed2",
+        "name": "Snowflake Arctic Embed 2",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed2:latest",
+        "name": "Snowflake Arctic Embed 2 (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed2:568m",
+        "name": "Snowflake Arctic Embed 2 568M",
+        "kind": "embedding"
+      },
+      {
+        "id": "snowflake-arctic-embed2:568m-l-fp16",
+        "name": "Snowflake Arctic Embed 2 568M L (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding",
+        "name": "Granite Embedding",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:latest",
+        "name": "Granite Embedding (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:278m",
+        "name": "Granite Embedding 278M (Multilingual)",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:30m",
+        "name": "Granite Embedding 30M (EN)",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:30m-en",
+        "name": "Granite Embedding 30M EN",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:278m-fp16",
+        "name": "Granite Embedding 278M (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "granite-embedding:30m-en-fp16",
+        "name": "Granite Embedding 30M EN (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "paraphrase-multilingual",
+        "name": "Paraphrase Multilingual",
+        "kind": "embedding"
+      },
+      {
+        "id": "paraphrase-multilingual:latest",
+        "name": "Paraphrase Multilingual (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "paraphrase-multilingual:278m",
+        "name": "Paraphrase Multilingual 278M",
+        "kind": "embedding"
+      },
+      {
+        "id": "paraphrase-multilingual:278m-mpnet-base-v2-fp16",
+        "name": "Paraphrase Multilingual 278M (FP16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "laya",
+        "name": "Laya",
+        "kind": "embedding"
+      },
+      {
+        "id": "laya:latest",
+        "name": "Laya (Latest)",
+        "kind": "embedding"
+      },
+      {
+        "id": "laya:421m-english-bf16",
+        "name": "Laya 421M English (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "laya:322m-multilingual-bf16",
+        "name": "Laya 322M Multilingual (BF16)",
+        "kind": "embedding"
+      },
+      {
+        "id": "laya:421m-typed-decisions-bf16",
+        "name": "Laya 421M Decisions (BF16)",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "http://localhost:11434/v1/embeddings",
+        "path": "/v1/embeddings",
+        "authType": "none"
+      },
+      "tts": {
+        "baseUrl": "http://localhost:11434/v1/audio/speech",
+        "path": "/v1/audio/speech",
+        "defaultModel": "phonon",
+        "authType": "apikey",
+        "format": "openai"
+      }
+    }
+  },
+  {
+    "id": "ollama-search",
+    "alias": "ollama-search",
+    "name": "Ollama Search",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://ollama.com/api/web_search",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0,
+        "freeMonthlyQuota": 1000,
+        "searchTypes": [
+          "web"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 10,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    },
+    "credentialFallback": "ollama"
+  },
+  {
+    "id": "ollama",
+    "alias": "ollama",
+    "name": "Ollama Cloud",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "webFetch",
+      "systemone"
+    ],
+    "models": [
+      {
+        "id": "gpt-oss:120b",
+        "name": "GPT OSS 120B",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.4",
+        "name": "GLM 5.4",
+        "kind": ""
+      },
+      {
+        "id": "ergo",
+        "name": "Amazon Ergo",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k3.1-pro",
+        "name": "Kimi K3.1 Pro",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-v4.1-flash:1214",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "kind": ""
+      },
+      {
+        "id": "minimax-m3.1-flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "inkling-2-small",
+        "name": "Inkling 2 Small",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k2.5",
+        "name": "Kimi K2.5",
+        "kind": ""
+      },
+      {
+        "id": "glm-5",
+        "name": "GLM 5",
+        "kind": ""
+      },
+      {
+        "id": "minimax-m2.5",
+        "name": "MiniMax M2.5",
+        "kind": ""
+      },
+      {
+        "id": "glm-4.7-flash",
+        "name": "GLM 4.7 Flash",
+        "kind": ""
+      },
+      {
+        "id": "qwen3.5",
+        "name": "Qwen3.5",
+        "kind": ""
+      },
+      {
+        "id": "minimax-m3",
+        "name": "MiniMax M3",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-v4.1-flash:cloud",
+        "name": "DeepSeek V4.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "clef",
+        "name": "Clef",
+        "kind": "systemone"
+      },
+      {
+        "id": "clef-flash",
+        "name": "Clef Flash",
+        "kind": "systemone"
+      },
+      {
+        "id": "clef:cloud",
+        "name": "Clef (Cloud)",
+        "kind": "systemone"
+      }
+    ],
+    "media": {
+      "fetch": {
+        "baseUrl": "https://ollama.com/api/web_fetch",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "formats": [
+          "markdown"
+        ],
+        "maxCharacters": 200000,
+        "timeoutMs": 30000
+      }
+    }
+  },
+  {
+    "id": "openai",
+    "alias": "openai",
+    "name": "OpenAI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "tts",
+      "stt",
+      "image",
+      "imageToText",
+      "webSearch"
+    ],
+    "models": [
+      {
+        "id": "gpt-5.5",
+        "name": "GPT-5.5",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6.3-astra",
+        "name": "GPT-6.3 Astra",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "name": "GPT-6.2 Astra",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6.2-sol",
+        "name": "GPT-6.2 Sol",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "name": "GPT-6.1 Terra",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "name": "GPT-6.1 Sol",
+        "kind": ""
+      },
+      {
+        "id": "gpt-6-luna",
+        "name": "GPT-6 Luna",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5.4",
+        "name": "GPT-5.4",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5.4-mini",
+        "name": "GPT-5.4 Mini",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5.4-nano",
+        "name": "GPT-5.4 Nano",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5.2",
+        "name": "GPT-5.2",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5.1",
+        "name": "GPT-5.1",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5",
+        "name": "GPT-5",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5-mini",
+        "name": "GPT-5 Mini",
+        "kind": ""
+      },
+      {
+        "id": "gpt-5-nano",
+        "name": "GPT-5 Nano",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4o",
+        "name": "GPT-4o",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4o-mini",
+        "name": "GPT-4o Mini",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4-turbo",
+        "name": "GPT-4 Turbo",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4.1",
+        "name": "GPT-4.1",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4.1-mini",
+        "name": "GPT-4.1 Mini",
+        "kind": ""
+      },
+      {
+        "id": "gpt-4.1-nano",
+        "name": "GPT-4.1 Nano",
+        "kind": ""
+      },
+      {
+        "id": "o3",
+        "name": "O3",
+        "kind": ""
+      },
+      {
+        "id": "o3-mini",
+        "name": "O3 Mini",
+        "kind": ""
+      },
+      {
+        "id": "o3-pro",
+        "name": "O3 Pro",
+        "kind": ""
+      },
+      {
+        "id": "o4-mini",
+        "name": "O4 Mini",
+        "kind": ""
+      },
+      {
+        "id": "o1",
+        "name": "O1",
+        "kind": ""
+      },
+      {
+        "id": "o1-mini",
+        "name": "O1 Mini",
+        "kind": ""
+      },
+      {
+        "id": "text-embedding-3-large",
+        "name": "Text Embedding 3 Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-3-small",
+        "name": "Text Embedding 3 Small",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-ada-002",
+        "name": "Text Embedding Ada 002",
+        "kind": "embedding"
+      },
+      {
+        "id": "tts-1",
+        "name": "TTS-1",
+        "kind": "tts"
+      },
+      {
+        "id": "tts-1-hd",
+        "name": "TTS-1 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "gpt-4o-mini-tts",
+        "name": "GPT-4o Mini TTS",
+        "kind": "tts"
+      },
+      {
+        "id": "whisper-1",
+        "name": "Whisper 1",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gpt-4o-transcribe",
+        "name": "GPT-4o Transcribe",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gpt-4o-mini-transcribe",
+        "name": "GPT-4o Mini Transcribe",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      },
+      {
+        "id": "gpt-image-2.5",
+        "name": "GPT Image 2.5",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality",
+          "response_format"
+        ]
+      },
+      {
+        "id": "gpt-image-2.5-flare",
+        "name": "GPT Image 2.5 Flare",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality",
+          "response_format"
+        ]
+      },
+      {
+        "id": "gpt-image-2.5-sunburst",
+        "name": "GPT Image 2.5 Sunburst",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality",
+          "response_format"
+        ]
+      },
+      {
+        "id": "gpt-image-1",
+        "name": "GPT Image 1",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality",
+          "response_format"
+        ]
+      },
+      {
+        "id": "dall-e-3",
+        "name": "DALL-E 3",
+        "kind": "image",
+        "params": [
+          "size",
+          "quality",
+          "style",
+          "response_format"
+        ]
+      },
+      {
+        "id": "dall-e-2",
+        "name": "DALL-E 2",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "response_format"
+        ]
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.openai.com/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      },
+      "image": {
+        "baseUrl": "https://api.openai.com/v1/images/generations"
+      },
+      "tts": {
+        "baseUrl": "https://api.openai.com/v1/audio/speech",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "openai",
+        "defaultModel": "gpt-4o-mini-tts"
+      },
+      "stt": {
+        "baseUrl": "https://api.openai.com/v1/audio/transcriptions",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "openai"
+      },
+      "searchChat": {
+        "defaultModel": "gpt-4o-mini",
+        "pricingUrl": "https://openai.com/api/pricing"
+      }
+    }
+  },
+  {
+    "id": "openrouter",
+    "alias": "openrouter",
+    "name": "OpenRouter",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "tts",
+      "imageToText",
+      "video",
+      "systemone"
+    ],
+    "models": [
+      {
+        "id": "openai/text-embedding-3-large",
+        "name": "OpenAI Text Embedding 3 Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "openai/text-embedding-3-small",
+        "name": "OpenAI Text Embedding 3 Small",
+        "kind": "embedding"
+      },
+      {
+        "id": "openai/text-embedding-ada-002",
+        "name": "OpenAI Text Embedding Ada 002",
+        "kind": "embedding"
+      },
+      {
+        "id": "qwen/qwen3-embedding-8b",
+        "name": "Qwen3 Embedding 8B",
+        "kind": "embedding"
+      },
+      {
+        "id": "perplexity/pplx-embed-v1-4b",
+        "name": "Perplexity Embed V1 4B",
+        "kind": "embedding"
+      },
+      {
+        "id": "perplexity/pplx-embed-v1-0.6b",
+        "name": "Perplexity Embed V1 0.6B",
+        "kind": "embedding"
+      },
+      {
+        "id": "nvidia/llama-nemotron-embed-vl-1b-v2:free",
+        "name": "NVIDIA Nemotron Embed VL 1B V2 (Free)",
+        "kind": "embedding"
+      },
+      {
+        "id": "elevenlabs/eleven-v4-turbo",
+        "name": "Eleven v4 Turbo (via OpenRouter)",
+        "kind": "tts"
+      },
+      {
+        "id": "fish-audio/drama-3",
+        "name": "Fish Audio Drama 3 (via OpenRouter)",
+        "kind": "tts"
+      },
+      {
+        "id": "openai/gpt-4o-mini-tts",
+        "name": "GPT-4o Mini TTS",
+        "kind": "tts"
+      },
+      {
+        "id": "openai/tts-1-hd",
+        "name": "TTS-1 HD",
+        "kind": "tts"
+      },
+      {
+        "id": "openai/tts-1",
+        "name": "TTS-1",
+        "kind": "tts"
+      },
+      {
+        "id": "openai/dall-e-3",
+        "name": "DALL-E 3 (via OpenRouter)",
+        "kind": "image",
+        "params": [
+          "size",
+          "quality",
+          "style",
+          "response_format"
+        ]
+      },
+      {
+        "id": "openai/gpt-image-1",
+        "name": "GPT Image 1 (via OpenRouter)",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality",
+          "response_format"
+        ]
+      },
+      {
+        "id": "google/imagen-3.0-generate-002",
+        "name": "Imagen 3 (via OpenRouter)",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "black-forest-labs/FLUX.1-schnell",
+        "name": "FLUX.1 Schnell (via OpenRouter)",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "google/veo-3.1",
+        "name": "Veo 3.1 (via OpenRouter)",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution"
+        ]
+      },
+      {
+        "id": "openai/sora-2-pro",
+        "name": "Sora 2 Pro (via OpenRouter)",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution"
+        ]
+      },
+      {
+        "id": "bytedance/seedance-2.0",
+        "name": "Seedance 2.0 (via OpenRouter)",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution"
+        ]
+      },
+      {
+        "id": "typesafe/jev-1.13",
+        "name": "Jev 1.13",
+        "kind": "systemone"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://openrouter.ai/api/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "headers": {
+          "HTTP-Referer": "https://endpoint-proxy.local",
+          "X-Title": "Endpoint Proxy"
+        }
+      },
+      "image": {
+        "baseUrl": "https://openrouter.ai/api/v1/images/generations",
+        "headers": {
+          "HTTP-Referer": "https://endpoint-proxy.local",
+          "X-Title": "Endpoint Proxy"
+        }
+      },
+      "tts": {
+        "baseUrl": "https://openrouter.ai/api/v1/audio/speech",
+        "defaultModel": "openai/gpt-4o-mini-tts",
+        "headers": {
+          "HTTP-Referer": "https://endpoint-proxy.local",
+          "X-Title": "Endpoint Proxy"
+        }
+      },
+      "video": {
+        "baseUrl": "https://openrouter.ai/api/v1/videos",
+        "headers": {
+          "HTTP-Referer": "https://endpoint-proxy.local",
+          "X-Title": "Endpoint Proxy"
+        }
+      }
+    }
+  },
+  {
+    "id": "perplexity-agent",
+    "alias": "perplexity-agent",
+    "name": "Perplexity Agent",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "webSearch"
+    ],
+    "models": [
+      {
+        "id": "perplexity/sonar",
+        "name": "Perplexity Sonar",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.5",
+        "name": "GPT-5.5",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.4",
+        "name": "GPT-5.4",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.4-mini",
+        "name": "GPT-5.4 Mini",
+        "kind": ""
+      },
+      {
+        "id": "anthropic/claude-sonnet-4-6",
+        "name": "Claude Sonnet 4.6",
+        "kind": ""
+      },
+      {
+        "id": "anthropic/claude-opus-4-8",
+        "name": "Claude Opus 4.8",
+        "kind": ""
+      },
+      {
+        "id": "google/gemini-3.1-pro-preview",
+        "name": "Gemini 3.1 Pro",
+        "kind": ""
+      },
+      {
+        "id": "xai/grok-4.20-reasoning",
+        "name": "Grok 4.20 Reasoning",
+        "kind": ""
+      },
+      {
+        "id": "perplexity/glm-5.2",
+        "name": "GLM 5.2",
+        "kind": ""
+      },
+      {
+        "id": "perplexity/kimi-k2.7-code",
+        "name": "Kimi K2.7 Code",
+        "kind": ""
+      },
+      {
+        "id": "nvidia/nemotron-3-super-120b-a12b",
+        "name": "Nemotron 3 Super 120B",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "searchChat": {
+        "defaultModel": "perplexity/sonar",
+        "endpoint": "https://api.perplexity.ai/v1/responses",
+        "pricingUrl": "https://docs.perplexity.ai/docs/agent-api/models"
+      }
+    }
+  },
+  {
+    "id": "perplexity",
+    "alias": "perplexity",
+    "name": "Perplexity",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "webSearch"
+    ],
+    "models": [
+      {
+        "id": "sonar-pro",
+        "name": "Sonar Pro",
+        "kind": ""
+      },
+      {
+        "id": "sonar",
+        "name": "Sonar",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "searchChat": {
+        "defaultModel": "sonar",
+        "endpoint": "https://api.perplexity.ai/chat/completions",
+        "pricingUrl": "https://docs.perplexity.ai/guides/pricing"
+      }
+    }
+  },
+  {
+    "id": "playht",
+    "alias": "playht",
+    "name": "PlayHT",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.play.ht/api/v2/tts/stream",
+        "authType": "apikey",
+        "authHeader": "playht",
+        "format": "playht",
+        "models": [
+          {
+            "id": "PlayDialog",
+            "name": "PlayDialog"
+          },
+          {
+            "id": "Play3.0-mini",
+            "name": "Play 3.0 Mini"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "recraft",
+    "alias": "recraft",
+    "name": "Recraft",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "recraftv3",
+        "name": "Recraft V3",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "style"
+        ]
+      },
+      {
+        "id": "recraftv2",
+        "name": "Recraft V2",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "style"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://external.api.recraft.ai/v1/images/generations"
+      }
+    }
+  },
+  {
+    "id": "runwayml",
+    "alias": "runwayml",
+    "name": "Runway ML",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "gen4_image",
+        "name": "Gen-4 Image",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "gen4_image_turbo",
+        "name": "Gen-4 Image Turbo",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "gen4_turbo",
+        "name": "Gen-4 Turbo",
+        "kind": "video",
+        "params": []
+      },
+      {
+        "id": "gen3a_turbo",
+        "name": "Gen-3 Alpha Turbo",
+        "kind": "video",
+        "params": []
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.dev.runwayml.com/v1"
+      }
+    }
+  },
+  {
+    "id": "sdwebui",
+    "alias": "sdwebui",
+    "name": "SD WebUI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "stable-diffusion-v1-5",
+        "name": "Stable Diffusion v1.5",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "sdxl-base-1.0",
+        "name": "SDXL Base 1.0",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "http://localhost:7860/sdapi/v1/txt2img"
+      }
+    }
+  },
+  {
+    "id": "searchapi",
+    "alias": "searchapi",
+    "name": "SearchAPI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://www.searchapi.io/api/v1/search",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "api_key",
+        "costPerQuery": 0.004,
+        "freeMonthlyQuota": 100,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 100,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "searxng",
+    "alias": "searxng",
+    "name": "SearXNG",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "http://localhost:8888/search",
+        "method": "GET",
+        "authType": "none",
+        "authHeader": "none",
+        "costPerQuery": 0,
+        "freeMonthlyQuota": 999999,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 50,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 180000
+      }
+    }
+  },
+  {
+    "id": "selfhosted-embedding",
+    "alias": "selfhosted-embedding",
+    "name": "Self-hosted Embedding",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "embedding",
+        "name": "Self-hosted embedding model",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "http://localhost:8080/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      }
+    }
+  },
+  {
+    "id": "selfhosted-stt",
+    "alias": "selfhosted-stt",
+    "name": "Self-hosted STT",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "stt"
+    ],
+    "models": [
+      {
+        "id": "whisper-1",
+        "name": "Whisper (self-hosted)",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "temperature",
+          "prompt"
+        ]
+      }
+    ],
+    "media": {
+      "stt": {
+        "baseUrl": "http://localhost:8080/v1/audio/transcriptions",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "openai"
+      }
+    }
+  },
+  {
+    "id": "selfhosted-tts",
+    "alias": "selfhosted-tts",
+    "name": "Self-hosted TTS",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [
+      {
+        "id": "kokoro",
+        "name": "Kokoro (self-hosted)",
+        "kind": "tts",
+        "params": [
+          "voice",
+          "response_format",
+          "speed"
+        ]
+      }
+    ],
+    "media": {
+      "tts": {
+        "baseUrl": "http://localhost:8880",
+        "defaultModel": "kokoro",
+        "authType": "apikey",
+        "format": "openai-speech"
+      }
+    }
+  },
+  {
+    "id": "sensenova-intl",
+    "alias": "sensenova-intl",
+    "name": "SenseNova (Intl)",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "image",
+      "imageToText"
+    ],
+    "models": [
+      {
+        "id": "sensenova-6.8-flash",
+        "name": "SenseNova 6.8 Flash",
+        "kind": ""
+      },
+      {
+        "id": "sensenova-6.8-flash-lite",
+        "name": "SenseNova 6.8 Flash Lite",
+        "kind": ""
+      },
+      {
+        "id": "sensenova-6.7-flash-lite",
+        "name": "SenseNova 6.7 Flash Lite",
+        "kind": ""
+      },
+      {
+        "id": "sensenova-u1.5-lite",
+        "name": "SenseNova U1.5 Lite",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      },
+      {
+        "id": "sensenova-u1-fast",
+        "name": "SenseNova U1 Fast",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://token.sensenova.ai/v1/images/generations",
+        "bodyFields": [
+          "model",
+          "prompt",
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      }
+    }
+  },
+  {
+    "id": "sensenova",
+    "alias": "sensenova",
+    "name": "SenseNova",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "image",
+      "imageToText"
+    ],
+    "models": [
+      {
+        "id": "sensenova-6.8-flash",
+        "name": "SenseNova 6.8 Flash",
+        "kind": ""
+      },
+      {
+        "id": "sensenova-6.8-flash-lite",
+        "name": "SenseNova 6.8 Flash Lite",
+        "kind": ""
+      },
+      {
+        "id": "sensenova-u1.5-lite",
+        "name": "SenseNova U1.5 Lite",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      },
+      {
+        "id": "sensenova-u1.5-fast",
+        "name": "SenseNova U1.5 Fast",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      },
+      {
+        "id": "deepseek-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "name": "DeepSeek V4 Flash",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.3",
+        "name": "GLM-5.3",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.2",
+        "name": "GLM-5.2",
+        "kind": ""
+      },
+      {
+        "id": "kimi-k3",
+        "name": "Kimi K3",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://token.sensenova.cn/v1/images/generations",
+        "bodyFields": [
+          "model",
+          "prompt",
+          "n",
+          "size",
+          "output_format",
+          "response_format",
+          "watermark",
+          "prompt_extend"
+        ]
+      }
+    }
+  },
+  {
+    "id": "serper",
+    "alias": "serper",
+    "name": "Serper",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://google.serper.dev",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0.001,
+        "freeMonthlyQuota": 2500,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 100,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "stability-ai",
+    "alias": "stability-ai",
+    "name": "Stability AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "stable-image-ultra",
+        "name": "Stable Image Ultra",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "stable-image-core",
+        "name": "Stable Image Core",
+        "kind": "image",
+        "params": [
+          "size",
+          "style"
+        ]
+      },
+      {
+        "id": "sd3.5-large",
+        "name": "Stable Diffusion 3.5 Large",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "sd3.5-large-turbo",
+        "name": "Stable Diffusion 3.5 Large Turbo",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      },
+      {
+        "id": "sd3.5-medium",
+        "name": "Stable Diffusion 3.5 Medium",
+        "kind": "image",
+        "params": [
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.stability.ai/v2beta/stable-image/generate"
+      }
+    }
+  },
+  {
+    "id": "tavily",
+    "alias": "tavily",
+    "name": "Tavily",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch",
+      "webFetch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.tavily.com/search",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0.008,
+        "freeMonthlyQuota": 1000,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 20,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      },
+      "fetch": {
+        "baseUrl": "https://api.tavily.com/extract",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "costPerQuery": 0.008,
+        "freeMonthlyQuota": 1000,
+        "formats": [
+          "markdown",
+          "text"
+        ],
+        "maxCharacters": 100000,
+        "timeoutMs": 15000
+      }
+    }
+  },
+  {
+    "id": "tinyfish",
+    "alias": "tinyfish",
+    "name": "TinyFish",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch",
+      "webFetch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://api.search.tinyfish.ai",
+        "validateUrl": "https://api.search.tinyfish.ai/usage?limit=1",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0,
+        "searchTypes": [
+          "web",
+          "news",
+          "research_paper"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 10,
+        "timeoutMs": 10000
+      },
+      "fetch": {
+        "baseUrl": "https://api.fetch.tinyfish.ai",
+        "method": "POST",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0,
+        "formats": [
+          "markdown",
+          "html"
+        ],
+        "maxCharacters": 100000,
+        "timeoutMs": 150000
+      }
+    }
+  },
+  {
+    "id": "together",
+    "alias": "together",
+    "name": "Together AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+        "name": "Llama 3.3 70B Turbo",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "kind": ""
+      },
+      {
+        "id": "stepfun-ai/Step-5",
+        "name": "Step 5",
+        "kind": ""
+      },
+      {
+        "id": "thinkingmachines/Inkling-2-Small",
+        "name": "Inkling 2 Small",
+        "kind": ""
+      },
+      {
+        "id": "moonshotai/Kimi-K3.1-Pro",
+        "name": "Kimi K3.1 Pro",
+        "kind": ""
+      },
+      {
+        "id": "MiniMaxAI/MiniMax-M3.1-Flash",
+        "name": "MiniMax M3.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-ai/DeepSeek-R1",
+        "name": "DeepSeek R1",
+        "kind": ""
+      },
+      {
+        "id": "Qwen/Qwen3-235B-A22B",
+        "name": "Qwen3 235B",
+        "kind": ""
+      },
+      {
+        "id": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+        "name": "Llama 4 Maverick",
+        "kind": ""
+      },
+      {
+        "id": "BAAI/bge-large-en-v1.5",
+        "name": "BGE Large EN v1.5",
+        "kind": "embedding"
+      },
+      {
+        "id": "togethercomputer/m2-bert-80M-8k-retrieval",
+        "name": "M2 BERT 80M 8K",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.together.xyz/v1/embeddings"
+      }
+    }
+  },
+  {
+    "id": "tokenrouter",
+    "alias": "tokenrouter",
+    "name": "TokenRouter",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "image"
+    ],
+    "models": [
+      {
+        "id": "anthropic/claude-haiku-4.5",
+        "name": "Claude Haiku 4.5",
+        "kind": ""
+      },
+      {
+        "id": "anthropic/claude-sonnet-4.6",
+        "name": "Claude Sonnet 4.6",
+        "kind": ""
+      },
+      {
+        "id": "anthropic/claude-opus-4.8",
+        "name": "Claude Opus 4.8",
+        "kind": ""
+      },
+      {
+        "id": "anthropic/claude-opus-4.8-fast",
+        "name": "Claude Opus 4.8 Fast",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.4",
+        "name": "Gpt 5.4",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.4-mini",
+        "name": "Gpt 5.4 Mini",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.4-pro",
+        "name": "Gpt 5.4 Pro",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.5",
+        "name": "Gpt 5.5",
+        "kind": ""
+      },
+      {
+        "id": "openai/gpt-5.6-sol",
+        "name": "Gpt 5.6 Sol",
+        "kind": ""
+      },
+      {
+        "id": "google/gemini-3.5-flash",
+        "name": "Gemini 3.5 Flash",
+        "kind": ""
+      },
+      {
+        "id": "google/gemini-3.6-flash",
+        "name": "Gemini 3.6 Flash",
+        "kind": ""
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash",
+        "name": "Deepseek V4 Flash",
+        "kind": ""
+      },
+      {
+        "id": "deepseek/deepseek-v4-pro",
+        "name": "Deepseek V4 Pro",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen3-coder-next",
+        "name": "Qwen3 Coder Next",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen3.7-max",
+        "name": "Qwen3.7 Max",
+        "kind": ""
+      },
+      {
+        "id": "qwen/qwen3.8-max",
+        "name": "Qwen3.8 Max",
+        "kind": ""
+      },
+      {
+        "id": "moonshotai/kimi-k2.7-code",
+        "name": "Kimi K2.7 Code",
+        "kind": ""
+      },
+      {
+        "id": "moonshotai/kimi-k3-free",
+        "name": "Kimi K3 Free",
+        "kind": ""
+      },
+      {
+        "id": "z-ai/glm-5.3-free",
+        "name": "Glm 5.3 Free",
+        "kind": ""
+      },
+      {
+        "id": "z-ai/glm-5.2",
+        "name": "Glm 5.2",
+        "kind": ""
+      },
+      {
+        "id": "z-ai/glm-5-turbo",
+        "name": "Glm 5 Turbo",
+        "kind": ""
+      },
+      {
+        "id": "x-ai/grok-4.5",
+        "name": "Grok 4.5",
+        "kind": ""
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.tokenrouter.com/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      },
+      "image": {
+        "baseUrl": "https://api.tokenrouter.com/v1/images/generations"
+      }
+    }
+  },
+  {
+    "id": "tortoise",
+    "alias": "tortoise",
+    "name": "Tortoise TTS",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "tts"
+    ],
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "http://localhost:5000/api/tts",
+        "authType": "none",
+        "authHeader": "none",
+        "format": "tortoise",
+        "models": [
+          {
+            "id": "tortoise-v2",
+            "name": "Tortoise v2"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "venice",
+    "alias": "venice",
+    "name": "Venice AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "image"
+    ],
+    "models": [
+      {
+        "id": "venice-uncensored-1-2",
+        "name": "Venice Uncensored 1.2",
+        "kind": ""
+      },
+      {
+        "id": "zai-org-glm-5",
+        "name": "GLM-5",
+        "kind": ""
+      },
+      {
+        "id": "qwen3-235b-a22b-instruct-2507",
+        "name": "Qwen3 235B A22B Instruct",
+        "kind": ""
+      },
+      {
+        "id": "qwen3-coder-480b-a35b-instruct-turbo",
+        "name": "Qwen3 Coder 480B A35B Turbo",
+        "kind": ""
+      },
+      {
+        "id": "qwen3-vl-235b-a22b",
+        "name": "Qwen3 VL 235B A22B",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "name": "DeepSeek V4 Pro",
+        "kind": ""
+      },
+      {
+        "id": "llama-3.3-70b",
+        "name": "Llama 3.3 70B",
+        "kind": ""
+      },
+      {
+        "id": "hermes-3-llama-3.1-405b",
+        "name": "Hermes 3 Llama 3.1 405B",
+        "kind": ""
+      },
+      {
+        "id": "mistral-small-3-2-24b-instruct",
+        "name": "Mistral Small 3.2 24B",
+        "kind": ""
+      },
+      {
+        "id": "text-embedding-3-large",
+        "name": "Text Embedding 3 Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-bge-m3",
+        "name": "BGE-M3 Embedding",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-qwen3-8b",
+        "name": "Qwen3 8B Embedding",
+        "kind": "embedding"
+      },
+      {
+        "id": "venice-sd35",
+        "name": "Venice SD3.5",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "flux-2-pro",
+        "name": "FLUX.2 Pro",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      },
+      {
+        "id": "gpt-image-2",
+        "name": "GPT Image 2 (via Venice)",
+        "kind": "image",
+        "params": [
+          "n",
+          "size",
+          "quality"
+        ]
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.venice.ai/api/v1/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      },
+      "image": {
+        "baseUrl": "https://api.venice.ai/api/v1/images/generations"
+      }
+    }
+  },
+  {
+    "id": "vercel-ai-gateway",
+    "alias": "vercel-ai-gateway",
+    "name": "Vercel AI Gateway",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "image",
+      "imageToText",
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://ai-gateway.vercel.sh/v1/embeddings"
+      },
+      "image": {
+        "baseUrl": "https://ai-gateway.vercel.sh/v1/images/generations"
+      },
+      "searchChat": {
+        "defaultModel": "openai/gpt-4o-mini",
+        "pricingUrl": "https://vercel.com/docs/ai-gateway/pricing"
+      }
+    }
+  },
+  {
+    "id": "vertex",
+    "alias": "vertex",
+    "name": "Vertex AI",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "imageToText",
+      "video"
+    ],
+    "models": [
+      {
+        "id": "gemini-4-argon",
+        "name": "Gemini 4 Argon",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.1-pro-preview",
+        "name": "Gemini 3.1 Pro Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3.1-flash-lite-preview",
+        "name": "Gemini 3.1 Flash Lite Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-3-flash-preview",
+        "name": "Gemini 3 Flash Preview",
+        "kind": ""
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "name": "Gemini 2.5 Flash",
+        "kind": ""
+      },
+      {
+        "id": "veo-3.1-generate-preview",
+        "name": "Veo 3.1 (Preview)",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution",
+          "negative_prompt",
+          "seed",
+          "storage_uri",
+          "generate_audio"
+        ]
+      },
+      {
+        "id": "veo-3.1-fast-generate-preview",
+        "name": "Veo 3.1 Fast (Preview)",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution",
+          "negative_prompt",
+          "seed",
+          "storage_uri",
+          "generate_audio"
+        ]
+      },
+      {
+        "id": "veo-3.0-generate-001",
+        "name": "Veo 3",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution",
+          "negative_prompt",
+          "seed",
+          "storage_uri",
+          "generate_audio"
+        ]
+      },
+      {
+        "id": "veo-2.0-generate-001",
+        "name": "Veo 2",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "negative_prompt",
+          "seed",
+          "storage_uri"
+        ]
+      }
+    ],
+    "media": {
+      "video": {
+        "baseUrl": "https://aiplatform.googleapis.com"
+      }
+    }
+  },
+  {
+    "id": "voyage-ai",
+    "alias": "voyage-ai",
+    "name": "Voyage AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "voyage-3-large",
+        "name": "Voyage 3 Large",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-3.5",
+        "name": "Voyage 3.5",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-3.5-lite",
+        "name": "Voyage 3.5 Lite",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-code-3",
+        "name": "Voyage Code 3",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-finance-2",
+        "name": "Voyage Finance 2",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-law-2",
+        "name": "Voyage Law 2",
+        "kind": "embedding"
+      },
+      {
+        "id": "voyage-multilingual-2",
+        "name": "Voyage Multilingual 2",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.voyageai.com/v1/embeddings"
+      }
+    }
+  },
+  {
+    "id": "xai",
+    "alias": "xai",
+    "name": "xAI (Grok)",
+    "category": "oauth",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "imageToText",
+      "webSearch",
+      "image",
+      "video",
+      "stt",
+      "tts"
+    ],
+    "models": [
+      {
+        "id": "grok-4.7",
+        "name": "Grok 4.7",
+        "kind": ""
+      },
+      {
+        "id": "grok-4.6",
+        "name": "Grok 4.6",
+        "kind": ""
+      },
+      {
+        "id": "grok-4.5",
+        "name": "Grok 4.5",
+        "kind": ""
+      },
+      {
+        "id": "grok-4",
+        "name": "Grok 4",
+        "kind": ""
+      },
+      {
+        "id": "grok-4-fast-reasoning",
+        "name": "Grok 4 Fast Reasoning",
+        "kind": ""
+      },
+      {
+        "id": "grok-code-fast-1",
+        "name": "Grok Code Fast",
+        "kind": ""
+      },
+      {
+        "id": "grok-3",
+        "name": "Grok 3",
+        "kind": ""
+      },
+      {
+        "id": "grok-2-image-1212",
+        "name": "Grok 2 Image",
+        "kind": "image",
+        "params": [
+          "n",
+          "response_format"
+        ]
+      },
+      {
+        "id": "grok-imagine-video",
+        "name": "Grok Imagine Video",
+        "kind": "video",
+        "params": [
+          "duration",
+          "aspect_ratio",
+          "resolution"
+        ]
+      },
+      {
+        "id": "grok-voice-transcribe-2.0",
+        "name": "Grok Voice Transcribe 2.0",
+        "kind": "stt",
+        "params": [
+          "language",
+          "response_format",
+          "timestamp_granularities",
+          "format",
+          "multichannel",
+          "channels",
+          "diarize",
+          "keyterm",
+          "filler_words",
+          "vad_threshold",
+          "redact",
+          "show_redacted_text"
+        ]
+      },
+      {
+        "id": "grok-tts",
+        "name": "Grok Text to Speech",
+        "kind": "tts"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://api.x.ai/v1/images/generations",
+        "bodyFields": [
+          "model",
+          "prompt",
+          "n",
+          "response_format"
+        ]
+      },
+      "tts": {
+        "baseUrl": "https://api.x.ai/v1/tts",
+        "authType": "apikey",
+        "defaultModel": "grok-tts",
+        "defaultVoice": "eve",
+        "models": [
+          {
+            "id": "grok-tts",
+            "name": "Grok Text to Speech",
+            "kind": "tts"
+          }
+        ]
+      },
+      "stt": {
+        "baseUrl": "https://api.x.ai/v1/stt",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "xai-stt",
+        "defaultModel": "grok-voice-transcribe-2.0"
+      },
+      "video": {
+        "baseUrl": "https://api.x.ai/v1/videos"
+      },
+      "searchChat": {
+        "defaultModel": "grok-4.20-reasoning",
+        "endpoint": "https://api.x.ai/v1/responses",
+        "pricingUrl": "https://x.ai/api#pricing"
+      }
+    }
+  },
+  {
+    "id": "xiaomi-mimo",
+    "alias": "xiaomi-mimo",
+    "name": "Xiaomi MiMo",
+    "category": "oauth",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "tts"
+    ],
+    "models": [
+      {
+        "id": "mimo-v2.6-pro",
+        "name": "MiMo V2.6 Pro",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2.6-flash",
+        "name": "MiMo V2.6 Flash",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2.6-pro-ultraspeed",
+        "name": "MiMo V2.6 Pro UltraSpeed",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2.5-pro",
+        "name": "MiMo V2.5 Pro",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2.5",
+        "name": "MiMo V2.5",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2-omni",
+        "name": "MiMo V2 Omni",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2-flash",
+        "name": "MiMo V2 Flash",
+        "kind": ""
+      },
+      {
+        "id": "mimo-v2.5-tts",
+        "name": "MiMo V2.5 TTS",
+        "kind": "tts"
+      }
+    ],
+    "media": {
+      "tts": {
+        "baseUrl": "https://api.xiaomimimo.com/v1/chat/completions",
+        "authType": "apikey",
+        "authHeader": "bearer",
+        "format": "xiaomi-mimo-tts"
+      }
+    }
+  },
+  {
+    "id": "xquik",
+    "alias": "xquik",
+    "name": "Xquik",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://xquik.com/api/v1/x/tweets/search",
+        "validateUrl": "https://xquik.com/api/v1/credits",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "searchTypes": [
+          "x"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 100,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 60000,
+        "creditsPerResult": 1
+      }
+    }
+  },
+  {
+    "id": "youcom",
+    "alias": "youcom",
+    "name": "You.com Search",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "webSearch"
+    ],
+    "models": [],
+    "media": {
+      "search": {
+        "baseUrl": "https://ydc-index.io/v1/search",
+        "method": "GET",
+        "authType": "apikey",
+        "authHeader": "x-api-key",
+        "costPerQuery": 0.005,
+        "freeMonthlyQuota": 0,
+        "searchTypes": [
+          "web",
+          "news"
+        ],
+        "defaultMaxResults": 5,
+        "maxMaxResults": 100,
+        "timeoutMs": 10000,
+        "cacheTTLMs": 300000
+      }
+    }
+  },
+  {
+    "id": "edge-tts",
+    "alias": "edge-tts",
+    "name": "Edge TTS",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "tts"
+    ],
+    "mediaPriority": 5,
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "edge-tts",
+        "authType": "none",
+        "authHeader": "none",
+        "format": "edge-tts",
+        "models": []
+      }
+    }
+  },
+  {
+    "id": "google-tts",
+    "alias": "google-tts",
+    "name": "Google Translate TTS",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "tts"
+    ],
+    "mediaPriority": 6,
+    "models": [],
+    "media": {
+      "tts": {
+        "baseUrl": "google-tts",
+        "authType": "none",
+        "authHeader": "none",
+        "format": "google-tts",
+        "models": []
+      }
+    }
+  },
+  {
+    "id": "veoaifree-web",
+    "alias": "veo-free",
+    "name": "Veo AI Free Web",
+    "category": "freeTier",
+    "authType": "none",
+    "noAuth": true,
+    "serviceKinds": [
+      "image",
+      "video"
+    ],
+    "videoConfig": {
+      "executorDriven": true
+    },
+    "models": [
+      {
+        "id": "veo",
+        "name": "VEO 3.1 (Free)",
+        "params": [
+          "seconds",
+          "size"
+        ],
+        "kind": "video"
+      },
+      {
+        "id": "seedance",
+        "name": "Seedance (Free)",
+        "params": [
+          "seconds",
+          "size"
+        ],
+        "kind": "video"
+      },
+      {
+        "id": "nano-banana",
+        "name": "Nano Banana (Free)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://veoaifree.com",
+        "authType": "none",
+        "authHeader": "none",
+        "executorDriven": true
+      },
+      "video": {
+        "baseUrl": "https://veoaifree.com",
+        "authType": "none",
+        "authHeader": "none",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "uc-web",
+    "alias": "uc",
+    "name": "UC Web",
+    "category": "webCookie",
+    "authType": "cookie",
+    "noAuth": false,
+    "serviceKinds": [
+      "image",
+      "video"
+    ],
+    "videoConfig": {
+      "executorDriven": true
+    },
+    "models": [
+      {
+        "id": "seedream-v4.5",
+        "name": "Seedream v4.5 (UC)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "seedream-v5",
+        "name": "Seedream v5 (UC)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "nano-banana",
+        "name": "Nano Banana (UC)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "gpt-image",
+        "name": "GPT Image 1.5 (UC)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "1.0",
+        "name": "Flux.1 (UC)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "default",
+        "name": "Video Standard (UC)",
+        "params": [
+          "seconds",
+          "size",
+          "resolution",
+          "image"
+        ],
+        "kind": "video"
+      },
+      {
+        "id": "turbo",
+        "name": "Video Turbo (UC)",
+        "params": [
+          "seconds",
+          "size",
+          "image"
+        ],
+        "kind": "video"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://internal.chatuncensored.ai",
+        "authType": "cookie",
+        "authHeader": "authorization",
+        "executorDriven": true
+      },
+      "video": {
+        "baseUrl": "https://internal.chatuncensored.ai",
+        "authType": "cookie",
+        "authHeader": "authorization",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "grok-web",
+    "alias": "grok-web",
+    "name": "Grok Web (Subscription)",
+    "category": "webCookie",
+    "authType": "cookie",
+    "noAuth": false,
+    "serviceKinds": [
+      "image",
+      "video"
+    ],
+    "videoConfig": {
+      "executorDriven": true
+    },
+    "models": [
+      {
+        "id": "grok-image",
+        "name": "Grok Imagine Image",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "grok-video",
+        "name": "Grok Imagine Video",
+        "params": [
+          "seconds",
+          "size"
+        ],
+        "kind": "video"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://grok.com/rest/app-chat/conversations/new",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      },
+      "video": {
+        "baseUrl": "https://grok.com/rest/app-chat/conversations/new",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "chatgpt-web",
+    "alias": "chatgpt-web",
+    "name": "ChatGPT Web",
+    "category": "webCookie",
+    "authType": "cookie",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "gpt-image-2",
+        "name": "GPT Image 2 (web)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://chatgpt.com",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "gemini-web",
+    "alias": "gemini-web",
+    "name": "Gemini Web",
+    "category": "webCookie",
+    "authType": "cookie",
+    "noAuth": false,
+    "serviceKinds": [
+      "image"
+    ],
+    "models": [
+      {
+        "id": "gemini-image",
+        "name": "Gemini Image (web)",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://gemini.google.com/app",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "muse-web",
+    "alias": "muse-web",
+    "name": "Muse Web",
+    "category": "webCookie",
+    "authType": "cookie",
+    "noAuth": false,
+    "serviceKinds": [
+      "image",
+      "video"
+    ],
+    "videoConfig": {
+      "executorDriven": true
+    },
+    "models": [
+      {
+        "id": "muse-image",
+        "name": "Muse Image",
+        "params": [
+          "n",
+          "size"
+        ],
+        "kind": "image"
+      },
+      {
+        "id": "muse-video",
+        "name": "Muse Video",
+        "params": [
+          "size",
+          "seconds",
+          "image"
+        ],
+        "kind": "video"
+      }
+    ],
+    "media": {
+      "image": {
+        "baseUrl": "https://muse.ai",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      },
+      "video": {
+        "baseUrl": "https://muse.ai",
+        "authType": "cookie",
+        "authHeader": "cookie",
+        "executorDriven": true
+      }
+    }
+  },
+  {
+    "id": "codex",
+    "alias": "cx",
+    "name": "OpenAI Codex",
+    "category": "oauth",
+    "authType": "oauth",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "image",
+      "stt"
+    ],
+    "models": [],
+    "media": {
+      "image": {
+        "baseUrl": "https://chatgpt.com/backend-api/codex/images/generations"
+      },
+      "stt": {
+        "baseUrl": "https://chatgpt.com/backend-api/transcribe",
+        "authType": "oauth",
+        "format": "codex-transcribe"
+      }
+    }
+  },
+  {
+    "id": "github",
+    "alias": "gh",
+    "name": "GitHub Copilot",
+    "category": "oauth",
+    "authType": "oauth",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding"
+    ],
+    "models": [
+      {
+        "id": "text-embedding-3-small",
+        "name": "Text Embedding 3 Small (GitHub)",
+        "kind": "embedding"
+      },
+      {
+        "id": "text-embedding-ada-002",
+        "name": "Text Embedding Ada 002 (GitHub)",
+        "kind": "embedding"
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.githubcopilot.com/embeddings",
+        "authType": "apikey",
+        "authHeader": "bearer"
+      }
+    }
+  }
+]

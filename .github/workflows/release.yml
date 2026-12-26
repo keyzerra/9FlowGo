@@ -1,0 +1,61 @@
+# Builds, checks and publishes a version when its tag is pushed:
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+#
+# The tag must match "version" in web-ui/package.json, and CHANGELOG.md must
+# have a part about it: that becomes the text of the release. Nothing is
+# published unless check.yml passes on every system.
+#
+# For a trial, add a suffix to both, such as 0.1.0-rc1 and v0.1.0-rc1. It becomes
+# a pre-release: nobody is offered it as an update. Its text comes from the part
+# about 0.1.0.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          version=${GITHUB_REF_NAME#v}
+          have=$(jq -r .version web-ui/package.json)
+          [ "$version" = "$have" ] || { echo "::error::The tag is $GITHUB_REF_NAME, but web-ui/package.json says $have"; exit 1; }
+          .github/scripts/release-notes.sh "${version%%-*}" | grep -q . || { echo "::error::CHANGELOG.md says nothing about v${version%%-*}"; exit 1; }
+
+  check:
+    needs: version
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 9flow-go-*
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        run: |
+          [ "$(ls dist | wc -l)" = 6 ]
+          .github/scripts/release-manifest.sh "$VERSION" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION" dist
+          .github/scripts/release-notes.sh "${VERSION%%-*}" > notes.md
+          case $VERSION in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "v$VERSION" dist/* --verify-tag --title "9FlowGo $VERSION" --notes-file notes.md $pre

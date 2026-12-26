@@ -1,0 +1,5 @@
+<​｜DSML｜ calls>
+<​｜DSML｜ invoke name="Bash">
+<​｜DSML｜ parameter name="command" string="true">cat components/DeleteButton.tsx<​/｜DSML｜ parameter>
+<​/｜DSML｜ invoke>
+<​/｜DSML｜ calls>

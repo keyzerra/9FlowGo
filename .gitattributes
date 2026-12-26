@@ -1,0 +1,2 @@
+# The same line ends everywhere: shell scripts and test data need them.
+* text=auto eol=lf

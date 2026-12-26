@@ -1,0 +1,284 @@
+{
+ "models": {
+  "swe-1.6-fast": "swe-1-6-fast",
+  "swe-1.6": "swe-1-6",
+  "swe-1.5-fast": "swe-1-5-fast",
+  "swe-1.5": "swe-1-5",
+  "claude-opus-4.7-max": "claude-opus-4-7-max",
+  "claude-opus-4.7-xhigh": "claude-opus-4-7-xhigh",
+  "claude-opus-4.7-high": "claude-opus-4-7-high",
+  "claude-opus-4.7-medium": "claude-opus-4-7-medium",
+  "claude-opus-4.7-low": "claude-opus-4-7-low",
+  "claude-opus-4.7-review": "opus-4-7-review",
+  "claude-sonnet-4.6-thinking-1m": "claude-sonnet-4-6-thinking-1m",
+  "claude-sonnet-4.6-1m": "claude-sonnet-4-6-1m",
+  "claude-sonnet-4.6-thinking": "claude-sonnet-4-6-thinking",
+  "claude-sonnet-4.6": "claude-sonnet-4-6",
+  "claude-opus-4.6-thinking": "claude-opus-4-6-thinking",
+  "claude-opus-4.6": "claude-opus-4-6",
+  "claude-opus-4.5-thinking": "MODEL_CLAUDE_4_5_OPUS_THINKING",
+  "claude-opus-4.5": "MODEL_CLAUDE_4_5_OPUS",
+  "claude-sonnet-4.5-thinking": "MODEL_PRIVATE_3",
+  "claude-sonnet-4.5": "MODEL_PRIVATE_2",
+  "claude-haiku-4.5": "MODEL_PRIVATE_11",
+  "gpt-5.5-xhigh-fast": "gpt-5-5-xhigh-priority",
+  "gpt-5.5-xhigh": "gpt-5-5-xhigh",
+  "gpt-5.5-high-fast": "gpt-5-5-high-priority",
+  "gpt-5.5-high": "gpt-5-5-high",
+  "gpt-5.5-medium-fast": "gpt-5-5-medium-priority",
+  "gpt-5.5-medium": "gpt-5-5-medium",
+  "gpt-5.5-low-fast": "gpt-5-5-low-priority",
+  "gpt-5.5-low": "gpt-5-5-low",
+  "gpt-5.5-none-fast": "gpt-5-5-none-priority",
+  "gpt-5.5-none": "gpt-5-5-none",
+  "gpt-5.4-xhigh-fast": "gpt-5-4-xhigh-priority",
+  "gpt-5.4-xhigh": "gpt-5-4-xhigh",
+  "gpt-5.4-high-fast": "gpt-5-4-high-priority",
+  "gpt-5.4-high": "gpt-5-4-high",
+  "gpt-5.4-medium-fast": "gpt-5-4-medium-priority",
+  "gpt-5.4-medium": "gpt-5-4-medium",
+  "gpt-5.4-low-fast": "gpt-5-4-low-priority",
+  "gpt-5.4-low": "gpt-5-4-low",
+  "gpt-5.4-none-fast": "gpt-5-4-none-priority",
+  "gpt-5.4-none": "gpt-5-4-none",
+  "gpt-5.4-mini-xhigh": "gpt-5-4-mini-xhigh",
+  "gpt-5.4-mini-high": "gpt-5-4-mini-high",
+  "gpt-5.4-mini-medium": "gpt-5-4-mini-medium",
+  "gpt-5.4-mini-low": "gpt-5-4-mini-low",
+  "gpt-5.3-codex-xhigh-fast": "gpt-5-3-codex-xhigh-priority",
+  "gpt-5.3-codex-xhigh": "gpt-5-3-codex-xhigh",
+  "gpt-5.3-codex-high-fast": "gpt-5-3-codex-high-priority",
+  "gpt-5.3-codex-high": "gpt-5-3-codex-high",
+  "gpt-5.3-codex-medium-fast": "gpt-5-3-codex-medium-priority",
+  "gpt-5.3-codex-medium": "gpt-5-3-codex-medium",
+  "gpt-5.3-codex-low-fast": "gpt-5-3-codex-low-priority",
+  "gpt-5.3-codex-low": "gpt-5-3-codex-low",
+  "gpt-5.2-xhigh": "MODEL_GPT_5_2_XHIGH",
+  "gpt-5.2-high": "MODEL_GPT_5_2_HIGH",
+  "gpt-5.2-medium": "MODEL_GPT_5_2_MEDIUM",
+  "gpt-5.2-low": "MODEL_GPT_5_2_LOW",
+  "gpt-5.2-none": "MODEL_GPT_5_2_NONE",
+  "gpt-5": "gpt-5",
+  "gpt-4.1": "MODEL_CHAT_GPT_4_1_2025_04_14",
+  "gpt-4.1-mini": "gpt-4.1-mini",
+  "gpt-4.1-nano": "gpt-4.1-nano",
+  "gpt-4o": "MODEL_CHAT_GPT_4O_2024_08_06",
+  "gpt-4o-mini": "gpt-4o-mini",
+  "gemini-3.1-pro-high": "gemini-3-1-pro-high",
+  "gemini-3.1-pro-low": "gemini-3-1-pro-low",
+  "gemini-3.0-flash-high": "MODEL_GOOGLE_GEMINI_3_0_FLASH_HIGH",
+  "gemini-3.0-flash-medium": "MODEL_GOOGLE_GEMINI_3_0_FLASH_MEDIUM",
+  "gemini-3.0-flash-low": "MODEL_GOOGLE_GEMINI_3_0_FLASH_LOW",
+  "gemini-3.0-flash-minimal": "MODEL_GOOGLE_GEMINI_3_0_FLASH_MINIMAL",
+  "gemini-2.5-pro": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+  "deepseek-v4": "deepseek-v4",
+  "kimi-k2.6": "kimi-k2-6",
+  "kimi-k2.5": "kimi-k2-5",
+  "glm-5.1": "glm-5-1",
+  "gpt-5.5": "gpt-5-5-medium",
+  "gpt-5.4": "gpt-5-4-medium",
+  "gpt-5.3-codex": "gpt-5-3-codex-medium",
+  "gemini-3.1-pro": "gemini-3-1-pro-high",
+  "gemini-3.0-flash": "MODEL_GOOGLE_GEMINI_3_0_FLASH_HIGH",
+  "not-a-model": "not-a-model",
+  "": ""
+ },
+ "requests": [
+  {
+   "apiKey": "sk-ws-abc",
+   "model": "swe-1-6",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "session": "05ba5ff2-9a4c-4094-b1db-6fd81712b33b",
+   "cascade": "7db5c4d6-6fc3-4910-a359-d8f1900d171f",
+   "payload": "0a520a09736b2d77732d616263120877696e64737572661a06332e31342e302206332e31342e302a2430356261356666322d396134632d343039342d623164622d3666643831373132623333623205656e2d5553122437646235633464362d366663332d343931302d613335392d6438663139303064313731661a090a077377652d312d36220a0a047573657212026869",
+   "framed": "00000000910a520a09736b2d77732d616263120877696e64737572661a06332e31342e302206332e31342e302a2430356261356666322d396134632d343039342d623164622d3666643831373132623333623205656e2d5553122437646235633464362d366663332d343931302d613335392d6438663139303064313731661a090a077377652d312d36220a0a047573657212026869"
+  },
+  {
+   "apiKey": "",
+   "model": "MODEL_PRIVATE_2",
+   "messages": [
+    {
+     "role": "system",
+     "content": "be brief"
+    },
+    {
+     "role": "user",
+     "content": "héllo 🌊"
+    },
+    {
+     "role": "assistant",
+     "content": ""
+    },
+    {
+     "role": "tool",
+     "content": "result",
+     "toolCallId": "call_1"
+    }
+   ],
+   "session": "18dcf257-1fe8-4214-b6a8-040dd22dc466",
+   "cascade": "c17af1c2-f002-45cf-8697-32f74f8fb168",
+   "payload": "0a490a00120877696e64737572661a06332e31342e302206332e31342e302a2431386463663235372d316665382d343231342d623661382d3034306464323264633436363205656e2d5553122463313761663163322d663030322d343563662d383639372d3332663734663866623136381a110a0f4d4f44454c5f505249564154455f3222120a0673797374656d1208626520627269656622130a0475736572120b68c3a96c6c6f20f09f8c8a220d0a09617373697374616e74120022160a04746f6f6c1206726573756c741a0663616c6c5f31",
+   "framed": "00000000d40a490a00120877696e64737572661a06332e31342e302206332e31342e302a2431386463663235372d316665382d343231342d623661382d3034306464323264633436363205656e2d5553122463313761663163322d663030322d343563662d383639372d3332663734663866623136381a110a0f4d4f44454c5f505249564154455f3222120a0673797374656d1208626520627269656622130a0475736572120b68c3a96c6c6f20f09f8c8a220d0a09617373697374616e74120022160a04746f6f6c1206726573756c741a0663616c6c5f31"
+  },
+  {
+   "apiKey": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+   "model": "gpt-5-5-medium",
+   "messages": [
+    {
+     "role": "user",
+     "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   "session": "58fdc5b9-8d32-4b80-98ac-fd0acc373b00",
+   "cascade": "b1ddd6fa-60b3-4b88-9eca-61ae6aeda1b3",
+   "payload": "0a92020ac8016b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b120877696e64737572661a06332e31342e302206332e31342e302a2435386664633562392d386433322d346238302d393861632d6664306163633337336230303205656e2d5553122462316464643666612d363062332d346238382d396563612d3631616536616564613162331a100a0e6770742d352d352d6d656469756d22b5020a047573657212ac02787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+   "framed": "00000002850a92020ac8016b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b120877696e64737572661a06332e31342e302206332e31342e302a2435386664633562392d386433322d346238302d393861632d6664306163633337336230303205656e2d5553122462316464643666612d363062332d346238382d396563612d3631616536616564613162331a100a0e6770742d352d352d6d656469756d22b5020a047573657212ac02787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+  }
+ ],
+ "chunks": [
+  {
+   "name": "content",
+   "payload": "0a070a0568656c6c6f",
+   "decoded": {
+    "kind": "content",
+    "text": "hello"
+   }
+  },
+  {
+   "name": "contentUnicode",
+   "payload": "0a0d0a0b68c3a96c6c6f20f09f8c8a",
+   "decoded": {
+    "kind": "content",
+    "text": "héllo 🌊"
+   }
+  },
+  {
+   "name": "contentEmpty",
+   "payload": "0a020a00",
+   "decoded": {
+    "kind": "content",
+    "text": ""
+   }
+  },
+  {
+   "name": "done",
+   "payload": "1a060a04080c1022",
+   "decoded": {
+    "kind": "done",
+    "promptTokens": 12,
+    "completionTokens": 34
+   }
+  },
+  {
+   "name": "doneNoUsage",
+   "payload": "1a00",
+   "decoded": {
+    "kind": "done",
+    "promptTokens": 0,
+    "completionTokens": 0
+   }
+  },
+  {
+   "name": "error",
+   "payload": "22060a04626f6f6d",
+   "decoded": {
+    "kind": "error",
+    "message": "boom"
+   }
+  },
+  {
+   "name": "errorEmpty",
+   "payload": "2200",
+   "decoded": {
+    "kind": "error",
+    "message": "unknown windsurf error"
+   }
+  },
+  {
+   "name": "toolCall",
+   "payload": "12060a04746f6f6c",
+   "decoded": {
+    "kind": "unknown"
+   }
+  },
+  {
+   "name": "empty",
+   "payload": "",
+   "decoded": {
+    "kind": "unknown"
+   }
+  },
+  {
+   "name": "varintOnly",
+   "payload": "3809",
+   "decoded": {
+    "kind": "unknown"
+   }
+  },
+  {
+   "name": "truncated",
+   "payload": "0a0501",
+   "decoded": {
+    "kind": "unknown"
+   }
+  }
+ ],
+ "streams": [
+  {
+   "name": "twoChunks",
+   "parts": [
+    "00000000060a040a02686500000000070a050a036c6c6f00000000081a060a0408031002"
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"he\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"llo\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":3,\"completion_tokens\":2,\"total_tokens\":5}}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "splitMidFrame",
+   "parts": [
+    "00000000060a04",
+    "0a02616200000000081a060a0408011001"
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ab\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1,\"total_tokens\":2}}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "errorChunkOnly",
+   "parts": [
+    "000000001522130a11757073747265616d206578706c6f646564"
+   ],
+   "sse": "data: {\"error\":{\"message\":\"upstream exploded\",\"type\":\"windsurf_error\",\"code\":\"upstream_error\"}}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "grpcTrailerError",
+   "parts": [
+    "000000000b0a090a077061727469616c",
+    "8000000033677270632d7374617475733a2031330d0a677270632d6d6573736167653a20697425323062726f6b652532306261646c790d0a"
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"partial\"},\"finish_reason\":null}]}\n\ndata: {\"error\":{\"message\":\"it broke badly\",\"type\":\"windsurf_error\",\"code\":\"upstream_error\"}}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "noUsage",
+   "parts": [
+    "00000000050a030a0178"
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "toolOnly",
+   "parts": [
+    "000000000812060a04746f6f6c"
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "nothing",
+   "parts": [
+    ""
+   ],
+   "sse": "data: {\"id\":\"chatcmpl-ws-0\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"swe-1.6\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+  }
+ ]
+}

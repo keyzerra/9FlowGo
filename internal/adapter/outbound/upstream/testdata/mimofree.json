@@ -1,0 +1,207 @@
+{
+ "marker": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks.",
+ "bootstrapUrl": "https://api.xiaomimimo.com/api/free-ai/bootstrap",
+ "chatUrl": "https://api.xiaomimimo.com/api/free-ai/openai/chat",
+ "sessionPrefix": "ses_",
+ "sessionIdSample": "ses_r5vkzgy0a7dlyw02hvslg3dg",
+ "fallbackTtlMs": 3000000,
+ "registry": {
+  "hidden": true,
+  "noAuth": true,
+  "baseUrl": "https://api.xiaomimimo.com/api/free-ai/openai/chat",
+  "alias": "mmf",
+  "name": "MiMo Code Free",
+  "models": [
+   {
+    "id": "mimo-auto",
+    "name": "MiMo Auto"
+   }
+  ]
+ },
+ "mmf": {
+  "hidden": true,
+  "baseUrl": "https://api.xiaomimimo.com/api/free-ai/openai/chat",
+  "name": "MMF",
+  "models": [
+   {
+    "id": "mimo-auto",
+    "name": "MiMo Auto"
+   }
+  ]
+ },
+ "inject": [
+  {
+   "name": "noSystem",
+   "input": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "alreadyMarked",
+   "input": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "prefix You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks. suffix"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "prefix You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks. suffix"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "otherSystem",
+   "input": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "be brief"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   },
+   "output": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+     },
+     {
+      "role": "system",
+      "content": "be brief"
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "name": "arraySystemContent",
+   "input": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+       }
+      ]
+     }
+    ]
+   },
+   "output": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+     },
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "noMessages",
+   "input": {
+    "model": "mimo-auto"
+   },
+   "output": {
+    "model": "mimo-auto"
+   }
+  },
+  {
+   "name": "emptyMessages",
+   "input": {
+    "model": "mimo-auto",
+    "messages": []
+   },
+   "output": {
+    "model": "mimo-auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are MiMoCode, an interactive CLI tool that helps users with software engineering tasks."
+     }
+    ]
+   }
+  }
+ ],
+ "expiries": [
+  {
+   "jwt": "header.eyJleHAiOjE4MDAwMDAwMDB9.sig",
+   "expiresAt": 1800000000000
+  },
+  {
+   "jwt": "header.eyJleHAiOjB9.sig",
+   "expiresAt": null
+  },
+  {
+   "jwt": "header.eyJzdWIiOiJ4In0=.sig",
+   "expiresAt": null
+  },
+  {
+   "jwt": "not-a-jwt",
+   "expiresAt": null
+  },
+  {
+   "jwt": "",
+   "expiresAt": null
+  },
+  {
+   "jwt": "a.!!!not-base64!!!.c",
+   "expiresAt": null
+  }
+ ]
+}

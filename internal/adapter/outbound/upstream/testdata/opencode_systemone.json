@@ -1,0 +1,191 @@
+{
+ "sessionRE": "^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$",
+ "sessions": [
+  [
+   0,
+   "fffffffffffe"
+  ],
+  [
+   1,
+   "ffffffffeffe"
+  ],
+  [
+   1700000000000,
+   "4301a97ffffe"
+  ],
+  [
+   1767225600000,
+   "4892557ffffe"
+  ],
+  [
+   2000000000000,
+   "e56b5dfffffe"
+  ]
+ ],
+ "registry": {
+  "opencode": {
+   "systemoneUrl": "https://opencode.ai/zen/v1/systemone",
+   "systemoneHeaders": {
+    "x-opencode-client": "desktop",
+    "User-Agent": "opencode/1.18.31"
+   },
+   "systemoneModels": [
+    {
+     "id": "jev-1.13-free",
+     "name": "Jev 1.13 Free"
+    }
+   ],
+   "alias": "oc",
+   "name": "OpenCode Free",
+   "noAuth": true
+  },
+  "opencode-zen": {
+   "systemoneUrl": "https://opencode.ai/zen/v1/systemone",
+   "systemoneHeaders": {
+    "x-opencode-client": "desktop",
+    "User-Agent": "opencode/1.18.31"
+   },
+   "systemoneModels": [
+    {
+     "id": "jev-1.13",
+     "name": "Jev 1.13"
+    },
+    {
+     "id": "jev-1.13-free",
+     "name": "Jev 1.13 Free"
+    }
+   ],
+   "alias": "ocz",
+   "name": "OpenCode Zen",
+   "noAuth": false
+  }
+ },
+ "calls": [
+  {
+   "provider": "opencode",
+   "model": "jev-1.13-free",
+   "headers": {
+    "host": "127.0.0.1:32943",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "authorization": "Bearer public",
+    "x-opencode-client": "desktop",
+    "user-agent": "opencode/1.18.31",
+    "x-opencode-session": "ses_d5288ee9effeIktjuqp2KfdVg2",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "64"
+   },
+   "body": {
+    "model": "jev-1.13-free",
+    "state": {
+     "x": 1
+    },
+    "questions": {
+     "q1": "?"
+    }
+   },
+   "usage": {
+    "prompt_tokens": 7,
+    "completion_tokens": 2
+   },
+   "response": {
+    "answers": {
+     "q1": {
+      "choice": "yes"
+     }
+    },
+    "usage": {
+     "input_tokens": 7,
+     "output_tokens": 2
+    }
+   }
+  },
+  {
+   "provider": "opencode-zen",
+   "model": "jev-1.13",
+   "headers": {
+    "host": "127.0.0.1:32943",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "authorization": "Bearer oc_sk_test",
+    "x-opencode-client": "desktop",
+    "user-agent": "opencode/1.18.31",
+    "x-opencode-session": "ses_d5288ee8cffej01uAKrm9C0Ic3",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "59"
+   },
+   "body": {
+    "model": "jev-1.13",
+    "state": {
+     "x": 1
+    },
+    "questions": {
+     "q1": "?"
+    }
+   },
+   "usage": {
+    "prompt_tokens": 7,
+    "completion_tokens": 2
+   },
+   "response": {
+    "answers": {
+     "q1": {
+      "choice": "yes"
+     }
+    },
+    "usage": {
+     "input_tokens": 7,
+     "output_tokens": 2
+    }
+   }
+  },
+  {
+   "provider": "opencode-zen",
+   "model": "jev-1.13-free",
+   "headers": {
+    "host": "127.0.0.1:32943",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "authorization": "Bearer oc_sk_test",
+    "x-opencode-client": "desktop",
+    "user-agent": "opencode/1.18.31",
+    "x-opencode-session": "ses_d5288ee89ffejccELfsmQQWLoc",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "64"
+   },
+   "body": {
+    "model": "jev-1.13-free",
+    "state": {
+     "x": 1
+    },
+    "questions": {
+     "q1": "?"
+    }
+   },
+   "usage": {
+    "prompt_tokens": 7,
+    "completion_tokens": 2
+   },
+   "response": {
+    "answers": {
+     "q1": {
+      "choice": "yes"
+     }
+    },
+    "usage": {
+     "input_tokens": 7,
+     "output_tokens": 2
+    }
+   }
+  }
+ ]
+}
