@@ -1,3 +1,12 @@
+# v0.1.4 (2026-12-27)
+
+## Features
+- **What's new after an update.** The first time you open the dashboard after an update, it greets you and lists what changed in that version. It shows once, also without internet.
+- **A robot in the terminal.** Type `9flow-go` and the K comes alive: it fills with water, wakes up and smiles before the menu opens. It winks when you leave, and falls asleep when 9FlowGo stops. `FLOWGO_NO_ANIMATION=1` turns it off.
+
+## Improvements
+- **Welcome and goodbye.** Both screens follow the light mode: cream instead of always green.
+
 # v0.1.3 (2026-12-27)
 
 ## Improvements
