@@ -88,6 +88,9 @@ menggantinya di *Settings → Security*, dan **hanya diterima dari mesin lokal**
 | `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` | | Proxy keluar |
 | `LOG_LEVEL` | info | `debug` untuk log per request |
 
+Di container, `HOSTNAME`, `DATA_DIR`, dan `UPDATE_CHECK_URL` sudah diisi oleh image, dan `INITIAL_PASSWORD` wajib diisi: lihat
+[DOCKER.md](../DOCKER.md).
+
 ### Pindah dari 9router
 
 ```bash

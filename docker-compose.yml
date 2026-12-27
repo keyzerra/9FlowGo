@@ -1,0 +1,34 @@
+# 9FlowGo in a container. Write a password into a file named .env first:
+#
+#   INITIAL_PASSWORD=choose-your-own
+#
+# then: docker compose up -d. DOCKER.md has the rest.
+services:
+  9flow-go:
+    image: ghcr.io/keyzerra/9flowgo:latest
+    container_name: 9flow-go
+    restart: unless-stopped
+    stop_grace_period: 15s
+    ports:
+      # This computer only. Use "20128:20128" to let other computers in.
+      - "127.0.0.1:20128:20128"
+    volumes:
+      - 9flow-go-data:/app/data
+    environment:
+      # The built-in password is not accepted in a container.
+      INITIAL_PASSWORD: ${INITIAL_PASSWORD:?write INITIAL_PASSWORD=your-password into a file named .env}
+      HEADROOM_URL: http://headroom:8787
+    extra_hosts:
+      # Programs on this computer, such as Ollama: http://host.docker.internal:11434
+      - "host.docker.internal:host-gateway"
+
+  # Only for Token Saver -> Headroom: docker compose --profile headroom up -d
+  headroom:
+    image: ghcr.io/chopratejas/headroom:latest
+    container_name: headroom
+    restart: unless-stopped
+    profiles: [headroom]
+
+volumes:
+  9flow-go-data:
+    name: 9flow-go-data

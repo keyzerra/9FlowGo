@@ -93,6 +93,15 @@ curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | 
 irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
 
+**Docker**
+
+```bash
+docker run -d --name 9flow-go -p 127.0.0.1:20128:20128 -v 9flow-go-data:/app/data \
+  -e INITIAL_PASSWORD=kata-sandi-anda ghcr.io/keyzerra/9flowgo:latest
+```
+
+Buka <http://127.0.0.1:20128>, lalu lanjut ke [langkah 3](#3-hubungkan). [Selengkapnya tentang Docker](DOCKER.md) (dalam bahasa Inggris): Compose, update, dan server.
+
 **macOS:** program siap pakainya belum ada, dan menyusul setelah dicoba di Mac. Sementara itu, bangun dari kode sumber seperti dijelaskan di bawah.
 
 Skrip ini memilih file yang cocok untuk komputer Anda, memeriksa checksum-nya, dan membuat `9flow-go` bisa dipanggil di setiap terminal baru. Tidak perlu hak administrator. Versi berikutnya bisa dipasang dari menu atau dashboard.
@@ -257,7 +266,7 @@ OpenRouter adalah layanan online dengan tagihannya sendiri. 9FlowGo berjalan di 
 
 ### Bisa dijalankan di server untuk satu tim?
 
-Bisa, dengan `9flow-go serve`. Beri tiap orang API key dengan model dan anggarannya sendiri, dan lindungi dashboard dengan kata sandi, OIDC, atau SAML. Bila Anda izinkan, mereka bisa masuk dengan key itu untuk melihat pemakaian, batas, dan modelnya saja.
+Bisa, dengan `9flow-go serve` atau [Docker](DOCKER.md). Beri tiap orang API key dengan model dan anggarannya sendiri, dan lindungi dashboard dengan kata sandi, OIDC, atau SAML. Bila Anda izinkan, mereka bisa masuk dengan key itu untuk melihat pemakaian, batas, dan modelnya saja.
 
 ## Pengembangan
 
