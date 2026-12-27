@@ -1,4 +1,4 @@
-# v0.1.3 (unreleased)
+# v0.1.3 (2026-12-27)
 
 ## Improvements
 - **Faster under load.** 9FlowGo handles about 80% more short chat requests per second than v0.1.2 on the same computer, with 64 at a time or on a single CPU core.
