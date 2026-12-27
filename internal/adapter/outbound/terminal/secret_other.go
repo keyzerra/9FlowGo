@@ -1,6 +1,6 @@
-//go:build !linux && !darwin
+//go:build !linux && !darwin && !windows
 
 package terminal
 
-// ReadsSecret is unknown here.
-func (s *Session) ReadsSecret() bool { return false }
+// readsSecret is unknown here.
+func (s *unixShell) readsSecret() bool { return false }

@@ -91,10 +91,39 @@ func env(key, def string) string {
 	return def
 }
 
+// hostChosen holds the HOSTNAME that came from --host, for the gateway started
+// next. It says nothing about another value a shell sets later.
+const hostChosen = "FLOWGO_HOST_CHOSEN"
+
+// listenHost is the address to listen on. Shells such as Git Bash, and
+// containers, set HOSTNAME to the name of the computer: nobody chose that, and
+// it would open 9FlowGo to the network. --host takes the name all the same.
+func listenHost() string {
+	h := env("HOSTNAME", "127.0.0.1")
+	if os.Getenv(hostChosen) == h {
+		return h
+	}
+	name, _ := os.Hostname()
+	if isComputerName(h, name) || isComputerName(h, os.Getenv("COMPUTERNAME")) {
+		return "127.0.0.1"
+	}
+	return h
+}
+
+// isComputerName compares names with or without their domain.
+func isComputerName(host, name string) bool {
+	if name == "" || net.ParseIP(host) != nil {
+		return false
+	}
+	host, _, _ = strings.Cut(host, ".")
+	name, _, _ = strings.Cut(name, ".")
+	return strings.EqualFold(host, name)
+}
+
 func loadConfig() config {
 	home, _ := os.UserHomeDir()
 	c := config{
-		Addr:          env("HOSTNAME", "127.0.0.1") + ":" + env("PORT", "20128"),
+		Addr:          listenHost() + ":" + env("PORT", "20128"),
 		DataDir:       env("DATA_DIR", filepath.Join(home, ".9flow-go")),
 		AdminToken:    os.Getenv("ADMIN_TOKEN"),
 		APIKeySecret:  os.Getenv("API_KEY_SECRET"),
@@ -357,6 +386,9 @@ func listenOptions(args []string) ([]string, error) {
 			return nil, fmt.Errorf("%s needs a value", name)
 		}
 		_ = os.Setenv(key, value)
+		if key == "HOSTNAME" {
+			_ = os.Setenv(hostChosen, value)
+		}
 		args = args[1:]
 	}
 	return args, nil
@@ -546,7 +578,7 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 		Version:      versions,
 		Tunnel:       tunnels,
 		Models: &gateway.ModelsService{Resolver: resolver, Connections: a.conns, Live: chat.LiveModelIDs,
-			LiveCatalogs: catalogadapter.LiveCatalogs, AccountModels: chat.AccountModelIDs,
+			LiveCatalogs: catalogadapter.LiveCatalogs, AccountModels: chat.AccountModels,
 			Caps: catalogadapter.CodeBuddyCaps{Next: modelCat}, Levels: modelcatalog.ThinkingLevels},
 		Connections: &management.ConnectionService{Repo: a.conns, Resolver: resolver, Clock: clk, ProxyPools: a.pools},
 		CLITools: &clitools.Service{Env: cliEnv(), Files: configfs.Files{}, DefaultKey: firstActiveKey(a.keys, clk), OMPCredential: sqlite.UpsertOMPCredential,

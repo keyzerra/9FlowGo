@@ -189,7 +189,7 @@ print(answer.choices[0].message.content)
 | Variabel | Bawaan | Kegunaan |
 |---|---|---|
 | `PORT` | `20128` | Port yang dipakai |
-| `HOSTNAME` | `127.0.0.1` | Alamat yang dipakai |
+| `HOSTNAME` | `127.0.0.1` | Alamat yang dipakai. Nama komputer sendiri diabaikan, karena beberapa shell mengisinya otomatis |
 | `DATA_DIR` | `~/.9flow-go` | Tempat menyimpan database |
 | `INITIAL_PASSWORD` | `123456` | Kata sandi dashboard sampai Anda menggantinya |
 | `API_KEY_SECRET` | dibuat saat pertama dijalankan | Membuat API key untuk aplikasi Anda sulit ditebak |

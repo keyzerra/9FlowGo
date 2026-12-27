@@ -10,16 +10,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/creack/pty"
 )
 
 const (
@@ -39,7 +36,7 @@ var (
 // routerOnlyEnv are the router's own settings and secrets, which programs
 // started from the shell must not inherit.
 var routerOnlyEnv = []string{"API_KEY_SECRET", "ADMIN_TOKEN", "JWT_SECRET", "SHUTDOWN_SECRET", "INITIAL_PASSWORD",
-	"MACHINE_ID_SALT", "ROUTER_PASSWORD", "ROUTER_API_KEY", "CLOUDFLARE_TUNNEL_TOKEN", "PORT"}
+	"MACHINE_ID_SALT", "ROUTER_PASSWORD", "ROUTER_API_KEY", "CLOUDFLARE_TUNNEL_TOKEN", "PORT", "FLOWGO_HOST_CHOSEN"}
 
 // Info describes an open shell.
 type Info struct {
@@ -50,7 +47,7 @@ type Info struct {
 
 // Manager owns the open shells.
 type Manager struct {
-	Shell string // default: $SHELL, then the first one found
+	Shell string // default: $SHELL or PowerShell, then the first one found
 	Dir   string // default: the home directory
 
 	mu       sync.Mutex
@@ -61,9 +58,8 @@ type Manager struct {
 // Session is one shell.
 type Session struct {
 	Info
-	cmd  *exec.Cmd
-	tty  *os.File
-	done chan struct{} // closed once the shell exited and its output is in
+	shell shell
+	done  chan struct{} // closed once the shell exited and its output is in
 
 	mu      sync.Mutex
 	buf     []byte
@@ -71,35 +67,35 @@ type Session struct {
 	sent    int64         // output up to here was shown by a page
 	changed chan struct{} // closed and replaced on new output
 	kick    context.CancelFunc
-	win     pty.Winsize
+	win     window
 	code    int
 }
 
-func (m *Manager) shell() (string, error) {
-	if runtime.GOOS == "windows" {
-		return "", ErrUnsupported
-	}
-	for _, s := range []string{m.Shell, os.Getenv("SHELL"), "bash", "zsh", "sh"} {
-		if s == "" {
-			continue
-		}
-		if p, err := exec.LookPath(s); err == nil {
-			return p, nil
-		}
-	}
-	return "", errors.New("no shell found")
+// window is the size of a terminal in characters.
+type window struct{ cols, rows uint16 }
+
+// shell is a running shell on its pseudo-terminal: shell_unix.go and
+// shell_windows.go.
+type shell interface {
+	io.ReadWriter
+	resize(window) error
+	wait() (code int) // until it exited
+	end(force bool)   // with what runs in it
+	close()           // the terminal, after the exit
+	readsSecret() bool
 }
 
 func shellEnv(env []string) []string {
 	out := slices.DeleteFunc(slices.Clone(env), func(kv string) bool {
 		name, _, _ := strings.Cut(kv, "=")
+		name = strings.ToUpper(name) // Windows does not tell them apart
 		return slices.Contains(routerOnlyEnv, name) || name == "TERM" || name == "COLORTERM"
 	})
 	return append(out, "TERM=xterm-256color", "COLORTERM=truecolor")
 }
 
-func size(cols, rows int) *pty.Winsize {
-	return &pty.Winsize{Cols: uint16(min(max(cols, 2), 1000)), Rows: uint16(min(max(rows, 1), 1000))}
+func size(cols, rows int) window {
+	return window{cols: uint16(min(max(cols, 2), 1000)), rows: uint16(min(max(rows, 1), 1000))}
 }
 
 // Open starts a shell in the home directory.
@@ -121,18 +117,14 @@ func (m *Manager) Open(cols, rows int) (Info, error) {
 		return Info{}, err
 	}
 	home, _ := os.UserHomeDir()
-	cmd := exec.Command(sh)
-	if runtime.GOOS == "darwin" { // terminals on macOS start login shells
-		cmd.Args = append(cmd.Args, "-l")
-	}
-	cmd.Dir, cmd.Env = cmp.Or(m.Dir, home), shellEnv(os.Environ())
 	win := size(cols, rows)
-	tty, err := pty.StartWithSize(cmd, win)
+	run, err := start(sh, cmp.Or(m.Dir, home), shellEnv(os.Environ()), win)
 	if err != nil {
 		return Info{}, err
 	}
-	s := &Session{Info: Info{ID: hex.EncodeToString(id), Shell: filepath.Base(sh), CreatedAt: time.Now()},
-		cmd: cmd, tty: tty, win: *win, done: make(chan struct{}), changed: make(chan struct{})}
+	name := strings.TrimSuffix(filepath.Base(sh), ".exe")
+	s := &Session{Info: Info{ID: hex.EncodeToString(id), Shell: name, CreatedAt: time.Now()},
+		shell: run, win: win, done: make(chan struct{}), changed: make(chan struct{})}
 	m.sessions = append(m.sessions, s)
 	go m.run(s)
 	return s.Info, nil
@@ -145,21 +137,21 @@ func (m *Manager) run(s *Session) {
 		defer close(read)
 		b := make([]byte, 32<<10)
 		for {
-			n, err := s.tty.Read(b)
+			n, err := s.shell.Read(b)
 			s.add(b[:n])
 			if err != nil {
 				return
 			}
 		}
 	}()
-	_ = s.cmd.Wait()
-	select { // a background job may hold the terminal open
+	code := s.shell.wait()
+	select {
 	case <-read:
-	case <-time.After(300 * time.Millisecond):
+	case <-time.After(drainTime):
 	}
-	_ = s.tty.Close()
+	s.shell.close()
 	s.mu.Lock()
-	s.code = s.cmd.ProcessState.ExitCode()
+	s.code = code
 	s.mu.Unlock()
 	m.mu.Lock()
 	m.sessions = slices.DeleteFunc(m.sessions, func(o *Session) bool { return o == s })
@@ -220,11 +212,11 @@ func (m *Manager) Close(id string) error {
 }
 
 func (s *Session) end() {
-	hangup(s.cmd.Process, false)
+	s.shell.end(false)
 	select {
 	case <-s.done:
 	case <-time.After(killGrace):
-		hangup(s.cmd.Process, true)
+		s.shell.end(true)
 		<-s.done
 	}
 }
@@ -244,7 +236,7 @@ func (m *Manager) CloseAll() {
 
 // Write types into the shell.
 func (s *Session) Write(b []byte) error {
-	_, err := s.tty.Write(b)
+	_, err := s.shell.Write(b)
 	return err
 }
 
@@ -252,16 +244,20 @@ func (s *Session) Write(b []byte) error {
 func (s *Session) Resize(cols, rows int) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.win = *size(cols, rows)
-	return pty.Setsize(s.tty, &s.win)
+	s.win = size(cols, rows)
+	return s.shell.resize(s.win)
 }
 
 // Size is the window the kept output was drawn for.
 func (s *Session) Size() (cols, rows int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return int(s.win.Cols), int(s.win.Rows)
+	return int(s.win.cols), int(s.win.rows)
 }
+
+// ReadsSecret reports whether a program is asking for a password. On Windows it
+// never does: the system does not tell.
+func (s *Session) ReadsSecret() bool { return s.shell.readsSecret() }
 
 // Attach shows the shell on a page. replay gets the output an earlier page
 // already showed (possibly none), then live gets everything after it. A shell

@@ -13,6 +13,9 @@ import (
 
 const appName = "9flow-go"
 
+// runKey lists what Windows starts at login.
+const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
+
 // Autostart starts `<exe> tray` at login: an XDG autostart entry on Linux,
 // a LaunchAgent on macOS, an HKCU Run value on Windows.
 type Autostart struct {
@@ -52,7 +55,7 @@ func (a *Autostart) darwinPath() string {
 func (a *Autostart) Enabled() bool {
 	switch runtime.GOOS {
 	case "windows":
-		return exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", appName).Run() == nil
+		return runEntry()
 	case "darwin":
 		_, err := os.Stat(a.darwinPath())
 		return err == nil
@@ -69,8 +72,7 @@ func (a *Autostart) Enable() error {
 	}
 	switch runtime.GOOS {
 	case "windows":
-		return exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", appName, "/t", "REG_SZ",
-			"/d", `"`+a.Exe+`" tray`, "/f").Run()
+		return setRunEntry(`"` + a.Exe + `" tray`)
 	case "darwin":
 		plist := `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -92,10 +94,7 @@ func (a *Autostart) Enable() error {
 func (a *Autostart) Disable() error {
 	switch runtime.GOOS {
 	case "windows":
-		if !a.Enabled() {
-			return nil
-		}
-		return exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", appName, "/f").Run()
+		return removeRunEntry()
 	case "darwin":
 		return removeIfExists(a.darwinPath())
 	default:
@@ -107,7 +106,7 @@ func (a *Autostart) Disable() error {
 func (a *Autostart) Path() string {
 	switch runtime.GOOS {
 	case "windows":
-		return `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\` + appName
+		return `HKCU\` + runKey + `\` + appName
 	case "darwin":
 		return a.darwinPath()
 	}

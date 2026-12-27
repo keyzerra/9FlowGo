@@ -214,15 +214,6 @@ func (m *Manager) NeedsSudoPassword() bool { return m.sys.needsPassword() }
 
 // ---- processes ----
 
-// commandLine returns the arguments of a process ("" when unknown).
-func commandLine(pid int) string {
-	if b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/cmdline"); err == nil {
-		return strings.ReplaceAll(string(b), "\x00", " ")
-	}
-	out, _ := exec.Command("ps", "-p", strconv.Itoa(pid), "-o", "args=").Output()
-	return string(out)
-}
-
 // savedPID returns the recorded proxy process if it still runs, removing a
 // stale file. The command line is checked so a recycled PID is never signaled.
 func (m *Manager) savedPID() int {
@@ -231,8 +222,11 @@ func (m *Manager) savedPID() int {
 		return 0
 	}
 	pid, _ := strconv.Atoi(strings.TrimSpace(string(b)))
-	if pid > 1 && pidExists(pid) && (m.IsWindows() || strings.Contains(commandLine(pid), ServerCommand)) {
-		return pid
+	if pid > 1 && pidExists(pid) {
+		// Windows does not show the command line of a proxy with more rights.
+		if line := commandLine(pid); strings.Contains(line, ServerCommand) || line == "" && m.IsWindows() {
+			return pid
+		}
 	}
 	_ = os.Remove(m.dir.pidFile())
 	return 0

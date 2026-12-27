@@ -80,7 +80,7 @@ menggantinya di *Settings → Security*, dan **hanya diterima dari mesin lokal**
 | `TUNNEL_WORKER_URL` | | Opt-in: worker registry (https) yang memetakan shortId tetap ke URL quick tunnel (`https://r{shortId}.{host}`) |
 | `MITM_LISTEN_HOST` | `127.0.0.1` | Alamat listen MITM proxy (port 443) |
 | `API_KEY_SECRET` | dibuat otomatis | Secret HMAC untuk local API key; jika kosong disimpan di `DATA_DIR/api-key-secret` (0600). Key yang sudah ada tetap berlaku kalau nilainya berganti |
-| `PORT` / `HOSTNAME` | `20128` / `127.0.0.1` | Alamat listen |
+| `PORT` / `HOSTNAME` | `20128` / `127.0.0.1` | Alamat listen. `HOSTNAME` yang sama dengan nama komputer diabaikan (Git Bash dan container mengisinya sendiri), kecuali diberikan lewat `--host`. Di container, isi `0.0.0.0` |
 | `DATA_DIR` | `~/.9flow-go` | Lokasi `router.db` dan `oauth-providers.json` |
 | `PUBLIC_URL` | | Basis URL publik (`BASE_URL` juga dibaca) untuk redirect OAuth (`{PUBLIC_URL}/oauth/callback`) |
 | `MACHINE_ID`, `MACHINE_ID_SALT` | turunan hostname | Namespace API key |

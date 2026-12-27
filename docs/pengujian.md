@@ -49,6 +49,7 @@ irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 | Tombol panah, Enter, Esc | Pindah dan memilih dengan benar |
 | *Open the dashboard* | Browser terbuka sendiri. Masuk dengan `123456` |
 | Buka tiap menu di dashboard | Tidak ada tampilan yang rusak |
+| Halaman *Terminal*: jalankan perintah, lalu Ctrl+C pada `ping -t 127.0.0.1` | Shell terbuka (PowerShell di Windows), dan Ctrl+C hanya menghentikan perintahnya |
 | Sambungkan satu provider, kirim satu permintaan | Jawabannya datang dan muncul di Usage |
 | *Hide to the system tray*, lalu tutup terminal | Ikon K muncul di tray. *Open dashboard* dan *Quit* berfungsi |
 | Aktifkan *Start at login*, lalu restart komputer | 9FlowGo menyala sendiri |

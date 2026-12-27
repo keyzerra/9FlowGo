@@ -189,7 +189,7 @@ print(answer.choices[0].message.content)
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `20128` | Port to listen on |
-| `HOSTNAME` | `127.0.0.1` | Address to listen on |
+| `HOSTNAME` | `127.0.0.1` | Address to listen on. The computer's own name is ignored, because some shells set it |
 | `DATA_DIR` | `~/.9flow-go` | Where the database is kept |
 | `INITIAL_PASSWORD` | `123456` | Dashboard password until you change it |
 | `API_KEY_SECRET` | created on the first run | Makes the API keys given to your apps hard to guess |

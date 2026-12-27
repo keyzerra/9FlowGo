@@ -4,8 +4,11 @@ package mitm
 
 import (
 	"errors"
+	"os"
 	"os/exec"
 	"os/signal"
+	"strconv"
+	"strings"
 	"syscall"
 )
 
@@ -17,4 +20,13 @@ func ignoreBrokenPipe() { signal.Ignore(syscall.SIGPIPE) }
 func pidExists(pid int) bool {
 	err := syscall.Kill(pid, 0)
 	return err == nil || errors.Is(err, syscall.EPERM)
+}
+
+// commandLine returns the arguments of a process ("" when unknown).
+func commandLine(pid int) string {
+	if b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/cmdline"); err == nil {
+		return strings.ReplaceAll(string(b), "\x00", " ")
+	}
+	out, _ := exec.Command("ps", "-p", strconv.Itoa(pid), "-o", "args=").Output()
+	return string(out)
 }

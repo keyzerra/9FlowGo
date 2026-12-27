@@ -4,9 +4,9 @@ package terminal
 
 import "golang.org/x/sys/unix"
 
-// ReadsSecret reports whether a program is asking for a password: it reads
+// readsSecret reports whether a program is asking for a password: it reads
 // whole lines with the echo off. Shell prompts turn both off.
-func (s *Session) ReadsSecret() bool {
+func (s *unixShell) readsSecret() bool {
 	rc, err := s.tty.SyscallConn()
 	if err != nil {
 		return false

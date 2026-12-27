@@ -11,7 +11,7 @@ import (
 )
 
 func TestListenOptions(t *testing.T) {
-	for _, k := range []string{"PORT", "HOSTNAME"} {
+	for _, k := range []string{"PORT", "HOSTNAME", hostChosen} {
 		t.Setenv(k, "")
 	}
 	rest, err := listenOptions([]string{"-p", "20200", "--host=0.0.0.0", "serve", "-p", "1"})
@@ -22,6 +22,30 @@ func TestListenOptions(t *testing.T) {
 		if _, err := listenOptions(bad); err == nil {
 			t.Errorf("%v accepted", bad)
 		}
+	}
+}
+
+func TestListenHost(t *testing.T) {
+	name, err := os.Hostname()
+	if err != nil {
+		t.Skip(err)
+	}
+	t.Setenv("COMPUTERNAME", "DESKTOP-1")
+	for _, c := range []struct{ host, chosen, want string }{
+		{"", "", "127.0.0.1"}, {"0.0.0.0", "", "0.0.0.0"}, {"192.168.0.5", "", "192.168.0.5"}, {"other.example", "", "other.example"},
+		{name, "", "127.0.0.1"}, {strings.ToUpper(name), "", "127.0.0.1"}, {"desktop-1", "", "127.0.0.1"}, {"desktop-1.lan", "", "127.0.0.1"},
+		{name, name, name}, {name, "0.0.0.0", "127.0.0.1"},
+	} {
+		t.Setenv("HOSTNAME", c.host)
+		t.Setenv(hostChosen, c.chosen)
+		if got := listenHost(); got != c.want {
+			t.Errorf("%+v: %s", c, got)
+		}
+	}
+	t.Setenv("HOSTNAME", "")
+	t.Setenv(hostChosen, "")
+	if _, err := listenOptions([]string{"--host", name}); err != nil || listenHost() != name {
+		t.Errorf("--host %s = %s, %v", name, listenHost(), err)
 	}
 }
 

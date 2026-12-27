@@ -68,8 +68,9 @@ func removeProgram(exe string) error {
 	}
 	left := exe + ".old*" // this one, and what an update left
 	c := exec.Command("cmd.exe")
+	c.Env = append(os.Environ(), "FLOWGO_LEFT="+left) // a % in the path would be read as a variable
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW,
-		CmdLine: `cmd.exe /d /c "for /l %i in (1,1,10) do @if exist "` + left + `" (ping -n 4 127.0.0.1 >nul & del /f /q "` + left + `")"`}
+		CmdLine: `cmd.exe /d /c "for /l %i in (1,1,10) do @if exist "%FLOWGO_LEFT%" (ping -n 4 127.0.0.1 >nul & del /f /q "%FLOWGO_LEFT%")"`}
 	return c.Start()
 }
 
