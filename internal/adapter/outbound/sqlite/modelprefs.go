@@ -2,7 +2,6 @@ package sqlite
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
@@ -10,7 +9,7 @@ import (
 )
 
 // ModelPrefsRepo stores disabled models and custom models.
-type ModelPrefsRepo struct{ DB *sql.DB }
+type ModelPrefsRepo struct{ DB *DB }
 
 var _ port.ModelPrefsRepository = (*ModelPrefsRepo)(nil)
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -72,15 +73,43 @@ func (s *UsageService) Chart(ctx context.Context, period string) ([]ChartBucket,
 	}
 	now := s.now()
 	start := periodStart(period, now)
+	if period != "today" && period != "24h" {
+		hours, err := s.Repo.Hours(ctx, port.UsageFilter{Since: start})
+		if err != nil {
+			return nil, err
+		}
+		if wholeHours(hours, start, now.Location()) {
+			return chartOf(hours, period, now), nil
+		}
+	}
 	recs, err := s.Repo.List(ctx, port.UsageFilter{Since: start})
 	if err != nil {
 		return nil, err
 	}
-	return chartOf(recs, period, now), nil
+	return chartOf(single(recs), period, now), nil
 }
 
-// chartOf sorts records (newest first) into the buckets of a period.
-func chartOf(recs []usage.Record, period string, now time.Time) []ChartBucket {
+// wholeHours reports whether every day here starts on a full hour of UTC. It
+// does not where the clock is off by half an hour, as in India.
+func wholeHours(hours []usage.Hour, start time.Time, loc *time.Location) bool {
+	whole := func(t time.Time) bool { _, off := t.In(loc).Zone(); return off%3600 == 0 }
+	if !start.IsZero() && !whole(start) {
+		return false
+	}
+	return !slices.ContainsFunc(hours, func(h usage.Hour) bool { return !whole(h.Start) })
+}
+
+// single turns records into sums of one request each, at their exact time.
+func single(recs []usage.Record) []usage.Hour {
+	out := make([]usage.Hour, len(recs))
+	for i, r := range recs {
+		out[i] = usage.Hour{Start: r.Timestamp, Requests: 1, Tokens: r.Tokens, Cost: r.Cost}
+	}
+	return out
+}
+
+// chartOf sorts sums (newest first) into the buckets of a period.
+func chartOf(recs []usage.Hour, period string, now time.Time) []ChartBucket {
 	start := periodStart(period, now)
 	hourly := period == "today" || period == "24h"
 	var n int
@@ -96,7 +125,7 @@ func chartOf(recs []usage.Record, period string, now time.Time) []ChartBucket {
 		if len(recs) == 0 {
 			return []ChartBucket{}
 		}
-		first := recs[len(recs)-1].Timestamp.In(now.Location())
+		first := recs[len(recs)-1].Start.In(now.Location())
 		start = time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, now.Location())
 		n = int(periodStart("today", now).Sub(start).Hours()/24+0.5) + 1
 		step = func(i int) time.Time { return start.AddDate(0, 0, i) }
@@ -114,7 +143,7 @@ func chartOf(recs []usage.Record, period string, now time.Time) []ChartBucket {
 		}
 	}
 	for _, r := range recs {
-		t := r.Timestamp.In(now.Location())
+		t := r.Start.In(now.Location())
 		var i int
 		if hourly {
 			i = int(t.Sub(start) / time.Hour)
@@ -131,7 +160,7 @@ func chartOf(recs []usage.Record, period string, now time.Time) []ChartBucket {
 		}
 		out[i].Tokens += r.Tokens.Input() + r.Tokens.Completion
 		out[i].Cost += r.Cost
-		out[i].Requests++
+		out[i].Requests += r.Requests
 		out[i].PromptTokens += r.Tokens.Input()
 		out[i].CachedTokens += r.Tokens.CacheRead
 		out[i].CompletionTokens += r.Tokens.Completion
@@ -166,18 +195,18 @@ func (s *UsageService) KeyUsage(ctx context.Context, period, keyID string) ([]Ke
 		if keyID != "" && k.ID != keyID {
 			continue
 		}
-		recs, err := s.Repo.List(ctx, port.UsageFilter{APIKeyID: k.ID, Since: periodStart(period, s.now())})
+		groups, err := s.Repo.Totals(ctx, port.UsageFilter{APIKeyID: k.ID, Since: periodStart(period, s.now())})
 		if err != nil {
 			return nil, err
 		}
 		ku := KeyUsage{KeyID: k.ID, KeyName: k.Name}
-		for _, r := range recs {
-			ku.Requests++
+		for _, r := range groups {
+			ku.Requests += r.Requests
 			ku.PromptTokens += r.Tokens.Input()
 			ku.CompletionTokens += r.Tokens.Completion
 			ku.Cost += r.Cost
-			if ku.LastUsed == nil || r.Timestamp.After(*ku.LastUsed) {
-				t := r.Timestamp
+			if ku.LastUsed == nil || r.LastUsed.After(*ku.LastUsed) {
+				t := r.LastUsed
 				ku.LastUsed = &t
 			}
 		}

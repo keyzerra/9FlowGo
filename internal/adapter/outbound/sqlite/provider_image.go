@@ -12,7 +12,7 @@ import (
 // ProviderImageRepo stores the pictures of custom providers. They have a table
 // of their own because the providers are read with every request. The bytes are
 // kept as base64, which a backup file can hold.
-type ProviderImageRepo struct{ DB *sql.DB }
+type ProviderImageRepo struct{ DB *DB }
 
 var _ port.ProviderImageRepository = (*ProviderImageRepo)(nil)
 

@@ -2,7 +2,6 @@ package sqlite
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
@@ -10,7 +9,7 @@ import (
 )
 
 // BattleRepo stores the votes of the model arena.
-type BattleRepo struct{ DB *sql.DB }
+type BattleRepo struct{ DB *DB }
 
 var (
 	_ port.BattleRepository    = (*BattleRepo)(nil)

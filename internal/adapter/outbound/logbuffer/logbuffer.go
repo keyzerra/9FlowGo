@@ -92,7 +92,7 @@ func (b *Buffer) append(e Entry) {
 	defer b.mu.Unlock()
 	b.logs = append(b.logs, e)
 	if over := len(b.logs) - b.Max; over > 0 {
-		b.logs = append([]Entry(nil), b.logs[over:]...)
+		b.logs = b.logs[over:] // append copies them once in a while
 	}
 	b.broadcast(Event{Type: "lines", Lines: []Entry{e}})
 }

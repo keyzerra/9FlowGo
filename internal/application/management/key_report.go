@@ -52,7 +52,7 @@ func (s *UsageService) KeyReport(ctx context.Context, keyID, period string) (*Ke
 	if err != nil {
 		return nil, err
 	}
-	out := &KeyReport{Period: period, Chart: chartOf(recs, period, now), Models: []KeyModelUsage{}, Recent: []KeyRequest{}}
+	out := &KeyReport{Period: period, Chart: chartOf(single(recs), period, now), Models: []KeyModelUsage{}, Recent: []KeyRequest{}}
 	byModel := map[string]*KeyModelUsage{}
 	for i, r := range recs { // newest first
 		name, in := r.Provider+"/"+r.Model, r.Tokens.Input()

@@ -2,14 +2,13 @@ package sqlite
 
 import (
 	"context"
-	"database/sql"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/domain/injection"
 )
 
 // InjectionRepo stores the instructions added to chat requests.
-type InjectionRepo struct{ DB *sql.DB }
+type InjectionRepo struct{ DB *DB }
 
 var _ port.InjectionRepository = (*InjectionRepo)(nil)
 

@@ -2,13 +2,12 @@ package sqlite
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 )
 
 // MITMAliasRepo stores the MITM model map per tool as raw JSON, keeping the
 // key order (9router kv scope "mitmAlias").
-type MITMAliasRepo struct{ DB *sql.DB }
+type MITMAliasRepo struct{ DB *DB }
 
 func (r *MITMAliasRepo) MITMAliases(ctx context.Context) (map[string]json.RawMessage, error) {
 	rows, err := r.DB.QueryContext(ctx, `SELECT tool, mappings FROM mitm_aliases`)

@@ -630,8 +630,8 @@ func newGeminiToOpenAIStream(model string) *geminiToOpenAIStream {
 }
 
 func (s *geminiToOpenAIStream) Event(ev port.SSEEvent) ([]byte, error) {
-	var v map[string]any
-	if json.Unmarshal([]byte(ev.Data), &v) != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil
 	}
 	v = unwrapEnvelope(v)
@@ -728,8 +728,8 @@ func (s *openAIToGeminiStream) Event(ev port.SSEEvent) ([]byte, error) {
 	if ev.Data == "[DONE]" {
 		return s.final(), nil
 	}
-	var v map[string]any
-	if json.Unmarshal([]byte(ev.Data), &v) != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil
 	}
 	if v["usage"] != nil {

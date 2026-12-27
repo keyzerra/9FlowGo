@@ -25,7 +25,7 @@ var capTables = func() (t struct {
 	Providers map[string]map[string]capSet `json:"providers"`
 	Models    map[string]capSet            `json:"models"`
 	Patterns  []struct {
-		Pattern string `json:"pattern"`
+		Pattern glob   `json:"pattern"`
 		Caps    capSet `json:"caps"`
 	} `json:"patterns"`
 	CommandCodeTextOnly []string `json:"commandcodeTextOnly"`
@@ -33,7 +33,7 @@ var capTables = func() (t struct {
 		Formats  map[string][]string `json:"formats"`
 		Patterns []struct {
 			Provider string   `json:"provider"`
-			Pattern  string   `json:"pattern"`
+			Pattern  glob     `json:"pattern"`
 			Levels   []string `json:"levels"`
 		} `json:"patterns"`
 		GPT56 []string            `json:"gpt56"`
@@ -86,8 +86,9 @@ func tableCaps(provider, model string) (caps capSet, final, found bool) {
 		}
 	}
 	spaced := nameSpaces.ReplaceAllString(norm, "-")
+	norm, spaced, model = strings.ToLower(norm), strings.ToLower(spaced), strings.ToLower(model)
 	for _, p := range capTables.Patterns {
-		if globMatch(p.Pattern, norm) || globMatch(p.Pattern, model) || globMatch(p.Pattern, spaced) {
+		if p.Pattern.match(norm) || p.Pattern.match(model) || p.Pattern.match(spaced) {
 			return p.Caps, false, true
 		}
 	}
@@ -173,9 +174,10 @@ func ThinkingLevels(provider, model string, caps map[string]any) []string {
 			return out
 		}
 		codeBuddy := strings.HasPrefix(provider, "codebuddy-")
+		low := strings.ToLower(model)
 		for _, p := range t.Patterns {
 			if (p.Provider == "" || p.Provider == provider || (codeBuddy && strings.HasPrefix(p.Provider, "codebuddy-"))) &&
-				globMatch(p.Pattern, model) {
+				p.Pattern.match(low) {
 				return p.Levels
 			}
 		}

@@ -8,7 +8,6 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -150,7 +149,7 @@ func updateURLs(version string, getenv func(string) string) (check, manifest str
 
 // app holds the wired adapters shared by the server and the CLI subcommands.
 type app struct {
-	db       *sql.DB
+	db       *sqlite.DB
 	cat      *catalogadapter.Static
 	conns    *sqlite.ConnectionRepo
 	combos   *sqlite.ComboRepo
@@ -249,6 +248,12 @@ var version = "dev"
 var consoleLogs = logbuffer.New(logbuffer.MaxLines)
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == upstream.DevinToolsCommand { // started by Devin CLI
+		if err := upstream.ServeDevinTools(os.Stdin, os.Stdout, os.Stderr); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	args, err := listenOptions(os.Args[1:])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)

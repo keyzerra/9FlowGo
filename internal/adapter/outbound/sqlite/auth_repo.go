@@ -12,7 +12,7 @@ import (
 )
 
 // AuthConfigRepo implements port.AuthConfigRepository.
-type AuthConfigRepo struct{ DB *sql.DB }
+type AuthConfigRepo struct{ DB *DB }
 
 var _ port.AuthConfigRepository = (*AuthConfigRepo)(nil)
 

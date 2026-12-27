@@ -122,6 +122,14 @@ type Group struct {
 	LastUsed time.Time
 }
 
+// Hour is the sum of the requests in one hour, or a shorter time from Start.
+type Hour struct {
+	Start    time.Time
+	Requests int
+	Tokens   TokenUsage
+	Cost     float64
+}
+
 // Detail describes one chat attempt for the Details tab, failed ones included.
 // Prompts and answers are never part of it.
 type Detail struct {

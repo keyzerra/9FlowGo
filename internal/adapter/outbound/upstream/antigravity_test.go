@@ -9,6 +9,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -175,12 +176,13 @@ func TestAntigravityRetryDelay(t *testing.T) {
 func TestAntigravityStreamReadiness(t *testing.T) {
 	t.Setenv("ANTIGRAVITY_STREAM_READINESS_TIMEOUT_MS", "50")
 	release := make(chan struct{})
-	stall := true
+	var stall atomic.Bool // read by the server
+	stall.Store(true)
 	e, call, _ := agServer(t, func(_ int, _ string, w http.ResponseWriter) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.WriteHeader(200)
 		w.(http.Flusher).Flush()
-		if stall {
+		if stall.Load() {
 			<-release
 		}
 	})
@@ -188,7 +190,7 @@ func TestAntigravityStreamReadiness(t *testing.T) {
 	if resp, _ := agDo(t, e, call); resp.Status != 504 {
 		t.Fatalf("stalled stream: %d", resp.Status)
 	}
-	stall = false
+	stall.Store(false)
 	if resp, _ := agDo(t, e, call); resp.Status != 502 {
 		t.Fatalf("empty stream: %d", resp.Status)
 	}

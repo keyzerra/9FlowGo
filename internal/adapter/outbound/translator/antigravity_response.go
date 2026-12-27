@@ -29,8 +29,8 @@ func newOpenAIToAntigravityStream(model string) *openAIToAntigravityStream {
 func (s *openAIToAntigravityStream) Usage() usage.TokenUsage { return s.u }
 
 func (s *openAIToAntigravityStream) Event(ev port.SSEEvent) ([]byte, error) {
-	var v map[string]any
-	if ev.Data == "[DONE]" || json.Unmarshal([]byte(ev.Data), &v) != nil {
+	v, ok := ev.Object()
+	if ev.Data == "[DONE]" || !ok {
 		return nil, nil // Gemini-family clients reject the [DONE] sentinel
 	}
 	if u := asMap(v["usage"]); u != nil {

@@ -11,7 +11,7 @@ import (
 // Backup exports and restores 9FlowGo's configuration tables as JSON
 // (from 9router src/app/api/settings/database: exportDb/importDb). Usage
 // history is not part of a backup. The dashboard login is, as in the original.
-type Backup struct{ DB *sql.DB }
+type Backup struct{ DB *DB }
 
 // BackupFormat names the payload format.
 const BackupFormat = "9flow-go-backup"

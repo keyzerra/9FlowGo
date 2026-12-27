@@ -42,8 +42,8 @@ var builtinPrices = func() (t struct {
 	Providers      map[string]map[string]Price `json:"providers"`
 	Models         map[string]Price            `json:"models"`
 	Patterns       []struct {
-		Pattern string `json:"pattern"`
-		Pricing Price  `json:"pricing"`
+		Pattern glob  `json:"pattern"`
+		Pricing Price `json:"pricing"`
 	} `json:"patterns"`
 }) {
 	if err := json.Unmarshal(pricingJSON, &t); err != nil {
@@ -73,31 +73,39 @@ func defaultPrice(model string) (Price, bool) {
 			return p, true
 		}
 	}
+	base, model = strings.ToLower(base), strings.ToLower(model)
 	for _, r := range builtinPrices.Patterns {
-		if globMatch(r.Pattern, base) || globMatch(r.Pattern, model) {
+		if r.Pattern.match(base) || r.Pattern.match(model) {
 			return r.Pricing, true
 		}
 	}
 	return Price{}, false
 }
 
-// globMatch matches a "*" pattern without regard to case.
-func globMatch(pattern, s string) bool {
-	parts := strings.Split(strings.ToLower(pattern), "*")
-	s = strings.ToLower(s)
-	if len(parts) == 1 {
-		return s == parts[0]
+// glob is a "*" pattern without regard to case, split once.
+type glob []string
+
+// UnmarshalText reads the pattern from the built-in tables.
+func (g *glob) UnmarshalText(b []byte) error {
+	*g = strings.Split(strings.ToLower(string(b)), "*")
+	return nil
+}
+
+// match expects s in lower case.
+func (g glob) match(s string) bool {
+	if len(g) == 1 {
+		return s == g[0]
 	}
-	if !strings.HasPrefix(s, parts[0]) {
+	if !strings.HasPrefix(s, g[0]) {
 		return false
 	}
-	s = s[len(parts[0]):]
-	for _, p := range parts[1 : len(parts)-1] {
+	s = s[len(g[0]):]
+	for _, p := range g[1 : len(g)-1] {
 		i := strings.Index(s, p)
 		if i < 0 {
 			return false
 		}
 		s = s[i+len(p):]
 	}
-	return strings.HasSuffix(s, parts[len(parts)-1])
+	return strings.HasSuffix(s, g[len(g)-1])
 }

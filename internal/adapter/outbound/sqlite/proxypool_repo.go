@@ -10,7 +10,7 @@ import (
 )
 
 // ProxyPoolRepo implements port.ProxyPoolRepository.
-type ProxyPoolRepo struct{ DB *sql.DB }
+type ProxyPoolRepo struct{ DB *DB }
 
 var _ port.ProxyPoolRepository = (*ProxyPoolRepo)(nil)
 

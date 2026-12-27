@@ -572,7 +572,11 @@ func (s *ChatService) pick(ctx context.Context, st settings.Settings, provider, 
 func (s *ChatService) onSuccess(ctx context.Context, connID, model string) {
 	s.selectMu.Lock()
 	defer s.selectMu.Unlock()
-	c, err := s.d.Connections.Get(ctx, connID) // re-read: another request may have changed it
+	// Read again: another request may have changed it. Most have nothing to clear.
+	if ok, err := s.d.Connections.Untroubled(ctx, connID); ok || err != nil {
+		return
+	}
+	c, err := s.d.Connections.Get(ctx, connID)
 	if err != nil {
 		return
 	}
@@ -942,7 +946,12 @@ func (s *ChatService) pipeStream(up io.ReadCloser, from, to shared.Format, model
 					}
 				}
 			}
-			chars += answerChars(ev.Data)
+			if strings.HasPrefix(ev.Data, "{") {
+				if v, ok := ev.Object(); ok { // once, for the translator as well
+					ev.JSON = v
+					chars += answerChars(v)
+				}
+			}
 			out, err := tr.Event(ev)
 			if err != nil {
 				return err

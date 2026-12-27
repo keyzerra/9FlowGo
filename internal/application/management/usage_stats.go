@@ -262,10 +262,10 @@ func (s *UsageService) PeriodStats(ctx context.Context, period, keyID string) (*
 func (s *UsageService) lastMinutes(ctx context.Context, keyID string) ([]MinuteBucket, error) {
 	out := make([]MinuteBucket, 10)
 	start := s.now().Truncate(time.Minute).Add(-9 * time.Minute)
-	recs, err := s.Repo.List(ctx, port.UsageFilter{Since: start, APIKeyID: keyID})
-	for _, r := range recs {
-		if i := int(r.Timestamp.Sub(start) / time.Minute); i >= 0 && i < len(out) {
-			out[i].Requests++
+	minutes, err := s.Repo.Minutes(ctx, port.UsageFilter{Since: start, APIKeyID: keyID})
+	for _, r := range minutes {
+		if i := int(r.Start.Sub(start) / time.Minute); i >= 0 && i < len(out) {
+			out[i].Requests += r.Requests
 			out[i].PromptTokens += r.Tokens.Input()
 			out[i].CompletionTokens += r.Tokens.Completion
 			out[i].Cost += r.Cost

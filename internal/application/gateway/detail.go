@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"strings"
 	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/application/tokensaver"
@@ -64,15 +63,7 @@ func (r *requestDetail) inputEstimate() int64 {
 }
 
 // answerChars counts the text one upstream event adds to the answer.
-func answerChars(data string) int {
-	if !strings.HasPrefix(data, "{") {
-		return 0
-	}
-	var v any
-	if json.Unmarshal([]byte(data), &v) != nil {
-		return 0
-	}
-	m := asMap(v)
+func answerChars(m map[string]any) int {
 	n := 0
 	for _, c := range asSlice(m["choices"]) { // OpenAI
 		d := asMap(asMap(c)["delta"])

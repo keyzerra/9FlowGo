@@ -30,6 +30,8 @@ type ConnectionRepository interface {
 	List(ctx context.Context) ([]*connection.Connection, error)
 	ListByProvider(ctx context.Context, provider string) ([]*connection.Connection, error)
 	Get(ctx context.Context, id string) (*connection.Connection, error)
+	// Untroubled reports that MarkSuccess would change nothing.
+	Untroubled(ctx context.Context, id string) (bool, error)
 	Save(ctx context.Context, c *connection.Connection) error
 	Delete(ctx context.Context, id string) error
 }
@@ -111,8 +113,12 @@ type UsageRepository interface {
 	KeyTotals(ctx context.Context, keyID string, since time.Time) (cost float64, tokens int64, err error)
 	List(ctx context.Context, f UsageFilter) ([]usage.Record, error)
 	// Totals sums the records matching f by provider, model, account, key and
-	// endpoint.
+	// endpoint. Like Hours it takes no Outcome, Until or Limit.
 	Totals(ctx context.Context, f UsageFilter) ([]usage.Group, error)
+	// Hours sums them by hour, newest first; Since counts from its full hour.
+	Hours(ctx context.Context, f UsageFilter) ([]usage.Hour, error)
+	// Minutes sums the records matching f by minute, for a short time back.
+	Minutes(ctx context.Context, f UsageFilter) ([]usage.Hour, error)
 	// SaveDetail stores one request detail and drops the oldest beyond keep.
 	SaveDetail(ctx context.Context, d usage.Detail, keep int) error
 	// Details lists request details, newest first, and counts all matches.
@@ -217,6 +223,16 @@ type ProviderCatalog interface {
 type SSEEvent struct {
 	Event string
 	Data  string
+	// JSON is Data decoded, if somebody did that already: see Object.
+	JSON map[string]any
+}
+
+// Object is Data as a JSON object; ok is false when it is not one.
+func (e SSEEvent) Object() (v map[string]any, ok bool) {
+	if e.JSON != nil {
+		return e.JSON, true
+	}
+	return v, json.Unmarshal([]byte(e.Data), &v) == nil
 }
 
 // StreamTranslator converts upstream SSE events into client SSE bytes.

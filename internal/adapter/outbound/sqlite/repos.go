@@ -31,7 +31,7 @@ func mapConstraint(err error) error {
 
 // ===================== Connections =====================
 
-type ConnectionRepo struct{ DB *sql.DB }
+type ConnectionRepo struct{ DB *DB }
 
 var _ port.ConnectionRepository = (*ConnectionRepo)(nil)
 
@@ -128,6 +128,18 @@ func (r *ConnectionRepo) Get(ctx context.Context, id string) (*connection.Connec
 	return cs[0], nil
 }
 
+// Untroubled asks for what connection.MarkSuccess would clear.
+func (r *ConnectionRepo) Untroubled(ctx context.Context, id string) (bool, error) {
+	var ok bool
+	err := r.DB.QueryRowContext(ctx, `SELECT status = ? AND last_error = '' AND backoff_level = 0
+ AND NOT EXISTS (SELECT 1 FROM connection_model_locks WHERE connection_id = connections.id) FROM connections WHERE id = ?`,
+		string(connection.StatusActive), id).Scan(&ok)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, notFound("connection", id)
+	}
+	return ok, err
+}
+
 func (r *ConnectionRepo) Save(ctx context.Context, c *connection.Connection) error {
 	tx, err := r.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -175,7 +187,7 @@ func affected(res sql.Result, err error, what, id string) error {
 
 // ===================== Combos =====================
 
-type ComboRepo struct{ DB *sql.DB }
+type ComboRepo struct{ DB *DB }
 
 var _ port.ComboRepository = (*ComboRepo)(nil)
 
@@ -242,7 +254,7 @@ func (r *ComboRepo) Delete(ctx context.Context, id string) error {
 
 // ===================== Aliases =====================
 
-type AliasRepo struct{ DB *sql.DB }
+type AliasRepo struct{ DB *DB }
 
 var _ port.AliasRepository = (*AliasRepo)(nil)
 
@@ -285,7 +297,7 @@ func (r *AliasRepo) Delete(ctx context.Context, alias string) error {
 
 // ===================== API keys =====================
 
-type APIKeyRepo struct{ DB *sql.DB }
+type APIKeyRepo struct{ DB *DB }
 
 var _ port.APIKeyRepository = (*APIKeyRepo)(nil)
 
@@ -365,7 +377,7 @@ func (r *APIKeyRepo) Delete(ctx context.Context, id string) error {
 
 // ===================== Provider nodes =====================
 
-type NodeRepo struct{ DB *sql.DB }
+type NodeRepo struct{ DB *DB }
 
 var _ port.NodeRepository = (*NodeRepo)(nil)
 
@@ -416,7 +428,7 @@ func (r *NodeRepo) Delete(ctx context.Context, id string) error {
 
 // ===================== Settings =====================
 
-type SettingsRepo struct{ DB *sql.DB }
+type SettingsRepo struct{ DB *DB }
 
 var _ port.SettingsRepository = (*SettingsRepo)(nil)
 
@@ -447,7 +459,7 @@ func (r *SettingsRepo) Save(ctx context.Context, s settings.Settings) error {
 
 // ===================== Usage =====================
 
-type UsageRepo struct{ DB *sql.DB }
+type UsageRepo struct{ DB *DB }
 
 var _ port.UsageRepository = (*UsageRepo)(nil)
 
@@ -522,11 +534,17 @@ func usageWhere(f port.UsageFilter) (string, []any) {
 	return " WHERE " + strings.Join(where, " AND "), args
 }
 
+var errUnsummed = errors.New("usage totals take no outcome, end or limit")
+
 func (r *UsageRepo) Totals(ctx context.Context, f port.UsageFilter) ([]usage.Group, error) {
-	w, args := usageWhere(f)
-	rows, err := r.DB.QueryContext(ctx, `SELECT provider, model, connection_id, api_key_id, endpoint, COUNT(*), SUM(prompt_tokens),
- SUM(completion_tokens), SUM(cache_read_tokens), SUM(cache_write_tokens), SUM(cost), MAX(ts) FROM usage_history`+w+
-		` GROUP BY provider, model, connection_id, api_key_id, endpoint`, args...)
+	if err := r.fold(ctx, 0); err != nil {
+		return nil, err
+	}
+	q, args, ok := summed(f)
+	if !ok {
+		return nil, errUnsummed
+	}
+	rows, err := r.DB.QueryContext(ctx, `SELECT `+usageGroup+`, `+sumColumns+`, MAX(last_ts) FROM (`+q+`) GROUP BY `+usageGroup, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -602,9 +620,12 @@ func (r *UsageRepo) DetailProviders(ctx context.Context) ([]string, error) {
 
 // KeyTotals sums an API key's spending since a time (zero = ever).
 func (r *UsageRepo) KeyTotals(ctx context.Context, keyID string, since time.Time) (cost float64, tokens int64, err error) {
-	w, args := usageWhere(port.UsageFilter{APIKeyID: keyID, Since: since})
+	if err := r.fold(ctx, 1); err != nil { // requests wait for this one
+		return 0, 0, err
+	}
+	q, args, _ := summed(port.UsageFilter{APIKeyID: keyID, Since: since})
 	err = r.DB.QueryRowContext(ctx, `SELECT COALESCE(SUM(cost), 0),
- COALESCE(SUM(prompt_tokens + cache_read_tokens + cache_write_tokens + completion_tokens), 0) FROM usage_history`+w, args...).Scan(&cost, &tokens)
+ COALESCE(SUM(prompt_tokens + cache_read_tokens + cache_write_tokens + completion_tokens), 0) FROM (`+q+`)`, args...).Scan(&cost, &tokens)
 	return cost, tokens, err
 }
 
@@ -647,7 +668,7 @@ func (r *UsageRepo) List(ctx context.Context, f port.UsageFilter) ([]usage.Recor
 
 // ===================== Pricing =====================
 
-type PricingRepo struct{ DB *sql.DB }
+type PricingRepo struct{ DB *DB }
 
 var _ port.PricingRepository = (*PricingRepo)(nil)
 

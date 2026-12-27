@@ -127,6 +127,30 @@ CREATE TABLE IF NOT EXISTS usage_history (
 CREATE INDEX IF NOT EXISTS idx_usage_ts ON usage_history(ts DESC);
 CREATE INDEX IF NOT EXISTS idx_usage_key_ts ON usage_history(api_key_id, ts);
 
+-- Sums of usage_history up to usage_folded.upto: see usage_hours.go.
+CREATE TABLE IF NOT EXISTS usage_hours (
+  hour TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  connection_id TEXT NOT NULL,
+  api_key_id TEXT NOT NULL,
+  endpoint TEXT NOT NULL,
+  requests INTEGER NOT NULL,
+  prompt_tokens INTEGER NOT NULL,
+  completion_tokens INTEGER NOT NULL,
+  cache_read_tokens INTEGER NOT NULL,
+  cache_write_tokens INTEGER NOT NULL,
+  cost REAL NOT NULL,
+  last_ts TEXT NOT NULL,
+  PRIMARY KEY (hour, provider, model, connection_id, api_key_id, endpoint)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_usage_hours_key ON usage_hours(api_key_id, hour);
+CREATE TABLE IF NOT EXISTS usage_folded (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  upto INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO usage_folded VALUES (1, 0);
+
 CREATE TABLE IF NOT EXISTS request_details (
   id TEXT PRIMARY KEY,
   ts TEXT NOT NULL,
@@ -206,7 +230,7 @@ CREATE TABLE IF NOT EXISTS pricing (
 `
 
 // Open opens (and migrates) the database at path. Use ":memory:" for tests.
-func Open(ctx context.Context, path string) (*sql.DB, error) {
+func Open(ctx context.Context, path string) (*DB, error) {
 	q := url.Values{}
 	for _, p := range []string{"journal_mode(WAL)", "busy_timeout(5000)", "foreign_keys(1)", "synchronous(NORMAL)"} {
 		q.Add("_pragma", p)
@@ -245,7 +269,7 @@ func Open(ctx context.Context, path string) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("migrate provider nodes: %w", err)
 	}
-	return db, nil
+	return newDB(db), nil
 }
 
 // additiveColumns are columns added after the first release. They are added to

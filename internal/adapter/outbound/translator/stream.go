@@ -49,8 +49,7 @@ type passthrough struct {
 
 func (p *passthrough) Event(ev port.SSEEvent) ([]byte, error) {
 	if p.acc != nil && ev.Data != "[DONE]" {
-		var v map[string]any
-		if json.Unmarshal([]byte(ev.Data), &v) == nil {
+		if v, ok := ev.Object(); ok {
 			p.acc(&p.u, v)
 		}
 	}
@@ -180,8 +179,8 @@ func (s *claudeToOpenAIStream) chunk(delta map[string]any, finish any) []byte {
 }
 
 func (s *claudeToOpenAIStream) Event(ev port.SSEEvent) ([]byte, error) {
-	var v map[string]any
-	if err := json.Unmarshal([]byte(ev.Data), &v); err != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil // ignore non-JSON keep-alives
 	}
 	var out []byte
@@ -316,8 +315,8 @@ func (s *openAIToClaudeStream) Event(ev port.SSEEvent) ([]byte, error) {
 	if ev.Data == "[DONE]" {
 		return s.final(), nil
 	}
-	var v map[string]any
-	if err := json.Unmarshal([]byte(ev.Data), &v); err != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil
 	}
 	out := s.start()

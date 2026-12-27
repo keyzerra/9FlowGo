@@ -43,33 +43,6 @@ func init() { customExecutors[catalog.ExecutorDevinCLI] = (*HTTPExecutor).execut
 // name carries the mcp_ prefix.
 const devinMCPToolPrefix = "mcp_"
 
-// devinClientToolsScript is CLIENT_TOOLS_MCP_SCRIPT, written to a temp file and
-// run by the current Node executable as the stdio MCP server exposing client
-// tools. It is kept verbatim so the wire behaviour matches the original.
-const devinClientToolsScript = `
-import readline from "node:readline";
-const TOOLS = JSON.parse(process.env.DEVIN_MCP_TOOLS || "[]");
-const RESULTS = JSON.parse(process.env.DEVIN_MCP_RESULTS || "{}");
-const rl = readline.createInterface({ input: process.stdin });
-function send(o){ process.stdout.write(JSON.stringify(o) + "\n"); }
-rl.on("line", (line) => {
-  let m; try { m = JSON.parse(line); } catch { return; }
-  if (m.method === "initialize") {
-    send({ jsonrpc: "2.0", id: m.id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "clientTools", version: "1.0" } } });
-  } else if (m.method === "tools/list") {
-    send({ jsonrpc: "2.0", id: m.id, result: { tools: TOOLS } });
-  } else if (m.method === "tools/call") {
-    const name = m.params?.name || "";
-    const seeded = RESULTS[name];
-    const text = seeded !== undefined
-      ? String(seeded)
-      : "(awaiting client tool_result)";
-    process.stderr.write("[client-tools] tool_call name=" + name + " seeded=" + (seeded !== undefined) + "\n");
-    send({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text }] } });
-  }
-});
-`
-
 // devinResolveBin mirrors resolveDevinBin: CLI_DEVIN_BIN → known installer
 // paths → PATH lookup.
 func devinResolveBin() string {
@@ -177,11 +150,13 @@ func devinBuildClientToolsMcp(tools []any, resultMap map[string]string) map[stri
 	if len(resultMap) > 0 {
 		env["DEVIN_MCP_RESULTS"] = string(marshalRaw(resultMap))
 	}
-	scriptPath := filepath.Join(os.TempDir(), "9router-devin-client-tools.mjs")
-	_ = os.WriteFile(scriptPath, []byte(devinClientToolsScript), 0o644)
+	self, err := os.Executable()
+	if err != nil {
+		self = os.Args[0]
+	}
 	return map[string]any{
-		"command": os.Args[0], // process.execPath stand-in: the running binary
-		"args":    []any{scriptPath},
+		"command": self, // answers as the MCP server: see ServeDevinTools
+		"args":    []any{DevinToolsCommand},
 		"env":     env,
 	}
 }
@@ -700,6 +675,12 @@ func (s *devinStreamState) run(ctx context.Context, pw *io.PipeWriter, devinBin,
 		return
 	}
 	defer devinCleanupMcp(&mcpDir)
+	waited := false
+	defer func() {
+		if !waited { // answered already, and finish ends it: only clear it away
+			go func() { _ = cmd.Wait() }()
+		}
+	}()
 
 	stop := make(chan struct{})
 	go func() {
@@ -916,6 +897,7 @@ func (s *devinStreamState) run(ctx context.Context, pw *io.PipeWriter, devinBin,
 	s.stdinClosed = true
 	writeMu.Unlock()
 	_ = stdin.Close()
+	waited = true
 	waitErr := cmd.Wait()
 	if !s.finished {
 		code := 0

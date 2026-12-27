@@ -372,8 +372,8 @@ func newResponsesToOpenAIStream(model string) *responsesToOpenAIStream {
 }
 
 func (s *responsesToOpenAIStream) Event(ev port.SSEEvent) ([]byte, error) {
-	var v map[string]any
-	if json.Unmarshal([]byte(ev.Data), &v) != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil
 	}
 	typ := asString(v["type"])
@@ -540,8 +540,8 @@ func (s *openAIToResponsesStream) Event(ev port.SSEEvent) ([]byte, error) {
 	if ev.Data == "[DONE]" {
 		return s.final(), nil
 	}
-	var v map[string]any
-	if json.Unmarshal([]byte(ev.Data), &v) != nil {
+	v, ok := ev.Object()
+	if !ok {
 		return nil, nil
 	}
 	out := s.start()

@@ -2,6 +2,7 @@ package modelcatalog
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -25,7 +26,8 @@ func TestBuiltinTables(t *testing.T) {
 		pattern, s string
 		want       bool
 	}{{"*codex*", "GPT-5-Codex", true}, {"a*b", "ab", true}, {"a*b", "a", false}, {"x", "xy", false}, {"a*b*c", "a-b-c", true}, {"ab*b", "ab", false}} {
-		if globMatch(m.pattern, m.s) != m.want {
+		var g glob
+		if _ = g.UnmarshalText([]byte(m.pattern)); g.match(strings.ToLower(m.s)) != m.want {
 			t.Errorf("%q ~ %q", m.pattern, m.s)
 		}
 	}
