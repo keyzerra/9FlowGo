@@ -194,6 +194,7 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 | `PATCH /api/settings`, `POST /api/settings/proxy-test`, `GET/POST /api/combos/presets` | Settings parsial, uji proxy, preset combo |
 | `POST /api/oauth/gitlab/pat`, `POST /api/oauth/xiaomi-mimo/api-key`, `GET/POST /api/oauth/xiaomi-mimo/auto-import` | Impor kredensial |
 | `POST /api/dashboard/chat/completions` | Chat dari dashboard (sesi admin) |
+| `POST /api/auth/key`, `GET /api/portal/key\|secret\|usage\|models`, `POST /api/portal/logout` | Login dengan API key dan portalnya (cookie sendiri, hanya data key itu) |
 | `POST /api/auth/oidc/test\|saml/test`, `POST /api/auth/reset-password` | Tes konfigurasi SSO, reset password (lokal) |
 | `GET /api/auth/status`, `POST /api/auth/login\|logout\|password`, `GET/PUT /api/auth/config`, `GET /api/auth/oidc/login\|callback`, `GET /api/auth/saml/login\|metadata`, `POST /api/auth/saml/acs` | Login dashboard |
 
@@ -211,7 +212,7 @@ Alias path: `/v1/v1/*`, `/responses`, `/codex/*` (klien Codex) diarahkan ke hand
 
 - `/api/*` dilindungi sesi dashboard (cookie HttpOnly, SameSite=Lax, JWT HS256 24 jam) atau `ADMIN_TOKEN`
   (constant-time). Request yang mengubah data dengan cookie ditolak bila `Origin` beda host.
-  Route publik di luar inference: `/oauth/callback`, `/api/auth/{status,login,logout,oidc/*,saml/*}`,
+  Route publik di luar inference: `/oauth/callback`, `/api/auth/{status,login,key,logout,oidc/*,saml/*}`, `/api/portal/*` (perlu sesi portal),
   `/api/health`, `/api/init`, `/api/tags`, `/api/locale`, `/api/settings/require-login`, `/skills/*`.
 - Password disimpan dengan bcrypt (hash PBKDF2 lama tetap diterima). 5 gagal mengunci IP 30 dtk → 2 mnt → 10 mnt → 30 mnt.
   Mengganti password mencabut semua sesi lama. Password default ditolak untuk klien non-lokal.

@@ -16,6 +16,8 @@ A self-hosted AI gateway and LLM router in one Go binary. Connect Claude Code, C
 
 [Quick start](#quick-start) · [Providers](#providers) · [Benchmark](#benchmark) · [Configuration](#configuration) · [FAQ](#faq) · [Changelog](CHANGELOG.md) · [Bahasa Indonesia](README.id.md)
 
+[Domain analysis](docs/analisis-domain.md) · [Hexagonal architecture](docs/arsitektur-hexagonal.md) · [Refactoring to Go](docs/refactoring-golang.md) (in Indonesian)
+
 <img src="docs/images/usage.gif" width="860" alt="The Usage page: request totals and a live map of the providers at work">
 
 </div>
@@ -37,7 +39,7 @@ Coding agents and AI apps each want their own provider, format and key. 9FlowGo 
 - **Token Saver.** Shortens tool output and prompts before they are sent.
 - **Prompt Injection.** Give a model your own instructions and use it under a new name, or add them to every request.
 - **More than chat.** Images, speech, transcription, video, embeddings, web search and web fetch.
-- **Made to share.** API keys with model limits and budgets, password, OIDC or SAML sign-in, proxy pools, and public access through Cloudflare Tunnel or Tailscale.
+- **Made to share.** API keys with model limits and budgets, password, OIDC or SAML sign-in, a page where key holders see their own usage and limits, proxy pools, and public access through Cloudflare Tunnel or Tailscale.
 - **Comfortable everywhere.** 35 languages, light and dark, on phone, tablet and desktop.
 
 <table>
@@ -128,6 +130,8 @@ It stops 9FlowGo, gives your coding tools their own settings back, turns off sta
 There is nothing to set up first. The database and the secrets are created in `~/.9flow-go` on the first run.
 
 9FlowGo starts and shows a menu. Move with the arrow keys and press Enter:
+
+<img src="docs/images/terminal.gif" width="760" alt="The menu in the terminal: the logo fills with water, then the providers, a search for a new one, combos and CLI tools are opened with the arrow keys">
 
 | Choice | What it does |
 |---|---|
@@ -253,7 +257,7 @@ OpenRouter is an online service with its own billing. 9FlowGo runs on your compu
 
 ### Can I run it on a server for a team?
 
-Yes, with `9flow-go serve`. Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML.
+Yes, with `9flow-go serve`. Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML. If you allow it, they can sign in with their key to see its usage, limits and models, and nothing else.
 
 ## Development
 

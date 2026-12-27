@@ -16,6 +16,8 @@ AI gateway dan LLM router yang berjalan di komputer Anda sendiri, dalam satu pro
 
 [Mulai cepat](#mulai-cepat) · [Provider](#provider) · [Benchmark](#benchmark) · [Pengaturan](#pengaturan) · [Tanya jawab](#tanya-jawab) · [Catatan versi](CHANGELOG.md) · [English](README.md)
 
+[Analisis domain](docs/analisis-domain.md) · [Arsitektur hexagonal](docs/arsitektur-hexagonal.md) · [Refactoring ke Go](docs/refactoring-golang.md)
+
 <img src="docs/images/usage.gif" width="860" alt="Halaman Usage: total permintaan dan peta provider yang sedang bekerja">
 
 </div>
@@ -37,7 +39,7 @@ Agen koding dan aplikasi AI masing-masing meminta provider, format, dan key send
 - **Token Saver.** Meringkas keluaran alat dan prompt sebelum dikirim.
 - **Prompt Injection.** Beri sebuah model instruksi Anda sendiri dan pakai dengan nama baru, atau tambahkan ke semua permintaan.
 - **Lebih dari chat.** Gambar, suara, transkripsi, video, embedding, pencarian web, dan pengambilan halaman web.
-- **Bisa dipakai bersama.** API key dengan batas model dan anggaran, login kata sandi, OIDC, atau SAML, proxy pool, dan akses publik lewat Cloudflare Tunnel atau Tailscale.
+- **Bisa dipakai bersama.** API key dengan batas model dan anggaran, login kata sandi, OIDC, atau SAML, halaman tempat pemegang key melihat pemakaian dan batasnya sendiri, proxy pool, dan akses publik lewat Cloudflare Tunnel atau Tailscale.
 - **Nyaman di mana saja.** 35 bahasa, mode terang dan gelap, di ponsel, tablet, dan desktop.
 
 <table>
@@ -128,6 +130,8 @@ Perintah ini menghentikan 9FlowGo, mengembalikan pengaturan alat koding Anda, me
 Tidak ada yang perlu diatur lebih dulu. Database dan secret dibuat di `~/.9flow-go` saat pertama dijalankan.
 
 9FlowGo menyala dan menampilkan menu. Pindah dengan tombol panah, lalu tekan Enter:
+
+<img src="docs/images/terminal.gif" width="760" alt="Menu di terminal: logo terisi air, lalu provider, pencarian provider baru, combo, dan alat koding dibuka dengan tombol panah">
 
 | Pilihan | Fungsinya |
 |---|---|
@@ -253,7 +257,7 @@ OpenRouter adalah layanan online dengan tagihannya sendiri. 9FlowGo berjalan di 
 
 ### Bisa dijalankan di server untuk satu tim?
 
-Bisa, dengan `9flow-go serve`. Beri tiap orang API key dengan model dan anggarannya sendiri, dan lindungi dashboard dengan kata sandi, OIDC, atau SAML.
+Bisa, dengan `9flow-go serve`. Beri tiap orang API key dengan model dan anggarannya sendiri, dan lindungi dashboard dengan kata sandi, OIDC, atau SAML. Bila Anda izinkan, mereka bisa masuk dengan key itu untuk melihat pemakaian, batas, dan modelnya saja.
 
 ## Pengembangan
 
