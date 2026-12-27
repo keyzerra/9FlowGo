@@ -48,7 +48,6 @@ const (
 
 // waterLevel is how full the logo is t after it appeared, 0 to 1.
 func waterLevel(t time.Duration) float64 {
-	ease := func(x float64) float64 { x = min(1, max(0, x)); return x * x * (3 - 2*x) }
 	s := t.Seconds()
 	return ease((s-0.2)/1.4) - (1-idleLevel)*ease((s-2.1)/1.6)
 }

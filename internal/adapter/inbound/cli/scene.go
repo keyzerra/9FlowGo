@@ -491,11 +491,19 @@ func (u *UI) Busy(format string, args ...any) (done func()) {
 	}
 }
 
-// Farewell lets the water run out of the logo while work is done.
+// Farewell lets the robot fall asleep while work is done, or the water run out
+// of the logo where the robot has no room.
 func (u *UI) Farewell(text, after string, work func()) {
 	if !u.tty {
 		fmt.Fprintln(u.out, text)
 		work()
+		return
+	}
+	if u.robotFits() {
+		u.goodbye(fallingAsleep, sleepTime, func(age time.Duration) []string {
+			return []string{spinner(age) + " " + clean(text)}
+		}, work)
+		u.OK("%s", after)
 		return
 	}
 	u.Page(u.home)

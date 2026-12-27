@@ -45,7 +45,7 @@ irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 | Yang dicoba | Yang diharapkan |
 |---|---|
 | Pasang dengan perintah di atas | Selesai tanpa pesan merah. Catat kalau ada peringatan dari Windows, macOS, atau antivirus |
-| Buka terminal baru, ketik `9flow-go` | Logo K dan menunya tampil rapi, dan airnya bergerak |
+| Buka terminal baru, ketik `9flow-go` | Robot K terisi air, tersenyum, lalu logo K dan menunya tampil rapi dan airnya bergerak. Saat keluar, robot mengedip (Leave) atau tertidur (Exit, Stop) |
 | Tombol panah, Enter, Esc | Pindah dan memilih dengan benar |
 | *Open the dashboard* | Browser terbuka sendiri. Masuk dengan `123456` |
 | Buka tiap menu di dashboard | Tidak ada tampilan yang rusak |

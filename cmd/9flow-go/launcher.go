@@ -38,10 +38,15 @@ func launch(cfg config, svc *clitools.Service) error {
 		stop := make(chan os.Signal, 1)
 		signal.Notify(stop, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 		go func() { <-stop; ui.Restore(); os.Exit(130) }()
+		ui.Welcome("9FlowGo "+version, "")()
 	case busy:
 		return fmt.Errorf("%s is used by another program; choose another port: 9flow-go --port 20129", cfg.Addr)
 	default:
-		done := ui.Splash(cli.View{Title: "9FlowGo " + version, Busy: "Starting…"})
+		welcome := func() func() { return ui.Welcome("9FlowGo "+version, "Starting…") }
+		if l.updated != "" { // the logo goes on where the old version left it
+			welcome = func() func() { return ui.Splash(cli.View{Title: "9FlowGo " + version, Busy: "Starting…"}) }
+		}
+		done := welcome()
 		err := l.start()
 		if err != nil {
 			done()
@@ -252,7 +257,9 @@ func (l *launcher) menu() error {
 		v.Start = max(0, slices.Index(choices, last))
 		n, err := l.ui.Choose(v)
 		if err != nil || n < 0 || n >= len(choices) {
-			if l.attached {
+			if l.attached && err == nil {
+				l.ui.SeeYou("9FlowGo keeps running at " + l.base)
+			} else if l.attached { // the terminal is gone
 				l.ui.Clear()
 			} else {
 				l.ui.Farewell("Stopping 9FlowGo…", "9FlowGo has been stopped", l.stop)
