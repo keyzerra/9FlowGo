@@ -2,10 +2,10 @@ package gateway
 
 import (
 	"context"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
@@ -23,7 +23,7 @@ const (
 )
 
 // accountModels returns, by provider, the models its account reports.
-func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.Provider, conns []*connection.Connection) map[string][]string {
+func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.Provider, conns []*connection.Connection) map[string][]map[string]any {
 	if s.AccountModels == nil {
 		return nil
 	}
@@ -35,7 +35,7 @@ func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.P
 			}
 		}
 	}
-	var first sync.WaitGroup
+	var first []chan struct{} // closed when an account has answered for the first time
 	for _, p := range providers {
 		id := account[p.ID]
 		if id == "" {
@@ -44,31 +44,30 @@ func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.P
 		s.liveMu.Lock()
 		last, known := s.live[id]
 		ttl := accountModelsTTL
-		if len(last.ids) == 0 {
+		if len(last.rows) == 0 {
 			ttl = accountModelsRetry
 		}
-		busy := s.asking[id]
-		due := !busy && (!known || time.Since(last.at) > ttl)
+		asked := s.asking[id]
+		due := asked == nil && (!known || time.Since(last.at) > ttl)
 		if due {
 			if s.asking == nil {
-				s.asking = map[string]bool{}
+				s.asking = map[string]chan struct{}{}
 			}
-			s.asking[id] = true
+			asked = make(chan struct{})
+			s.asking[id] = asked
 		}
 		s.liveMu.Unlock()
+		if !known {
+			first = append(first, asked)
+		}
 		if !due {
 			continue
 		}
-		if !known {
-			first.Add(1)
-		}
 		go func() {
-			if !known {
-				defer first.Done()
-			}
+			defer close(asked)
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), accountModelsLimit)
 			defer cancel()
-			ids, err := s.AccountModels(ctx, id)
+			rows, err := s.AccountModels(ctx, id)
 			s.liveMu.Lock()
 			defer s.liveMu.Unlock()
 			delete(s.asking, id)
@@ -76,25 +75,109 @@ func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.P
 				s.live = map[string]liveModels{}
 			}
 			if err != nil {
-				ids = s.live[id].ids // keep the previous list
+				rows = s.live[id].rows // keep the previous list
 			}
-			s.live[id] = liveModels{ids, time.Now()}
+			s.live[id] = liveModels{rows: rows, at: time.Now()}
 		}()
 	}
-	answered := make(chan struct{})
-	go func() { first.Wait(); close(answered) }()
-	select {
-	case <-answered:
-	case <-time.After(accountModelsWait):
-	case <-ctx.Done():
+	late := time.After(accountModelsWait)
+wait:
+	for _, answered := range first {
+		select {
+		case <-answered:
+		case <-late:
+			break wait
+		case <-ctx.Done():
+			break wait
+		}
 	}
-	out := map[string][]string{}
+	out := map[string][]map[string]any{}
 	s.liveMu.Lock()
 	defer s.liveMu.Unlock()
 	for provider, id := range account {
-		out[provider] = s.live[id].ids
+		out[provider] = s.live[id].rows
 	}
 	return out
+}
+
+// Remember keeps a list an account has just reported, so that the pickers show
+// what the provider's page shows.
+func (s *ModelsService) Remember(connID, provider string, models any) {
+	list, _ := models.([]any)
+	if !s.LiveCatalogs[provider] || len(list) == 0 {
+		return
+	}
+	rows := make([]map[string]any, 0, len(list))
+	for _, it := range list {
+		if m := asMap(it); rowID(m) != "" {
+			rows = append(rows, maps.Clone(m)) // the caller goes on with its own
+		}
+	}
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
+	if s.live == nil {
+		s.live = map[string]liveModels{}
+	}
+	s.live[connID] = liveModels{rows: rows, at: time.Now()}
+}
+
+// AccountCatalogs returns, by provider, the models its account reports in the
+// form the dashboard's model pickers read. A provider that did not answer is
+// left out: the pickers then show the built-in list (9router
+// catalogModelsByProvider in src/shared/utils/selectableModels.js).
+func (s *ModelsService) AccountCatalogs(ctx context.Context) (map[string][]any, error) {
+	conns, err := s.Connections.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	providers := s.Resolver.Catalog.List()
+	reported := s.accountModels(ctx, providers, conns)
+	out := map[string][]any{}
+	for _, p := range providers {
+		rows := reported[p.ID]
+		if len(rows) == 0 {
+			continue
+		}
+		byID := map[string]map[string]any{}
+		for _, r := range rows {
+			byID[bareID(p, rowID(r))] = r
+		}
+		for _, m := range mergeLive(p, rowIDs(rows)) {
+			row := byID[m.ID]
+			name, _ := row["name"].(string)
+			kind, _ := row["kind"].(string)
+			it := map[string]any{"id": m.ID, "name": firstNonEmpty(name, m.Name, m.ID)}
+			if kind = firstNonEmpty(m.Kind, kind); kind != "" {
+				it["kind"] = kind
+			}
+			if n, ok := row["context_length"].(float64); ok && n > 0 {
+				it["contextLength"] = n
+			}
+			// Nothing else: providers use names such as "type" in their own way.
+			for _, k := range []string{"freeTier", "contextLength", "maxTokens", "isVL", "isReasoning", "thinking_levels"} {
+				if v, ok := row[k]; ok {
+					it[k] = v
+				}
+			}
+			out[p.ID] = append(out[p.ID], it)
+		}
+	}
+	return out, nil
+}
+
+func rowID(row map[string]any) string { id, _ := row["id"].(string); return id }
+
+func rowIDs(rows []map[string]any) []string {
+	ids := make([]string, 0, len(rows))
+	for _, r := range rows {
+		ids = append(ids, rowID(r))
+	}
+	return ids
+}
+
+// bareID is a reported id without the provider in front.
+func bareID(p catalog.Provider, id string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(id, p.Alias+"/"), p.ID+"/")
 }
 
 var (
@@ -121,7 +204,7 @@ func kindOfID(id string) string {
 func mergeLive(p catalog.Provider, reported []string) []catalog.Model {
 	builtin, ids := p.Models, make([]string, 0, len(reported))
 	for _, id := range reported {
-		id = strings.TrimPrefix(strings.TrimPrefix(id, p.Alias+"/"), p.ID+"/")
+		id = bareID(p, id)
 		if id != "" && !slices.Contains(ids, id) {
 			ids = append(ids, id)
 		}

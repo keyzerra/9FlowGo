@@ -409,7 +409,15 @@ func (s *Server) registerProvidersCompat(mux *http.ServeMux) {
 		}
 		resp := map[string]any{"connections": out}
 		if r.URL.Query().Get("include") == "models" {
-			resp["liveModels"] = map[string]any{}
+			live, err := s.Models.AccountCatalogs(r.Context())
+			if err != nil {
+				writeDomainError(w, err)
+				return
+			}
+			for id, models := range live {
+				s.describeModels(id, models)
+			}
+			resp["liveModels"] = live
 		}
 		writeJSON(w, http.StatusOK, resp)
 	})

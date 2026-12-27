@@ -29,6 +29,13 @@ var ModelKinds = map[string][]string{
 	"image-to-text": {"imageToText"}, "web": {"webSearch", "webFetch"},
 }
 
+// kindCaps are the capabilities of a media model (9router
+// SERVICE_KIND_CAPABILITIES in open-sse/providers/capabilities.js).
+var kindCaps = map[string]map[string]any{
+	"imageToText": {"vision": true}, "image": {"imageOutput": true}, "stt": {"audioInput": true},
+	"tts": {"audioOutput": true}, "embedding": {"tools": false},
+}
+
 // ModelsService lists the models a client can call: combos, aliases and the
 // models of every provider that has at least one active connection (or needs none).
 type ModelsService struct {
@@ -44,16 +51,17 @@ type ModelsService struct {
 	// LiveCatalogs are the built-in providers whose accounts are asked for
 	// their models too, with AccountModels (optional).
 	LiveCatalogs  map[string]bool
-	AccountModels func(ctx context.Context, connID string) ([]string, error)
+	AccountModels func(ctx context.Context, connID string) ([]map[string]any, error)
 
 	liveMu sync.Mutex
-	live   map[string]liveModels // by connection id
-	asking map[string]bool
+	live   map[string]liveModels    // by connection id
+	asking map[string]chan struct{} // closed with the answer
 }
 
 type liveModels struct {
-	ids []string
-	at  time.Time
+	ids  []string         // of a custom node
+	rows []map[string]any // of an account
+	at   time.Time
 }
 
 const (
@@ -84,7 +92,7 @@ func (s *ModelsService) liveIDs(ctx context.Context, connID string) []string {
 	if s.live == nil {
 		s.live = map[string]liveModels{}
 	}
-	s.live[connID] = liveModels{ids, time.Now()}
+	s.live[connID] = liveModels{ids: ids, at: time.Now()}
 	return ids
 }
 
@@ -237,7 +245,7 @@ func (s *ModelsService) ListKind(ctx context.Context, kinds []string) ([]ModelIn
 			if m.Kind == "" || !want[m.Kind] || isDisabled(disabled, p, m.ID) {
 				continue
 			}
-			out = append(out, ModelInfo{ID: prefix + "/" + m.ID, OwnedBy: prefix, Kind: m.Kind})
+			out = append(out, ModelInfo{ID: prefix + "/" + m.ID, OwnedBy: prefix, Kind: m.Kind, Caps: kindCaps[m.Kind]})
 		}
 	}
 	return out, nil
@@ -311,8 +319,8 @@ func (s *ModelsService) List(ctx context.Context) ([]ModelInfo, error) {
 		if !connected[p.ID] && !p.NoAuth {
 			continue
 		}
-		if ids := fromAccount[p.ID]; len(ids) > 0 {
-			p.Models = mergeLive(p, ids)
+		if rows := fromAccount[p.ID]; len(rows) > 0 {
+			p.Models = mergeLive(p, rowIDs(rows))
 		}
 		for _, m := range p.WithCustom(custom).Models {
 			if m.Kind != "" || isDisabled(disabled, p, m.ID) {

@@ -151,6 +151,9 @@ func (m *Monitor) Events(limit int) []event {
 	for i, j := 0, len(evs)-1; i < j; i, j = i+1, j-1 {
 		evs[i], evs[j] = evs[j], evs[i]
 	}
+	if evs == nil {
+		evs = []event{} // a list in JSON too
+	}
 	return evs
 }
 

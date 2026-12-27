@@ -378,6 +378,9 @@ func (s *Server) registerModels(mux *http.ServeMux) {
 		}
 		if id, ok := v["provider"].(string); ok {
 			v["provider"] = ids.uiProvider(id)
+			if v["source"] == "live" {
+				s.Models.Remember(r.PathValue("id"), id, v["models"])
+			}
 			s.describeModels(id, v["models"])
 		}
 		writeJSON(w, http.StatusOK, v)

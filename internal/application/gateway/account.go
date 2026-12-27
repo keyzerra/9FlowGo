@@ -44,9 +44,9 @@ func (s *ChatService) LiveModelIDs(ctx context.Context, connID string) ([]string
 	return ids, nil
 }
 
-// AccountModelIDs is LiveModelIDs for an account of a built-in provider: an
-// error unless the provider itself answered.
-func (s *ChatService) AccountModelIDs(ctx context.Context, connID string) ([]string, error) {
+// AccountModels asks an account of a built-in provider for its models, with all
+// that is told about each: an error unless the provider itself answered.
+func (s *ChatService) AccountModels(ctx context.Context, connID string) ([]map[string]any, error) {
 	v, err := s.ProviderModels(ctx, connID)
 	if err != nil {
 		return nil, err
@@ -55,13 +55,13 @@ func (s *ChatService) AccountModelIDs(ctx context.Context, connID string) ([]str
 		return nil, errors.New("the provider has no model list")
 	}
 	list, _ := v["models"].([]any)
-	var ids []string
+	var rows []map[string]any
 	for _, it := range list {
-		if id, _ := asMap(it)["id"].(string); id != "" {
-			ids = append(ids, id)
+		if m := asMap(it); rowID(m) != "" {
+			rows = append(rows, m)
 		}
 	}
-	return ids, nil
+	return rows, nil
 }
 
 // EnsureFresh renews a connection's access token when it is about to expire.

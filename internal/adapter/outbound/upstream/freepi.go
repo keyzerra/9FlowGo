@@ -465,7 +465,7 @@ func (e *HTTPExecutor) freepiListModels(ctx context.Context, call port.UpstreamC
 			continue
 		}
 		name := firstNonEmpty(m.DisplayName, m.Name, m.ID)
-		if m.Access == "premium_only" {
+		if m.Access == "premium_only" && !strings.HasSuffix(name, "(credits)") {
 			name += " (credits)"
 		}
 		model := map[string]any{"id": m.ID, "name": name}

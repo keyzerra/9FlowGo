@@ -352,7 +352,11 @@ func (s *Server) modelByPath(w http.ResponseWriter, r *http.Request) {
 			if !visible(m) {
 				continue
 			}
-			data = append(data, map[string]any{"id": m.ID, "object": "model", "created": now, "owned_by": m.OwnedBy, "kind": m.Kind})
+			it := map[string]any{"id": m.ID, "object": "model", "created": now, "owned_by": m.OwnedBy, "kind": m.Kind}
+			if m.Caps != nil {
+				it["capabilities"] = m.Caps
+			}
+			data = append(data, it)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"object": "list", "data": data})
 		return
