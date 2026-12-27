@@ -1,3 +1,16 @@
+# v0.1.5 (unreleased)
+
+## Features
+- **Terminal on Windows.** The Terminal page opens PowerShell, or the Command Prompt where there is none. It needs Windows 10 version 1809 or later.
+
+## Fixes
+- **Choosing a model**: the model picker, Basic Chat and CLI Tools list the models your account really has, for about 85 providers. They only knew the built-in list, so newer models were missing. Without an answer from the provider they still show that list.
+- **Model lists for images, speech and embeddings** (`/v1/models/image` and others) say what each model can do.
+- **Git Bash on Windows**: 9FlowGo no longer opens itself to your network. Git Bash sets `HOSTNAME` to the name of the computer, which was taken for the address to listen on. The same name is now ignored everywhere; `--host` still accepts it. In a container, set `HOSTNAME=0.0.0.0` yourself.
+- **Windows**: checking whether 9FlowGo starts at login no longer flashes a console window.
+- **Windows**: another 9FlowGo that got the old process number of the MITM proxy is no longer taken for it, and stopped.
+- **Windows**: uninstalling cleans up in folders with a `%` in their name too.
+
 # v0.1.4 (2026-12-27)
 
 ## Features
