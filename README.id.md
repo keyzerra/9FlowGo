@@ -278,7 +278,7 @@ Pemeriksaan itu ada di `.github/scripts/check.py`, dan juga berjalan untuk setia
 
 Laporan bug, ide, dan pull request diterima di [Issues](https://github.com/keyzerra/9FlowGo/issues). Untuk perubahan besar, mohon buka issue lebih dulu.
 
-Konfigurasi alat yang ditulis 9FlowGo memakai kunci `9router`, supaya pengaturan yang dibuat dengan 9Router tetap berfungsi.
+Konfigurasi alat yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan yang dibuat dengan 9Router (kunci `9router`) tetap dikenali, dan pindah ke nama baru pada Apply berikutnya.
 
 ## Dukung
 

@@ -66,7 +66,7 @@ func (s *Service) Status(id string) (Status, error) {
 	}
 	path := s.path(t)
 	st := Status{ID: t.id, Name: t.name, ConfigPath: path}
-	b, exists, err := s.Files.Read(path)
+	b, exists, err := s.load(t.id, path)
 	if err != nil {
 		st.Error = "cannot read config"
 		return st, nil
@@ -81,7 +81,7 @@ func (s *Service) Status(id string) (Status, error) {
 		if sf.status == nil {
 			continue
 		}
-		if sb, ok, err := s.Files.Read(sf.resolve(s.Env, b)); err == nil && ok {
+		if sb, ok, err := s.readSide(sf, sf.resolve(s.Env, b)); err == nil && ok {
 			sf.status(sb, &st)
 		}
 	}
@@ -129,7 +129,7 @@ func (s *Service) Apply(ctx context.Context, id string, p Params) (Status, error
 		p.APIKey, p.KeyDefaulted = s.DefaultKey(ctx), true
 	}
 	path := s.path(t)
-	b, _, err := s.Files.Read(path)
+	b, _, err := s.load(t.id, path)
 	if err != nil {
 		return Status{}, err
 	}
@@ -150,7 +150,7 @@ func (s *Service) Apply(ctx context.Context, id string, p Params) (Status, error
 		if sp == "" {
 			continue
 		}
-		sb, exists, err := s.Files.Read(sp)
+		sb, exists, err := s.readSide(sf, sp)
 		if err != nil || (sf.inDir && !s.dirExists(filepath.Dir(sp))) {
 			if sf.optional {
 				continue
@@ -177,6 +177,8 @@ func (s *Service) Apply(ctx context.Context, id string, p Params) (Status, error
 			return Status{}, err
 		}
 	}
+	s.dropOldSides(t, out)
+	s.followRename(id, out)
 	if id == "openclaw" {
 		if err := s.writeOpenClawAgents(out, p); err != nil {
 			return Status{}, err
@@ -205,7 +207,7 @@ func (s *Service) Reset(id string) (Status, error) {
 		return s.Status(id)
 	}
 	path := s.path(t)
-	b, exists, err := s.Files.Read(path)
+	b, exists, err := s.load(t.id, path)
 	if err != nil {
 		return Status{}, err
 	}
@@ -225,6 +227,7 @@ func (s *Service) Reset(id string) (Status, error) {
 			return Status{}, err
 		}
 	}
+	s.dropOldSides(t, b)
 	if id == "codex" {
 		if err := s.cleanCodexAuth(context.Background(), b); err != nil {
 			return Status{}, err
@@ -304,6 +307,42 @@ func validate(p *Params) error {
 		return fmt.Errorf("%w: contextWindow out of range", shared.ErrInvalid)
 	}
 	return nil
+}
+
+// readSide reads a side file, from its old place while it has no new one.
+func (s *Service) readSide(sf sideFile, path string) ([]byte, bool, error) {
+	b, ok, err := s.Files.Read(path)
+	if err == nil && !ok && sf.oldPath != nil {
+		return s.Files.Read(sf.oldPath(s.Env))
+	}
+	return b, ok, err
+}
+
+// dropOldSides removes side files under the 9router name, unless the config
+// still uses them. What is not the router's in them stays.
+func (s *Service) dropOldSides(t tool, config []byte) {
+	for _, sf := range t.side {
+		if sf.oldPath == nil || sf.reset == nil {
+			continue
+		}
+		path := sf.oldPath(s.Env)
+		if strings.Contains(string(config), "[providers."+legacyKey+"]") {
+			continue
+		}
+		b, ok, err := s.Files.Read(path)
+		if err != nil || !ok {
+			continue
+		}
+		left, err := sf.reset(b)
+		if err != nil {
+			continue
+		}
+		if d, derr := s.dirFiles(); derr == nil && strings.TrimSpace(string(left)) == "" {
+			_ = d.Remove(path)
+		} else {
+			_ = s.Files.Write(path, left)
+		}
+	}
 }
 
 func (sf sideFile) resolve(env Env, main []byte) string {

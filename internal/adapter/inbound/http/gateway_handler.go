@@ -119,6 +119,9 @@ func (s *Server) chatHandlerWith(format shared.Format, prepare func(r *http.Requ
 // conversation, on a compaction request (clitools.CompactHeader).
 func compactModel(r *http.Request, format shared.Format, body map[string]any) string {
 	m := r.Header.Get(clitools.CompactHeader)
+	if m == "" {
+		m = r.Header.Get(clitools.OldCompactHeader)
+	}
 	if m == "" || format != shared.FormatClaude || !clitools.ValidCompactModel(m) || clientTool(r, body) != "claude" {
 		return ""
 	}

@@ -10,9 +10,15 @@ import (
 // header; the gateway uses it for compaction requests only.
 
 // CompactHeader carries the compact model.
-const CompactHeader = "x-9router-compact-model"
+const CompactHeader = "x-9flowgo-compact-model"
 
-const compactRestore = "_9routerCompactRestore"
+// OldCompactHeader is its name in settings written by 9router.
+const OldCompactHeader = "x-9router-compact-model"
+
+const (
+	compactRestore       = "_9flowgoCompactRestore"
+	legacyCompactRestore = "_9routerCompactRestore"
+)
 
 var printable = regexp.MustCompile(`^[\x20-\x7E]+$`)
 
@@ -27,7 +33,7 @@ func compactHeaders(custom string) (model, other string) {
 	var rest []string
 	for _, line := range strings.Split(strings.ReplaceAll(custom, "\r\n", "\n"), "\n") {
 		k, v, ok := strings.Cut(line, ":")
-		if ok && strings.EqualFold(strings.TrimSpace(k), CompactHeader) {
+		if k = strings.TrimSpace(k); ok && (strings.EqualFold(k, CompactHeader) || strings.EqualFold(k, OldCompactHeader)) {
 			model = strings.TrimSpace(v)
 			continue
 		}

@@ -219,7 +219,7 @@ export default function ClaudeToolCard({
     try {
       const keyToUse = selectedApiKey?.trim()
         || (apiKeys?.length > 0 ? apiKeys[0].key : null)
-        || (!cloudEnabled ? "sk_9router" : null);
+        || (!cloudEnabled ? "sk_9flowgo" : null);
       const env = buildEnv(keyToUse);
       const res = await fetch("/api/cli-tools/claude-settings", {
         method: "POST",
@@ -280,7 +280,7 @@ export default function ClaudeToolCard({
   const getManualConfigs = () => {
     const keyToUse = (selectedApiKey && selectedApiKey.trim())
       ? selectedApiKey
-      : (!cloudEnabled ? "sk_9router" : "<API_KEY_FROM_DASHBOARD>");
+      : (!cloudEnabled ? "sk_9flowgo" : "<API_KEY_FROM_DASHBOARD>");
     const compact = compactModel && !invalidCompactModel
       ? claudeCompactConfig(compactModel, claudeStatus?.settings || {})
       : {};

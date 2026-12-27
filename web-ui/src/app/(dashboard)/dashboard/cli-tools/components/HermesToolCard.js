@@ -44,7 +44,7 @@ export default function HermesToolCard({
   const [activeProfile, setActiveProfile] = useState("default");
   const [applyingAll, setApplyingAll] = useState(false);
   const [copiedCommand, setCopiedCommand] = useState("");
-  // Audio transcription via 9router: stt.provider "openai" + base_url override points
+  // Audio transcription via 9flowgo: stt.provider "openai" + base_url override points
   // Hermes' speech-to-text at /v1/audio/transcriptions (per-profile, saved with Apply).
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [sttModel, setSttModel] = useState("");
@@ -195,7 +195,7 @@ export default function HermesToolCard({
   const getKeyToUse = () =>
     selectedApiKey?.trim()
       || (apiKeys?.length > 0 ? apiKeys[0].key : null)
-      || (!cloudEnabled ? "sk_9router" : null);
+      || (!cloudEnabled ? "sk_9flowgo" : null);
 
   const profileLabel = (name) => (name === "default" ? "default profile" : `profile "${name}"`);
 
@@ -238,7 +238,7 @@ export default function HermesToolCard({
   };
 
   // Endpoint + API key across every profile. Each profile keeps its own model — only
-  // profiles already routed through 9router are refreshed, the rest are reported.
+  // profiles already routed through 9flowgo are refreshed, the rest are reported.
   // The endpoint field mirrors whatever the active profile currently points at, so it can
   // hold a foreign provider URL (openrouter, ...) — propagating that to every profile would
   // be a mistake, hence the known-endpoint guard.
@@ -340,7 +340,7 @@ export default function HermesToolCard({
   const getManualConfigs = () => {
     const keyToUse = (selectedApiKey && selectedApiKey.trim())
       ? selectedApiKey
-      : (!cloudEnabled ? "sk_9router" : "<API_KEY_FROM_DASHBOARD>");
+      : (!cloudEnabled ? "sk_9flowgo" : "<API_KEY_FROM_DASHBOARD>");
 
     const base = getEffectiveBaseUrl();
     const homeDir = activeProfile === "default" ? "~/.hermes" : `~/.hermes/profiles/${activeProfile}`;

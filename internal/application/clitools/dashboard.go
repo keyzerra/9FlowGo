@@ -42,10 +42,10 @@ var dashTools = map[string]dashTool{
 	"cline":        {"cline", "Cline CLI is not installed", "settings", "globalStatePath", "Cline settings applied successfully!", "9FlowGo settings removed from Cline"},
 	"kilo":         {"kilo", "Kilo Code CLI is not installed", "settings", "authPath", "Kilo Code settings applied successfully!", "9FlowGo settings removed from Kilo Code"},
 	"deepseek-tui": {"deepseek-tui", "DeepSeek TUI is not installed", "settings", "configPath", "DeepSeek TUI settings applied successfully!", "9FlowGo config reset to DeepSeek defaults"},
-	"jcode":        {"jcode", "jcode not installed. Install via: curl -fsSL https://raw.githubusercontent.com/1jehuang/jcode/master/scripts/install.sh | bash", "config", "configPath", "jcode configured successfully. Use: jcode --provider-profile 9router", "9FlowGo configuration removed from jcode"},
+	"jcode":        {"jcode", "jcode not installed. Install via: curl -fsSL https://raw.githubusercontent.com/1jehuang/jcode/master/scripts/install.sh | bash", "config", "configPath", "jcode configured successfully. Use: jcode --provider-profile " + ProviderKey, "9FlowGo configuration removed from jcode"},
 	"grok-build":   {"grok-build", "Grok Build is not installed", "settings", "configPath", "Grok Build settings applied successfully!", "9FlowGo model slots removed from Grok Build"},
 	"pi":           {"pi", "Pi CLI is not installed", "config", "configPath", "Pi settings applied! Use /model in Pi to select the 9FlowGo model.", "9FlowGo removed from Pi"},
-	"omp":          {"omp", "Oh My Pi is not installed", "config", "configPath", "Oh My Pi settings applied! Run 'omp' and all 9FlowGo models appear under 9router in /model.", "9FlowGo removed from Oh My Pi"},
+	"omp":          {"omp", "Oh My Pi is not installed", "config", "configPath", "Oh My Pi settings applied! Run 'omp' and all 9FlowGo models appear under " + ProviderKey + " in /model.", "9FlowGo removed from Oh My Pi"},
 	"crush":        {"crush", "Crush CLI is not installed", "config", "configPath", "Crush settings applied successfully!", "9FlowGo removed from Crush"},
 	"forge":        {"forge", "ForgeCode CLI is not installed", "config", "configPath", "ForgeCode settings applied successfully!", "9FlowGo removed from ForgeCode"},
 	"smelt":        {"smelt", "Smelt CLI is not installed", "config", "configPath", "Smelt settings applied successfully!", "Smelt 9FlowGo settings removed"},
@@ -96,11 +96,11 @@ func DashboardTools() []string {
 var trailingCommaRe = regexp.MustCompile(`,(\s*[}\]])`)
 
 // readJSON parses a config file; nil when it is missing or not JSON.
-func (s *Service) readJSON(path string) any {
+func (s *Service) readJSON(id, path string) any {
 	if path == "" {
 		return nil
 	}
-	b, ok, err := s.Files.Read(path)
+	b, ok, err := s.load(id, path)
 	if err != nil || !ok {
 		return nil
 	}
@@ -160,8 +160,8 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 		return out, nil
 	}
 	path := st.ConfigPath
-	raw := s.readJSON(path)
-	text, _, _ := s.Files.Read(path)
+	raw := s.readJSON(d.id, path)
+	text, _, _ := s.load(d.id, path)
 	out := map[string]any{"installed": true, "has9Router": st.Configured, d.pathKey: path, d.field: raw}
 	// Tools with a non-JSON config: the fields the page reads.
 	summary := map[string]any{}
@@ -176,7 +176,7 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	case "claude":
 		custom, _ := at(raw, "env", "ANTHROPIC_CUSTOM_HEADERS").(string)
 		out["compactModel"], _ = compactHeaders(custom)
-		out["exaMcpEnabled"] = at(s.readJSON(filepath.Join(s.Env.Home, ".claude.json")), "mcpServers", "exa") != nil
+		out["exaMcpEnabled"] = at(s.readJSON("", filepath.Join(s.Env.Home, ".claude.json")), "mcpServers", "exa") != nil
 	case "codex":
 		out["config"] = orNull(string(text))
 	case "opencode":
@@ -328,7 +328,7 @@ func (s *Service) coworkStatus(out map[string]any) {
 	if id != "" {
 		cfgPath = filepath.Join(dir, id+".json")
 	}
-	cfg := s.readJSON(cfgPath)
+	cfg := s.readJSON("", cfgPath)
 	plugins := coworkPlugins()
 	local, defaults := map[string]bool{}, map[string]any{}
 	for _, p := range plugins.Local {
@@ -435,7 +435,7 @@ func (s *Service) DashboardApply(ctx context.Context, name string, in DashboardI
 	if !ok {
 		return nil, fmt.Errorf("%w: unknown CLI tool %q", shared.ErrNotFound, name)
 	}
-	if strings.TrimSpace(in.APIKey) == "sk_9router" { // the page's placeholder, never a real key
+	if isPlaceholder(strings.TrimSpace(in.APIKey)) { // the page's placeholder, never a real key
 		in.APIKey = ""
 	}
 	done := map[string]any{"success": true, "message": d.applied, d.pathKey: dashPath(s, d.id)}
@@ -559,8 +559,8 @@ func (s *Service) DashboardApply(ctx context.Context, name string, in DashboardI
 }
 
 // editJSON rewrites one JSON file in place, keeping key order.
-func (s *Service) editJSON(path string, fn func(o *object)) error {
-	b, _, err := s.Files.Read(path)
+func (s *Service) editJSON(id, path string, fn func(o *object)) error {
+	b, _, err := s.load(id, path)
 	if err != nil {
 		return err
 	}
@@ -580,7 +580,7 @@ func (s *Service) applyClaudeEnv(ctx context.Context, in DashboardInput) error {
 	if in.CompactModel != nil && *in.CompactModel != "" && !ValidCompactModel(*in.CompactModel) {
 		return fmt.Errorf("%w: Invalid compact model", shared.ErrInvalid)
 	}
-	err := s.editJSON(dashPath(s, "claude"), func(o *object) {
+	err := s.editJSON("claude", dashPath(s, "claude"), func(o *object) {
 		o.set("hasCompletedOnboarding", true)
 		env := o.child("env", true)
 		keys := make([]string, 0, len(vars))
@@ -601,7 +601,7 @@ func (s *Service) applyClaudeEnv(ctx context.Context, in DashboardInput) error {
 				if env.str(k) != "" {
 					continue
 				}
-				if str == "" || str == "sk_9router" {
+				if str == "" || isPlaceholder(str) {
 					if s.DefaultKey == nil {
 						continue
 					}
@@ -638,11 +638,11 @@ func (s *Service) applyClaudeEnv(ctx context.Context, in DashboardInput) error {
 func (s *Service) setClaudeExa(on bool) error {
 	path := filepath.Join(s.Env.Home, ".claude.json")
 	if !on {
-		if at(s.readJSON(path), "mcpServers", "exa") == nil {
+		if at(s.readJSON("", path), "mcpServers", "exa") == nil {
 			return nil
 		}
 	}
-	return s.editJSON(path, func(o *object) {
+	return s.editJSON("", path, func(o *object) {
 		if !on {
 			o.child("mcpServers", true).del("exa")
 			delEmpty(o, "mcpServers")
@@ -683,7 +683,7 @@ func (s *Service) DashboardReset(name, model string) (map[string]any, error) {
 	}
 	if name == "opencode" && model != "" {
 		last := false
-		err := s.editJSON(dashPath(s, d.id), func(o *object) {
+		err := s.editJSON(d.id, dashPath(s, d.id), func(o *object) {
 			prov := o.child("provider", false)
 			if prov == nil {
 				return
@@ -736,7 +736,7 @@ func (s *Service) ClearOpenCodeModel(clear bool) (map[string]any, error) {
 	if !clear {
 		return out, nil
 	}
-	return out, s.editJSON(path, func(o *object) {
+	return out, s.editJSON("opencode", path, func(o *object) {
 		if strings.HasPrefix(o.str("model"), ProviderKey+"/") {
 			o.set("model", "")
 		}

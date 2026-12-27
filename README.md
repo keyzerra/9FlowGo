@@ -278,7 +278,7 @@ To publish a version, set it in `web-ui/package.json`, describe it in `CHANGELOG
 
 Bug reports, ideas and pull requests are welcome in [Issues](https://github.com/keyzerra/9FlowGo/issues). For a larger change, please open an issue first.
 
-Tool configurations written by 9FlowGo use the key `9router`, so that settings made with 9Router go on working.
+Tool configurations written by 9FlowGo use the key `9flowgo`. Settings made with 9Router (key `9router`) are still recognised, and move to the new name on the next Apply.
 
 ## Support
 

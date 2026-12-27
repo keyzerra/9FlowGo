@@ -37,13 +37,13 @@ func openclawAgents(b []byte) []AgentStatus {
 }
 
 // openclawAgentModel reads the router model of an agent's models.json
-// (9router readAgentModel: providers.9router.models[0].id).
+// (9router readAgentModel: the first model of the provider).
 func (s *Service) openclawAgentModel(dir string) string {
 	dir = s.agentDir(dir)
 	if !filepath.IsAbs(dir) {
 		return ""
 	}
-	b, ok, err := s.Files.Read(filepath.Join(dir, "models.json"))
+	b, ok, err := s.load("pi", filepath.Join(dir, "models.json"))
 	if err != nil || !ok {
 		return ""
 	}
@@ -81,7 +81,7 @@ func (s *Service) writeOpenClawAgents(settings []byte, p Params) error {
 		}
 		model := firstNonEmpty(p.AgentModels[a.ID], def)
 		path := filepath.Join(filepath.Clean(dir), "models.json")
-		b, _, err := s.Files.Read(path)
+		b, _, err := s.load("pi", path) // same providers layout as Pi's
 		if err != nil {
 			return err
 		}

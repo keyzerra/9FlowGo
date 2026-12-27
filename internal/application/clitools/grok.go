@@ -10,8 +10,8 @@ var grokSubagents = []string{"general-purpose", "explore", "plan"}
 
 const (
 	grokSubTable = "subagents.models"
-	grokPrevSub  = "9router-prev-subagent-"
-	grokUnset    = "__9router_unset__"
+	grokPrevSub  = ProviderKey + "-prev-subagent-"
+	grokUnset    = "__" + ProviderKey + "_unset__"
 )
 
 // ModelChoice is a model with its context window (0 = unknown).
@@ -22,7 +22,7 @@ type ModelChoice struct {
 
 func grokModelTable(b []byte, slot, name, model string, window int, p Params) []byte {
 	pairs := [][2]string{{"model", model}, {"base_url", withV1(p.BaseURL)}, {"name", name},
-		{"description", "Routed via 9Router gateway"}, {"api_backend", "chat_completions"}}
+		{"description", "Routed via " + DisplayName + " gateway"}, {"api_backend", "chat_completions"}}
 	if p.APIKey != "" {
 		pairs = append(pairs, [2]string{"api_key", p.APIKey})
 	}
@@ -47,7 +47,7 @@ func grokSetSubagents(b []byte, p Params) []byte {
 			}
 			b = tomlAddComment(b, grokPrevSub+typ, prev)
 		}
-		b = grokModelTable(b, slot, "9Router "+typ, sel.Model, sel.ContextWindow, p)
+		b = grokModelTable(b, slot, DisplayName+" "+typ, sel.Model, sel.ContextWindow, p)
 		b = tomlSetKey(b, grokSubTable, typ, slot)
 	}
 	return b

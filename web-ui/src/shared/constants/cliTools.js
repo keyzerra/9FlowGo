@@ -94,7 +94,9 @@ export const MITM_TOOLS = {
 };
 
 // Send the preference from the configured CLI, not from a gateway-wide setting.
-export const CLAUDE_COMPACT_HEADER = "x-9router-compact-model";
+export const CLAUDE_COMPACT_HEADER = "x-9flowgo-compact-model";
+// Its name in settings written by 9Router.
+const OLD_COMPACT_HEADER = "x-9router-compact-model";
 export const CLAUDE_COMPACT_TRIGGERS = ["auto", "manual", "reactive"];
 const MAX_COMPACT_MODEL_LENGTH = 512;
 
@@ -110,7 +112,7 @@ export function readCompactHeaders(env) {
   let model = "";
   for (const line of typeof headers === "string" ? headers.split(/\r?\n/) : []) {
     const colon = line.indexOf(":");
-    if (colon < 0 || line.slice(0, colon).trim().toLowerCase() !== CLAUDE_COMPACT_HEADER) {
+    if (colon < 0 || ![CLAUDE_COMPACT_HEADER, OLD_COMPACT_HEADER].includes(line.slice(0, colon).trim().toLowerCase())) {
       other.push(line);
       continue;
     }
@@ -122,9 +124,9 @@ export function readCompactHeaders(env) {
 // Return only the compact-related fields for both Apply and Manual Config.
 export function claudeCompactConfig(model, settings = {}) {
   const { other } = readCompactHeaders(settings.env);
-  const previous = settings._9routerCompactRestore;
+  const previous = settings._9flowgoCompactRestore;
   return {
-    _9routerCompactRestore: {
+    _9flowgoCompactRestore: {
       hints: previous ? previous.hints : settings.env?.CLAUDE_CODE_GATEWAY_HINT_HEADERS,
       precompute: previous ? previous.precompute : settings.precomputeCompactionEnabled,
     },
@@ -479,11 +481,11 @@ amp --model "{{model}}"
     notes: [
       {
         type: "info",
-        text: "Grok Build uses ~/.grok/config.toml. 9FlowGo writes a [model.9router] custom model and sets it as the default.",
+        text: "Grok Build uses ~/.grok/config.toml. 9FlowGo writes a [model.9flowgo] custom model and sets it as the default.",
       },
       {
         type: "info",
-        text: "After Apply, run grok (or /model 9router) to use the routed model. Switch back anytime with /model grok-build.",
+        text: "After Apply, run grok (or /model 9flowgo) to use the routed model. Switch back anytime with /model grok-build.",
       },
       {
         type: "warning",
@@ -567,7 +569,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "Pi uses ~/.pi/agent/models.json. 9FlowGo is configured under providers.9router as an OpenAI-compatible endpoint.",
+        text: "Pi uses ~/.pi/agent/models.json. 9FlowGo is configured under providers.9flowgo as an OpenAI-compatible endpoint.",
       },
     ],
   },

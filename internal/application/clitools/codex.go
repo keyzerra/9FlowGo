@@ -11,11 +11,11 @@ import (
 // Codex keeps its config in TOML. There is no TOML package in the standard
 // library, so the file is edited line-wise: the router owns the top-level
 // `model` / `model_provider` keys (only while model_provider is ours) and the
-// [model_providers.9router] table; every other line is kept byte for byte.
+// [model_providers.9flowgo] table; every other line is kept byte for byte.
 
 var (
 	tomlHeader   = regexp.MustCompile(`^\s*\[`)
-	tomlOwnTable = regexp.MustCompile(`^\s*\[\s*model_providers\s*\.\s*("9router"|'9router'|9router)\s*(\.|\])`)
+	tomlOwnTable = regexp.MustCompile(`^\s*\[\s*model_providers\s*\.\s*("9flowgo"|'9flowgo'|9flowgo)\s*(\.|\])`)
 	tomlTopKey   = regexp.MustCompile(`^\s*(model|model_provider)\s*=\s*(.*)$`)
 	tomlKV       = regexp.MustCompile(`^\s*([A-Za-z0-9_]+)\s*=\s*(.*)$`)
 )
@@ -191,7 +191,7 @@ var codexTool = tool{
 		head := []string{"model = " + tomlString(ms[0]), "model_provider = " + tomlString(ProviderKey)}
 		table := []string{
 			"[model_providers." + ProviderKey + "]",
-			`name = "9Router"`,
+			"name = " + tomlString(DisplayName),
 			"base_url = " + tomlString(withV1(p.BaseURL)),
 			`wire_api = "responses"`,
 		}
@@ -229,7 +229,7 @@ func (s *Service) cleanCodexAuth(ctx context.Context, config []byte) error {
 	top, own, _ := parseTOMLLines(config).split()
 	table := strings.Join(own, "\n")
 	oldLayout := (topValue(top, "model_provider") == ProviderKey || len(own) > 0) && !strings.Contains(table, "Bearer ")
-	ours := key == "sk_9router" || key != "" && (oldLayout || strings.Contains(table, "Bearer "+key))
+	ours := isPlaceholder(key) || key != "" && (oldLayout || strings.Contains(table, "Bearer "+key))
 	if !ours && key != "" && s.DefaultKey != nil {
 		ours = key == s.DefaultKey(ctx)
 	}

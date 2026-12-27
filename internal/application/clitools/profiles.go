@@ -88,8 +88,8 @@ func cleanCodexProfile(name string) (string, error) {
 	return name, nil
 }
 
-func codexProfileText(name, model string) string {
-	return "# codex -p " + name + "\nmodel = " + tomlString(model) + "\nmodel_provider = " + tomlString(ProviderKey) + "\n"
+func codexProfileText(name, model, provider string) string {
+	return "# codex -p " + name + "\nmodel = " + tomlString(model) + "\nmodel_provider = " + tomlString(provider) + "\n"
 }
 
 // OwnCodexProfiles names the profiles that are still as SaveCodexProfile wrote
@@ -102,7 +102,7 @@ func (s *Service) OwnCodexProfiles() []string {
 	var own []string
 	for _, p := range all {
 		b, ok, err := s.Files.Read(filepath.Join(s.codexDir(), p.Name+".config.toml"))
-		if err == nil && ok && string(b) == codexProfileText(p.Name, p.Model) {
+		if err == nil && ok && (string(b) == codexProfileText(p.Name, p.Model, ProviderKey) || string(b) == codexProfileText(p.Name, p.Model, legacyKey)) {
 			own = append(own, p.Name)
 		}
 	}
@@ -119,7 +119,7 @@ func (s *Service) SaveCodexProfile(name, model string) (CodexProfile, error) {
 	if model == "" || len(model) > 256 || strings.ContainsAny(model, "\r\n\"\\") {
 		return CodexProfile{}, fmt.Errorf("%w: Invalid model name", shared.ErrInvalid)
 	}
-	if err := s.Files.Write(filepath.Join(s.codexDir(), name+".config.toml"), []byte(codexProfileText(name, model))); err != nil {
+	if err := s.Files.Write(filepath.Join(s.codexDir(), name+".config.toml"), []byte(codexProfileText(name, model, s.codexKey()))); err != nil {
 		return CodexProfile{}, err
 	}
 	return CodexProfile{Name: name, Model: model, Command: "codex -p " + name}, nil

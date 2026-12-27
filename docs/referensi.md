@@ -2,7 +2,7 @@
 
 Daftar endpoint, variabel lingkungan, management API, dan catatan keamanan. Pengenalan dan cara pasang ada di [README](../README.md).
 
-Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9router`, supaya pengaturan yang dibuat dengan 9Router tetap berlaku.
+Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan lama dengan kunci `9router` tetap dikenali, dan pindah ke nama baru saat Anda menekan Apply.
 
 ## Fitur
 

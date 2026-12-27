@@ -12,9 +12,15 @@ import (
 	"strings"
 )
 
-// ProviderKey is the provider id written into tool configs. It stays
-// "9router" so configs written by the original can be reset here.
-const ProviderKey = "9router"
+const (
+	// ProviderKey is the provider id written into tool configs. Configs with
+	// the original's "9router" are translated on reading (legacy.go).
+	ProviderKey = "9flowgo"
+	// DisplayName is what the tools show for it.
+	DisplayName = "9FlowGo"
+	// PlaceholderKey stands in for an API key when there is none.
+	PlaceholderKey = "sk_9flowgo"
+)
 
 // Params is what the dashboard sends when applying a tool config.
 type Params struct {
@@ -99,6 +105,8 @@ type tool struct {
 // best-effort VS Code settings.
 type sideFile struct {
 	path func(env Env) string
+	// oldPath is where the file was under the 9router name.
+	oldPath func(env Env) string
 	// pathFrom, when set, derives the path from the main file's content
 	// (the new content on apply).
 	pathFrom func(env Env, main []byte) string
@@ -390,7 +398,7 @@ func dropExplorer(o *object) {
 
 // ---------------- Factory Droid: ~/.factory/settings.json ----------------
 
-const droidIDPrefix = "custom:9Router"
+const droidIDPrefix = "custom:" + DisplayName
 
 func droidFilter(o *object) []any {
 	arr, _ := o.vals["customModels"].([]any)

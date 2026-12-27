@@ -107,9 +107,9 @@ func TestCodexSubagentAndAuth(t *testing.T) {
 	const path, auth = ".codex/config.toml", ".codex/auth.json"
 	b := newBox(t, map[string]string{path: "[agents]\nmax_threads = 4\n\n[agents.subagent]\nmodel = \"old\"\n", auth: `{"OPENAI_API_KEY":"sk-mine"}`})
 	b.apply("codex", `{"baseUrl":"http://x","apiKey":"sk-r","model":"a/b","subagentModel":"a/s"}`)
-	b.has(path, `default_subagent_model = "a/s"`, "max_threads = 4", "![agents.subagent]", "[model_providers.9router.http_headers]\nAuthorization = \"Bearer sk-r\"")
+	b.has(path, `default_subagent_model = "a/s"`, "max_threads = 4", "![agents.subagent]", "[model_providers.9flowgo.http_headers]\nAuthorization = \"Bearer sk-r\"")
 	b.reset("codex", "")
-	b.has(path, "max_threads = 4", "!subagent", "!9router")
+	b.has(path, "max_threads = 4", "!subagent", "!9flowgo")
 	b.has(auth, "sk-mine") // the user's own key
 	b.apply("codex", `{"baseUrl":"http://x","apiKey":"sk-r","model":"a/b"}`)
 	_ = b.s.Files.Write(filepath.Join(b.s.Env.Home, auth), []byte(`{"OPENAI_API_KEY":"sk-r","auth_mode":"apikey"}`))
@@ -123,13 +123,13 @@ func TestOpenCodeModelsKeepOrder(t *testing.T) {
 	const path = ".config/opencode/opencode.json"
 	b := newBox(t, nil)
 	b.apply("opencode", `{"baseUrl":"http://x","models":["a/1","b/2"],"activeModel":"b/2"}`)
-	b.has(path, `"model": "9router/b/2"`, `"model": "9router/a/1"`, `"apiKey": "sk-default"`)
+	b.has(path, `"model": "9flowgo/b/2"`, `"model": "9flowgo/a/1"`, `"apiKey": "sk-default"`)
 	st, _ := b.s.DashboardStatus("opencode")
 	if ms := st["opencode"].(map[string]any)["models"].([]string); strings.Join(ms, " ") != "a/1 b/2" {
 		t.Errorf("order %v", ms)
 	}
 	b.reset("opencode", "b/2")
-	b.has(path, `"model": "9router/a/1"`, "!explorer", "!b/2")
+	b.has(path, `"model": "9flowgo/a/1"`, "!explorer", "!b/2")
 	if out, err := b.s.ClearOpenCodeModel(true); err != nil || out["success"] != true {
 		t.Error(out, err)
 	}

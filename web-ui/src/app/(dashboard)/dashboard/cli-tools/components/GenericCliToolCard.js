@@ -48,7 +48,7 @@ export default function GenericCliToolCard({
   const [selectedApiKey, setSelectedApiKey] = useState(() => apiKeys?.[0]?.key || "");
   const [selectedModel, setSelectedModel] = useState(() => {
     const cfg = initialStatus?.config;
-    return cfg?.model || cfg?.openai?.model || cfg?.providers?.["9router"]?.models?.[0]?.id || "";
+    return cfg?.model || cfg?.openai?.model || cfg?.providers?.["9flowgo"]?.models?.[0]?.id || "";
   });
   const initialPi = readPiModels(initialStatus?.config);
   const [selectedModels, setSelectedModels] = useState(() => initialPi?.ids || []);
@@ -77,7 +77,7 @@ export default function GenericCliToolCard({
                 setModelCaps(pi.caps);
               }
             } else {
-              const mod = cfg?.model || cfg?.openai?.model || cfg?.providers?.["9router"]?.models?.[0]?.id;
+              const mod = cfg?.model || cfg?.openai?.model || cfg?.providers?.["9flowgo"]?.models?.[0]?.id;
               if (mod) setSelectedModel((prev) => prev || mod);
             }
           }
@@ -128,7 +128,7 @@ export default function GenericCliToolCard({
           setModelCaps(pi.caps);
         }
       } else {
-        const mod = cfg?.model || cfg?.openai?.model || cfg?.providers?.["9router"]?.models?.[0]?.id;
+        const mod = cfg?.model || cfg?.openai?.model || cfg?.providers?.["9flowgo"]?.models?.[0]?.id;
         if (mod && !selectedModel) setSelectedModel(mod);
       }
     } catch (error) {
@@ -148,8 +148,8 @@ export default function GenericCliToolCard({
     const cfg = status.config;
     if (typeof cfg.baseUrl === "string") return cfg.baseUrl;
     if (typeof cfg.openai?.base_url === "string") return cfg.openai.base_url;
-    if (typeof cfg.providers?.["9router"]?.base_url === "string") return cfg.providers["9router"].base_url;
-    if (typeof cfg.providers?.["9router"]?.baseUrl === "string") return cfg.providers["9router"].baseUrl;
+    if (typeof cfg.providers?.["9flowgo"]?.base_url === "string") return cfg.providers["9flowgo"].base_url;
+    if (typeof cfg.providers?.["9flowgo"]?.baseUrl === "string") return cfg.providers["9flowgo"].baseUrl;
     return "";
   };
 
@@ -172,7 +172,7 @@ export default function GenericCliToolCard({
     try {
       const keyToUse = (selectedApiKey && selectedApiKey.trim())
         ? selectedApiKey
-        : (!cloudEnabled ? "sk_9router" : selectedApiKey);
+        : (!cloudEnabled ? "sk_9flowgo" : selectedApiKey);
 
       const payload = {
         baseUrl: getEffectiveBaseUrl(),
@@ -380,7 +380,7 @@ export default function GenericCliToolCard({
 
   const getManualConfigContent = () => {
     const effectiveUrl = getEffectiveBaseUrl();
-    const key = selectedApiKey || "sk_9router";
+    const key = selectedApiKey || "sk_9flowgo";
     const mod = selectedModel || "provider/model-id";
 
     switch (tool.id) {
@@ -392,7 +392,7 @@ export default function GenericCliToolCard({
             content: JSON.stringify(
               {
                 providers: {
-                  "9router": {
+                  "9flowgo": {
                     baseUrl: effectiveUrl,
                     apiKey: key,
                     api: "openai-completions",
@@ -410,7 +410,7 @@ export default function GenericCliToolCard({
         return [
           {
             filename: "~/.omp/agent/models.yml",
-            content: `providers:\n  9router:\n    baseUrl: ${effectiveUrl}\n    apiKey: ${key}\n    api: openai-completions\n    authHeader: true\n    disableStrictTools: true\n    discovery:\n      type: proxy`,
+            content: `providers:\n  9flowgo:\n    baseUrl: ${effectiveUrl}\n    apiKey: ${key}\n    api: openai-completions\n    authHeader: true\n    disableStrictTools: true\n    discovery:\n      type: proxy`,
           },
         ];
       case "crush":
@@ -420,7 +420,7 @@ export default function GenericCliToolCard({
             content: JSON.stringify(
               {
                 providers: {
-                  "9router": {
+                  "9flowgo": {
                     type: "openai-compat",
                     base_url: effectiveUrl,
                     api_key: key,
@@ -437,21 +437,21 @@ export default function GenericCliToolCard({
         return [
           {
             filename: "~/.forge/config.toml",
-            content: `# Forge config — managed by 9Router\n\n[openai]\napi_key = "${key}"\nbase_url = "${effectiveUrl}"\nmodel = "${mod}"`,
+            content: `# Forge config — managed by 9FlowGo\n\n[openai]\napi_key = "${key}"\nbase_url = "${effectiveUrl}"\nmodel = "${mod}"`,
           },
         ];
       case "smelt":
         return [
           {
             filename: "~/.smelt/config.json",
-            content: JSON.stringify({ baseUrl: effectiveUrl, apiKey: key, model: mod, _managedBy: "9router" }, null, 2),
+            content: JSON.stringify({ baseUrl: effectiveUrl, apiKey: key, model: mod, _managedBy: "9flowgo" }, null, 2),
           },
         ];
       case "codewhale":
         return [
           {
             filename: "~/.codewhale/config.toml",
-            content: `# CodeWhale config — managed by 9Router\n\n[openai]\nbase_url = "${effectiveUrl}"\napi_key = "${key}"\nmodel = "${mod}"`,
+            content: `# CodeWhale config — managed by 9FlowGo\n\n[openai]\nbase_url = "${effectiveUrl}"\napi_key = "${key}"\nmodel = "${mod}"`,
           },
         ];
       default:

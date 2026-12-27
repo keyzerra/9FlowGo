@@ -36,7 +36,7 @@ const (
 	restartReset = time.Minute
 	encryptSalt  = "9router-mitm-pwd"
 	// PlaceholderKey is sent when the gateway has no API key yet.
-	PlaceholderKey = "sk_9router"
+	PlaceholderKey = "sk_9flowgo"
 )
 
 var restartDelays = []time.Duration{5 * time.Second, 10 * time.Second, 20 * time.Second, 30 * time.Second, time.Minute}

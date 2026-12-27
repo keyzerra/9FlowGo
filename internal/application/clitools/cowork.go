@@ -108,7 +108,7 @@ func (s *Service) coworkApply(ctx context.Context, p Params) (res coworkResult, 
 	desktop := s.coworkFile(false, "claude_desktop_config.json")
 	if o, ok := s.readObject(desktop); !ok || o.str("deploymentMode") != "3p" {
 		res.bootstrapped = true
-		if err := s.editJSON(desktop, func(o *object) { o.set("deploymentMode", "3p") }); err != nil {
+		if err := s.editJSON("", desktop, func(o *object) { o.set("deploymentMode", "3p") }); err != nil {
 			return res, err
 		}
 	}
@@ -133,7 +133,7 @@ func (s *Service) coworkApply(ctx context.Context, p Params) (res coworkResult, 
 	}
 
 	res.path = filepath.Join(dir, id+".json")
-	err = s.editJSON(res.path, func(o *object) {
+	err = s.editJSON("", res.path, func(o *object) {
 		for _, r := range coworkRelax {
 			o.set(r.key, r.val)
 		}
@@ -167,14 +167,14 @@ func (s *Service) coworkFinish(servers []any) error {
 	for _, e := range servers {
 		skip.set(e.(*object).str("name"), true)
 	}
-	if err := s.editJSON(s.coworkFile(true, "config.json"), func(o *object) { o.set("operonSkipMcpApprovals", skip) }); err != nil {
+	if err := s.editJSON("", s.coworkFile(true, "config.json"), func(o *object) { o.set("operonSkipMcpApprovals", skip) }); err != nil {
 		return err
 	}
 	path := s.coworkFile(false, "claude_desktop_config.json")
 	if o, ok := s.readObject(path); !ok || o.child("mcpServers", false) == nil {
 		return nil
 	}
-	return s.editJSON(path, func(o *object) {
+	return s.editJSON("", path, func(o *object) {
 		for _, name := range coworkPlugins().localNames() {
 			o.child("mcpServers", true).del(name)
 		}
@@ -190,7 +190,7 @@ func (s *Service) coworkReset() (found bool, err error) {
 	if id == "" {
 		return false, nil
 	}
-	err = s.editJSON(filepath.Join(dir, id+".json"), func(o *object) {
+	err = s.editJSON("", filepath.Join(dir, id+".json"), func(o *object) {
 		for _, k := range []string{"inferenceProvider", "inferenceGatewayBaseUrl", "inferenceGatewayApiKey", "inferenceModels", "managedMcpServers"} {
 			o.del(k)
 		}

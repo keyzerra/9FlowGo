@@ -64,8 +64,8 @@ func TestCodexTOMLEditing(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := string(f.m[path])
-	for _, want := range []string{`model = "a\"b"`, `model_provider = "9router"`, `[model_providers.9router]`,
-		`base_url = "http://127.0.0.1:20128/v1"`, "[model_providers.9router.http_headers]\nAuthorization = \"Bearer sk-x\"", `default_subagent_model = "a\"b"`,
+	for _, want := range []string{`model = "a\"b"`, `model_provider = "9flowgo"`, `[model_providers.9flowgo]`,
+		`base_url = "http://127.0.0.1:20128/v1"`, "[model_providers.9flowgo.http_headers]\nAuthorization = \"Bearer sk-x\"", `default_subagent_model = "a\"b"`,
 		`approval_policy = "on-request"`, `[profiles.fast]`, `model = "gpt-5-mini"`, `# my codex config`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q in:\n%s", want, out)
@@ -83,7 +83,7 @@ func TestCodexTOMLEditing(t *testing.T) {
 		t.Fatal(err)
 	}
 	out = string(f.m[path])
-	if strings.Contains(out, "9router") || strings.Contains(out, "model_provider =") || !strings.Contains(out, "[model_providers.other]") {
+	if strings.Contains(out, "9flowgo") || strings.Contains(out, "model_provider =") || !strings.Contains(out, "[model_providers.other]") {
 		t.Fatalf("reset output:\n%s", out)
 	}
 }
@@ -181,12 +181,12 @@ func TestMoreToolsPreserveUserContent(t *testing.T) {
 		keep           []string
 		gone           []string
 	}{
-		{"forge", "/h/.forge/config.toml", "theme = \"dark\"\n\n[shell]\nname = \"zsh\"\n", []string{`theme = "dark"`, "[shell]"}, []string{"[openai]", "managed by 9Router"}},
+		{"forge", "/h/.forge/config.toml", "theme = \"dark\"\n\n[shell]\nname = \"zsh\"\n", []string{`theme = "dark"`, "[shell]"}, []string{"[openai]", "managed by 9FlowGo"}},
 		{"deepseek-tui", "/h/.deepseek/config.toml", "provider = \"deepseek\"\nfoo = 1\n\n[ui]\nx = \"y\"\n", []string{"foo = 1", "[ui]"}, []string{"[providers.openai]", `provider = "openai"`}},
-		{"grok-build", "/h/.grok/config.toml", "[models]\ndefault = \"grok-4\"\n\n[model.other]\nmodel = \"x\"\n", []string{`default = "grok-4"`, "[model.other]"}, []string{"[model.9router]", "9router-prev-default"}},
-		{"omp", "/h/.omp/agent/models.yml", "theme: dark\nproviders:\n  other:\n    baseUrl: http://x\n", []string{"theme: dark", "  other:", "    baseUrl: http://x"}, []string{"9router:"}},
+		{"grok-build", "/h/.grok/config.toml", "[models]\ndefault = \"grok-4\"\n\n[model.other]\nmodel = \"x\"\n", []string{`default = "grok-4"`, "[model.other]"}, []string{"[model.9flowgo]", "9flowgo-prev-default"}},
+		{"omp", "/h/.omp/agent/models.yml", "theme: dark\nproviders:\n  other:\n    baseUrl: http://x\n", []string{"theme: dark", "  other:", "    baseUrl: http://x"}, []string{"9flowgo:"}},
 		{"hermes", "/h/.hermes/config.yaml", "model:\n  default: \"gpt\"\n  provider: \"openai\"\nterminal:\n  backend: local\n", []string{"terminal:", "backend: local"}, []string{"${OPENAI_API_KEY}"}},
-		{"copilot", "/h/.config/Code/User/chatLanguageModels.json", `[{"name":"Mine","vendor":"openai"}]`, []string{`"Mine"`}, []string{"9Router"}},
+		{"copilot", "/h/.config/Code/User/chatLanguageModels.json", `[{"name":"Mine","vendor":"openai"}]`, []string{`"Mine"`}, []string{"9FlowGo"}},
 		{"smelt", "/h/.smelt/config.json", `{"editor":"vim"}`, []string{`"editor": "vim"`}, []string{"_managedBy"}},
 	}
 	for _, c := range cases {
@@ -227,7 +227,7 @@ func TestGrokRestoresPreviousDefault(t *testing.T) {
 	if _, err := s.Apply(context.Background(), "grok-build", Params{BaseURL: "http://127.0.0.1:20128", Model: "up/m"}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(f.m[path]), `default = "9router"`) {
+	if !strings.Contains(string(f.m[path]), `default = "9flowgo"`) {
 		t.Fatalf("default not switched:\n%s", f.m[path])
 	}
 	s.Reset("grok-build")

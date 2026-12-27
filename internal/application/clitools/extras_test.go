@@ -58,7 +58,7 @@ func TestGrokSubagentsRestore(t *testing.T) {
 	if _, err := s.DashboardReset("grok-build", ""); err != nil {
 		t.Fatal(err)
 	}
-	if doc := string(f.m[path]); !strings.Contains(doc, `explore = "own"`) || !strings.Contains(doc, `default = "mine"`) || strings.Contains(doc, "9router") {
+	if doc := string(f.m[path]); !strings.Contains(doc, `explore = "own"`) || !strings.Contains(doc, `default = "mine"`) || strings.Contains(doc, "9flowgo") {
 		t.Fatalf("reset:\n%s", doc)
 	}
 }
@@ -69,7 +69,7 @@ func TestClaudeCompactModel(t *testing.T) {
 	f.m[path] = []byte(`{"env":{"ANTHROPIC_CUSTOM_HEADERS":"x-a: b"},"precomputeCompactionEnabled":true}`)
 	apply(t, s, "claude", `{"env":{"ANTHROPIC_BASE_URL":"http://localhost:1"},"compactModel":"a/cheap"}`)
 	st, _ := s.DashboardStatus("claude")
-	if st["compactModel"] != "a/cheap" || !strings.Contains(string(f.m[path]), `x-a: b\nx-9router-compact-model: a/cheap`) {
+	if st["compactModel"] != "a/cheap" || !strings.Contains(string(f.m[path]), `x-a: b\nx-9flowgo-compact-model: a/cheap`) {
 		t.Fatalf("applied:\n%s", f.m[path])
 	}
 	apply(t, s, "claude", `{"env":{},"compactModel":""}`)

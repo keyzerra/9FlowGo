@@ -100,7 +100,7 @@ func TestTOMLToolsKeepFilesValid(t *testing.T) {
 		check("second apply")
 		b.reset(tool, "")
 		check("reset")
-		b.has(path, "!9router")
+		b.has(path, "!9flowgo")
 
 		// A broken file: applying gives the tool one it can read.
 		_ = b.s.Files.Write(filepath.Join(b.s.Env.Home, path), []byte("a = = b\n"))

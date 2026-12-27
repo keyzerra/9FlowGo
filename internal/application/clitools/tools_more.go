@@ -12,8 +12,8 @@ import (
 )
 
 // The remaining CLI integrations of the original (cli-tools/*-settings).
-// Each keeps the original file layout and key names so configs written by
-// 9router can be read and reset here, but edits are scoped: only the keys
+// Each keeps the original file layout, so configs written by 9router can be
+// read and reset here (legacy.go has their names), but edits are scoped: only the keys
 // the router owns change, the rest of the user's file is preserved.
 
 func noV1(base string) string {
@@ -225,7 +225,7 @@ var kiloTool = tool{
 		optional: true, inDir: true,
 		apply: jsonApply(func(o *object, p Params) error {
 			c := newObject()
-			c.set("name", "9Router")
+			c.set("name", DisplayName)
 			c.set("baseURL", withV1(p.BaseURL))
 			c.set("apiKey", p.APIKey)
 			o.set("kilocode.customProvider", c)
@@ -608,7 +608,7 @@ func tomlOpenAITool(id, name, binary, dir, header string) tool {
 			if kv, ok := tomlTable(b, "openai"); ok {
 				st.BaseURL, st.Model, st.KeyHint = kv["base_url"], kv["model"], mask(kv["api_key"])
 			}
-			st.Configured = strings.Contains(string(b), "managed by 9Router") || strings.Contains(string(b), "localhost:20128")
+			st.Configured = strings.Contains(string(b), "managed by "+DisplayName) || strings.Contains(string(b), "localhost:20128")
 			return nil
 		},
 		apply: func(b []byte, p Params) ([]byte, error) {
@@ -630,8 +630,8 @@ func tomlOpenAITool(id, name, binary, dir, header string) tool {
 	}
 }
 
-var forgeTool = tomlOpenAITool("forge", "ForgeCode", "forge", ".forge", "# Forge config — managed by 9Router")
-var codewhaleTool = tomlOpenAITool("codewhale", "CodeWhale", "codewhale", ".codewhale", "# CodeWhale config — managed by 9Router")
+var forgeTool = tomlOpenAITool("forge", "ForgeCode", "forge", ".forge", "# Forge config — managed by "+DisplayName)
+var codewhaleTool = tomlOpenAITool("codewhale", "CodeWhale", "codewhale", ".codewhale", "# CodeWhale config — managed by "+DisplayName)
 
 var deepseekTool = tool{
 	id: "deepseek-tui", name: "DeepSeek TUI", binary: "deepseek",
@@ -663,7 +663,12 @@ var deepseekTool = tool{
 	},
 }
 
-const jcodeKeyEnv = "JCODE_9ROUTER_API_KEY"
+const (
+	jcodeKeyEnv    = "JCODE_9FLOWGO_API_KEY"
+	jcodeOldKeyEnv = "JCODE_9ROUTER_API_KEY"
+	jcodeEnvFile   = "provider-" + ProviderKey + ".env"
+	jcodeOldFile   = "provider-" + legacyKey + ".env"
+)
 
 var jcodeTool = tool{
 	id: "jcode", name: "jcode", binary: "jcode",
@@ -693,24 +698,29 @@ var jcodeTool = tool{
 		}
 		return tomlPutTable(b, "providers."+ProviderKey, [][2]string{
 			{"type", "openai-compatible"}, {"base_url", withV1(p.BaseURL)}, {"auth", "bearer"},
-			{"api_key_env", jcodeKeyEnv}, {"env_file", "provider-9router.env"}, {"default_model", m},
+			{"api_key_env", jcodeKeyEnv}, {"env_file", jcodeEnvFile}, {"default_model", m},
 		}, "requires_api_key = true"), nil
 	},
 	reset: func(b []byte) ([]byte, error) { return tomlDropTable(b, "providers."+ProviderKey, false), nil },
 	side: []sideFile{{
-		path:   func(e Env) string { return filepath.Join(e.config(), "jcode", "provider-9router.env") },
-		status: func(b []byte, st *Status) { st.KeyHint = mask(envGet(b, jcodeKeyEnv)) },
-		apply:  func(b []byte, p Params) ([]byte, error) { return envSetRaw(b, jcodeKeyEnv, `"`+p.APIKey+`"`), nil },
-		reset:  func(b []byte) ([]byte, error) { return envDel(b, jcodeKeyEnv), nil },
+		path:    func(e Env) string { return filepath.Join(e.config(), "jcode", jcodeEnvFile) },
+		oldPath: func(e Env) string { return filepath.Join(e.config(), "jcode", jcodeOldFile) },
+		status: func(b []byte, st *Status) {
+			st.KeyHint = mask(firstNonEmpty(envGet(b, jcodeKeyEnv), envGet(b, jcodeOldKeyEnv)))
+		},
+		apply: func(b []byte, p Params) ([]byte, error) {
+			return envSetRaw(envDel(b, jcodeOldKeyEnv), jcodeKeyEnv, `"`+p.APIKey+`"`), nil
+		},
+		reset: func(b []byte) ([]byte, error) { return envDel(envDel(b, jcodeKeyEnv), jcodeOldKeyEnv), nil },
 	}},
 }
 
-// Grok Build: [model.9router] slot + [models] default, remembering the
+// Grok Build: [model.9flowgo] slot + [models] default, remembering the
 // previous default in a marker comment so reset restores it.
 
 const (
 	grokSlot        = ProviderKey
-	grokPrevDefault = "9router-prev-default"
+	grokPrevDefault = ProviderKey + "-prev-default"
 	grokBuiltin     = "grok-build"
 )
 
@@ -735,7 +745,7 @@ var grokTool = tool{
 				out = tomlAddComment(out, grokPrevDefault, kv["default"])
 			}
 		}
-		out = tomlSetKey(grokModelTable(out, grokSlot, "9Router", m, p.ContextWindow, p), "models", "default", grokSlot)
+		out = tomlSetKey(grokModelTable(out, grokSlot, DisplayName, m, p.ContextWindow, p), "models", "default", grokSlot)
 		if p.Subagents != nil {
 			out = grokSetSubagents(out, p)
 		}
@@ -763,7 +773,7 @@ var grokTool = tool{
 
 func indentOf(l string) int { return len(l) - len(strings.TrimLeft(l, " ")) }
 
-// ompStrip removes the `  9router:` block under the top-level providers key.
+// ompStrip removes the `  9flowgo:` block under the top-level providers key.
 func ompStrip(lines []string) []string {
 	var out []string
 	inProviders, skipping := false, false
@@ -892,7 +902,7 @@ var smeltTool = tool{
 
 // ---------------- GitHub Copilot (VS Code BYOK chatLanguageModels.json) ----------------
 
-const copilotEntry = "9Router"
+const copilotEntry = DisplayName
 
 func copilotList(b []byte) ([]any, error) {
 	v, err := parseAny(b)
