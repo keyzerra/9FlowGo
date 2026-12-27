@@ -45,11 +45,11 @@ func TestTokenSaverEndToEnd(t *testing.T) {
 		return m["content"].(string)
 	}
 	first, second := sys(bodies[0]), sys(bodies[1])
-	if !strings.Contains(first, "HOUSE RULES") || len(first) < 200 {
-		t.Fatalf("caveman + custom prompt expected, got %q", first)
+	if strings.Contains(first, "HOUSE RULES") || len(first) < 200 {
+		t.Fatalf("caveman alone expected, got %q", first)
 	}
-	if second != "HOUSE RULES" {
-		t.Fatalf("opt-out keeps only the custom prompt, got %q", second)
+	if second != "" {
+		t.Fatalf("a stored custom prompt must not be sent, got %q", second)
 	}
 }
 

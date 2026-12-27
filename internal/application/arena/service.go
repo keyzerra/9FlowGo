@@ -15,6 +15,7 @@ const recent = 50
 // Service is the arena use case.
 type Service struct {
 	Repo  port.BattleRepository
+	Bench port.BenchmarkRepository
 	Clock port.Clock
 	NewID func() string
 	// Canonical names a model the same way however it was picked ("cc/x" and
@@ -65,3 +66,25 @@ func (s *Service) Vote(ctx context.Context, b arena.Battle) (arena.Battle, error
 
 // Delete removes one battle, or all of them when id is "".
 func (s *Service) Delete(ctx context.Context, id string) error { return s.Repo.Delete(ctx, id) }
+
+// Benchmarks returns the latest benchmark of every model, newest first.
+func (s *Service) Benchmarks(ctx context.Context) ([]arena.Benchmark, error) {
+	return s.Bench.ListBenchmarks(ctx)
+}
+
+// SaveBenchmark stores a finished run in place of the model's last one.
+func (s *Service) SaveBenchmark(ctx context.Context, b arena.Benchmark) error {
+	b.At = s.Clock.Now()
+	if err := b.Validate(); err != nil {
+		return err
+	}
+	name, err := s.Canonical(ctx, b.Model)
+	if err != nil {
+		return err
+	}
+	b.Model = name
+	return s.Bench.SaveBenchmark(ctx, b)
+}
+
+// ClearBenchmarks forgets them all.
+func (s *Service) ClearBenchmarks(ctx context.Context) error { return s.Bench.ClearBenchmarks(ctx) }

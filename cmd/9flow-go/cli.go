@@ -45,7 +45,9 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 			return err
 		}
 		ui := cli.NewUI()
-		if err := c.SignIn(ui, *password); err != nil {
+		if err := c.SignIn(ui, *password); errors.Is(err, cli.ErrBack) {
+			return nil
+		} else if err != nil {
 			return fmt.Errorf("%s: %w", c.Base, err)
 		}
 		var uninstall func() (bool, error)

@@ -308,6 +308,13 @@ func (s *ChatService) runMember(ctx context.Context, req *request, member string
 	if nested != nil {
 		return s.runCombo(ctx, req, nested, path, later)
 	}
+	if inj, err := s.d.Resolver.Injected(ctx, member); err != nil {
+		return nil, err
+	} else if inj != nil {
+		own := *req
+		s.addOwn(&own, inj)
+		req, member = &own, inj.Model
+	}
 	ref, provider, err := s.d.Resolver.ModelRef(ctx, member)
 	if err != nil {
 		return nil, toGatewayError(err)

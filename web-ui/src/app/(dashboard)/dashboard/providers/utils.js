@@ -22,6 +22,7 @@ export function sortProviderCards(cards) {
   const isReady = ({ info, stats }) => !stats.allDisabled && Boolean(info.noAuth || stats.hasActiveConnection);
   return [...cards].sort((a, b) =>
     Number(isReady(b)) - Number(isReady(a)) ||
+    Number(b.stats.total > 0) - Number(a.stats.total > 0) ||
     (a.info.priority ?? 999) - (b.info.priority ?? 999) ||
     (a.info.name || "").localeCompare(b.info.name || ""),
   );

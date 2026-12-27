@@ -19,20 +19,8 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 )
 
-// FreePi (freepi.ai). Its API follows OpenAI, with three rules of its own:
-//   - requests name the client version and a session;
-//   - one completion per account at a time;
-//   - free completions pause (403 ads_required) until an ad impression is reported.
-//
-// The flow follows freepi-bridge: on 403 ads_required or 409 model_at_capacity
-// the bridge fetches an ad, fires its pixel and reports the impression itself
-// (at most once per 10 s), then retries. The dashboard ad panel can still fetch
-// and report an ad manually.
-
 const (
 	freepiFallbackVersion = "0.6.45"
-	// freepiMetaTTL is how long /client-version's version is trusted
-	// (freepi-bridge META_TTL).
 	freepiMetaTTL         = 60 * time.Second
 	freepiAdTTL           = 10 * time.Minute
 	freepiMaxBody         = 16 << 20
@@ -45,7 +33,6 @@ const (
 	freepiJSONContentType = "application/json"
 )
 
-// Variables, so tests need not wait.
 var (
 	freepiQueueWait  = 30 * time.Second
 	freepiRetryDelay = 2 * time.Second
@@ -54,7 +41,6 @@ var (
 
 func init() { providerHooks["freepi"] = (*HTTPExecutor).executeFreepi }
 
-// FreepiAd is an ad to show for one account.
 type FreepiAd = port.FreepiAd
 
 type freepiPendingAd struct {
@@ -69,21 +55,17 @@ type freepiState struct {
 	sessions  map[string]string
 	slots     map[string]chan struct{}
 	ads       map[string]freepiPendingAd
-	adAt      map[string]time.Time // last successful automatic ad report per account
-	adTryAt   map[string]time.Time // last automatic ad report attempt per account
+	adAt      map[string]time.Time
+	adTryAt   map[string]time.Time
 }
 
 var freepi = freepiState{sessions: map[string]string{}, slots: map[string]chan struct{}{}, ads: map[string]freepiPendingAd{},
 	adAt: map[string]time.Time{}, adTryAt: map[string]time.Time{}}
 
-// FreepiWaiting lists the accounts whose requests wait for an ad. Ads are
-// reported automatically now, so no request waits; the dashboard endpoint
-// stays for the existing panel.
 func (e *HTTPExecutor) FreepiWaiting() []string {
 	return []string{}
 }
 
-// freepiTimezone is sent with ad requests (TZ, default UTC).
 func freepiTimezone() string {
 	if tz := os.Getenv("TZ"); tz != "" {
 		return tz
@@ -91,7 +73,6 @@ func freepiTimezone() string {
 	return "UTC"
 }
 
-// freepiClip keeps at most max characters of s.
 func freepiClip(s string, max int) string {
 	r := []rune(s)
 	if len(r) > max {
@@ -100,8 +81,6 @@ func freepiClip(s string, max int) string {
 	return s
 }
 
-// freepiContentText extracts text from an OpenAI message content string or
-// list of content parts.
 func freepiContentText(raw json.RawMessage) string {
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
@@ -123,8 +102,6 @@ func freepiContentText(raw json.RawMessage) string {
 	return strings.Join(texts, "\n")
 }
 
-// freepiAdContext is the base64url JSON of the last user and assistant text
-// sent as x-ad-context, as freepi-bridge builds it.
 func freepiAdContext(body []byte) string {
 	var in struct {
 		Messages []struct {
@@ -179,7 +156,6 @@ func freepiAdContext(body []byte) string {
 	return out
 }
 
-// freepiPixelGet fires the advertiser's counting address.
 func (e *HTTPExecutor) freepiPixelGet(ctx context.Context, call port.UpstreamCall, raw string) {
 	pctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
@@ -193,8 +169,6 @@ func (e *HTTPExecutor) freepiPixelGet(ctx context.Context, call port.UpstreamCal
 	}
 }
 
-// freepiReportAd fetches a banner ad, fires its pixel and reports the
-// impression, as freepi-bridge's report_ad does.
 func (e *HTTPExecutor) freepiReportAd(ctx context.Context, call port.UpstreamCall, session, trigger, adContext string) bool {
 	headers := map[string]string{
 		"x-session-id": session, "x-turn-id": randomUUID(),
@@ -230,9 +204,6 @@ func (e *HTTPExecutor) freepiReportAd(ctx context.Context, call port.UpstreamCal
 	return err == nil && status < 300
 }
 
-// freepiReportAdThrottled reports at most one ad per freepiAdGap per account.
-// A recent success returns true; a recent failed attempt returns false without
-// calling upstream.
 func (e *HTTPExecutor) freepiReportAdThrottled(ctx context.Context, call port.UpstreamCall, session, trigger, adContext string) bool {
 	conn := call.ConnectionID
 	freepi.mu.Lock()
@@ -278,7 +249,6 @@ func freepiBase(call port.UpstreamCall) string {
 	return strings.TrimSuffix(strings.TrimRight(call.Provider.BaseURL, "/"), "/v1/chat/completions")
 }
 
-// freepiSend performs a small control request; body nil means GET.
 func (e *HTTPExecutor) freepiSend(ctx context.Context, call port.UpstreamCall, path string, body any, headers map[string]string) (int, []byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
@@ -307,9 +277,6 @@ func (e *HTTPExecutor) freepiSend(ctx context.Context, call port.UpstreamCall, p
 	return resp.StatusCode, b, err
 }
 
-// freepiMeta returns the client version the server expects, cached like
-// freepi-bridge's meta (60 s, refreshed early when the cached version is older
-// than the fallback minimum).
 func (e *HTTPExecutor) freepiMeta(ctx context.Context, call port.UpstreamCall) string {
 	freepi.mu.Lock()
 	v := freepi.version
@@ -336,7 +303,6 @@ func (e *HTTPExecutor) freepiVersion(ctx context.Context, call port.UpstreamCall
 	return e.freepiMeta(ctx, call)
 }
 
-// freepiVersionOlder compares dotted client versions ("0.6.45").
 func freepiVersionOlder(a, b string) bool {
 	as, bs := strings.Split(a, "."), strings.Split(b, ".")
 	for i := 0; i < 3; i++ {
@@ -365,7 +331,7 @@ func (e *HTTPExecutor) executeFreepi(ctx context.Context, call port.UpstreamCall
 	slot := freepi.slot(call.ConnectionID)
 	wait := freepiQueueWait
 	if call.AvailableAccounts > 1 {
-		wait = 0 // another account can take it right away
+		wait = 0
 	}
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
@@ -394,7 +360,6 @@ func (e *HTTPExecutor) executeFreepi(ctx context.Context, call port.UpstreamCall
 	return resp, nil
 }
 
-// freepiBody frees the account once its answer has been read or dropped.
 type freepiBody struct {
 	io.ReadCloser
 	release func()
@@ -405,10 +370,6 @@ func (b *freepiBody) Close() error {
 	return b.ReadCloser.Close()
 }
 
-// freepiChat follows freepi-bridge's chat flow: wait for the ad on the open
-// Freepi page when 403 ads_required, retry an overloaded upstream once, reset
-// a stale session once, and on model_at_capacity retry once then fall back to
-// the server's default model, renaming the answer back to the requested one.
 func (e *HTTPExecutor) freepiChat(ctx context.Context, call port.UpstreamCall) (*port.UpstreamResponse, error) {
 	version := e.freepiMeta(ctx, call)
 	body := call.Body
@@ -462,7 +423,6 @@ func (e *HTTPExecutor) freepiChat(ctx context.Context, call port.UpstreamCall) (
 	if out.Status == http.StatusConflict {
 		switch {
 		case strings.Contains(text, "concurrent_session"):
-			// A session that ended badly still holds the account's only slot.
 			if status, _, err := e.freepiSend(ctx, call, "/session/reset", map[string]any{}, nil); err == nil && status < 300 {
 				if out, text, err = send(); err != nil {
 					return nil, err
@@ -482,7 +442,6 @@ func (e *HTTPExecutor) freepiChat(ctx context.Context, call port.UpstreamCall) (
 	return out, nil
 }
 
-// freepiListModels reads the live list from /client-version.
 func (e *HTTPExecutor) freepiListModels(ctx context.Context, call port.UpstreamCall) (*port.UpstreamResponse, error) {
 	status, b, err := e.freepiSend(ctx, call, "/client-version", nil, nil)
 	if err != nil {
@@ -510,7 +469,7 @@ func (e *HTTPExecutor) freepiListModels(ctx context.Context, call port.UpstreamC
 			name += " (credits)"
 		}
 		model := map[string]any{"id": m.ID, "name": name}
-		switch m.Access { // the provider page tags these
+		switch m.Access {
 		case "free_unlimited":
 			model["freeTier"] = "unlimited"
 		case "free":
@@ -521,7 +480,6 @@ func (e *HTTPExecutor) freepiListModels(ctx context.Context, call port.UpstreamC
 	return jsonResult(map[string]any{"data": out})
 }
 
-// freepiWebURL returns raw when it is a plain web address.
 func freepiWebURL(raw string) string {
 	if u, err := url.Parse(raw); err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" {
 		return raw
@@ -529,14 +487,13 @@ func freepiWebURL(raw string) string {
 	return ""
 }
 
-// FreepiAd fetches the next ad for the account; nil means there is none now.
 func (e *HTTPExecutor) FreepiAd(ctx context.Context, call port.UpstreamCall) (*FreepiAd, error) {
 	status, b, err := e.freepiSend(ctx, call, "/ads/next?slot=inline", nil, map[string]string{
 		"x-session-id": freepi.session(call.ConnectionID), "x-turn-id": randomUUID(),
 		"x-client-version": e.freepiVersion(ctx, call), "x-client-os": runtime.GOOS, "x-client-arch": runtime.GOARCH,
 		"x-client-timezone": freepiTimezone(), "x-client-locale": freepiAdClientLocale,
 		"x-ad-layout":  freepiAdLayout,
-		"x-ad-context": "none", // the client's own opt-out: prompts are not shared for targeting
+		"x-ad-context": "none",
 	})
 	if err != nil {
 		return nil, err
@@ -581,7 +538,6 @@ func (e *HTTPExecutor) FreepiAd(ctx context.Context, call port.UpstreamCall) (*F
 		Brand: in.Creative.Brand, URL: freepiWebURL(in.ClickURL)}, nil
 }
 
-// FreepiAdSeen reports an ad the dashboard has shown. Each one counts once.
 func (e *HTTPExecutor) FreepiAdSeen(ctx context.Context, call port.UpstreamCall, id string) error {
 	freepi.mu.Lock()
 	ad, ok := freepi.ads[id]

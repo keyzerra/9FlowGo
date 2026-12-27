@@ -61,7 +61,7 @@ export default function Drawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-2 custom-scrollbar">
           {children}
         </div>
       </div>

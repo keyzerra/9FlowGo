@@ -1,5 +1,3 @@
-// 9FlowGo only: 9router has no Freepi. The server side is upstream/freepi.go
-// and oauth/freepi_login.go.
 export default {
   id: "freepi",
   priority: 85,
@@ -14,7 +12,6 @@ export default {
     notice: {
       signupUrl: "https://freepi.ai",
       text: "Free models are paid for by ads, and Freepi may train on or sell free sessions. Models marked (credits) need credits bought on freepi.ai. One request per account runs at a time.",
-      // Shown before the sign-in; accepting it is what consent version 4 records.
       consent: {
         text: [
           "Freepi is free. In exchange it shows ads and may use your sessions to train AI models, and may license or sell them.",
@@ -36,7 +33,6 @@ export default {
     headers: {},
     auth: { combined: true, header: "Authorization", scheme: "bearer" },
   },
-  // freeTier follows "access" in GET /client-version; a connected account brings the live value.
   models: [
     { id: "particle", name: "Particle-1", freeTier: "unlimited" },
     { id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", freeTier: "unlimited" },

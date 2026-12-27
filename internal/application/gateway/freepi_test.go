@@ -18,7 +18,6 @@ func (freepiExecutor) FreepiAd(context.Context, port.UpstreamCall) (*port.Freepi
 func (freepiExecutor) FreepiAdSeen(context.Context, port.UpstreamCall, string) error { return nil }
 func (freepiExecutor) FreepiWaiting() []string                                       { return []string{"a"} }
 
-// NewChatService wraps the executor; the ad panel must still reach it.
 func TestFreepiAdsReachTheWrappedExecutor(t *testing.T) {
 	s := NewChatService(Deps{Executor: freepiExecutor{}}, nil)
 	if _, ok := s.freepiAds(); !ok {
@@ -29,8 +28,6 @@ func TestFreepiAdsReachTheWrappedExecutor(t *testing.T) {
 	}
 }
 
-// inference.freepi.ai lists its models for any key, so a key URL there would
-// accept wrong keys.
 func TestFreepiAPIKeyIsCheckedWithAChat(t *testing.T) {
 	if u := keyURLs["freepi-api"]; u != "" {
 		t.Fatalf("key URL %q accepts any key", u)

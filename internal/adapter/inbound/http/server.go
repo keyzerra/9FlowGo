@@ -16,6 +16,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 	"github.com/keyzerra/9FlowGo/internal/application/dashauth"
 	"github.com/keyzerra/9FlowGo/internal/application/gateway"
+	"github.com/keyzerra/9FlowGo/internal/application/injection"
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/application/oauthflow"
 	"github.com/keyzerra/9FlowGo/internal/application/port"
@@ -72,6 +73,7 @@ type Server struct {
 	Version       *version.Service             // optional
 	Terminal      *terminal.Manager            // optional: shells of the Terminal page
 	Arena         *arena.Service               // optional: votes of the Battle Model Arena page
+	Injections    *injection.Service           // optional: the Prompt Injection page
 	Auth          *dashauth.Service            // optional: dashboard login (password / OIDC)
 	// CookieSecure forces the Secure flag on session cookies (AUTH_COOKIE_SECURE).
 	CookieSecure bool
@@ -169,6 +171,9 @@ func (s *Server) Handler() http.Handler {
 	}
 	if s.Arena != nil {
 		s.registerArena(admin)
+	}
+	if s.Injections != nil {
+		s.registerInjections(admin)
 	}
 	s.registerFreepi(admin)
 	if s.Terminal != nil {

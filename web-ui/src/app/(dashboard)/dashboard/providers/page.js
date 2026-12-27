@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { CardSkeleton, Button, Modal } from "@/shared/components";
-import SegmentedControl from "@/shared/components/SegmentedControl";
 import {
   FREE_PROVIDERS,
   FREE_TIER_PROVIDERS,
@@ -16,7 +15,7 @@ import { useNotificationStore } from "@/store/notificationStore";
 import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
 import AddCompatibleModal from "./components/AddCompatibleModal";
-import { ProviderCard, ProviderTile } from "./components/ProviderCards";
+import ProviderCard from "./components/ProviderCard";
 import { STATUS_FILTER_OPTIONS, matchesStatusFilter, sortProviderCards } from "./utils";
 
 function getConnectionErrorTag(connection) {
@@ -63,25 +62,18 @@ function getConnectionErrorTag(connection) {
 
 const APIKEY_INITIAL_VISIBLE = 20;
 
-// One row of tabs steers the page: which providers show, and what "Test All" tests.
-const TABS = [
-  { value: "all", label: "All" },
-  { value: "oauth", label: "OAuth" },
-  { value: "free", label: "Free" },
-  { value: "apikey", label: "API Key" },
-  { value: "compatible", label: "Custom" },
+// The page's sections, in 9router's order.
+const SECTIONS = [
+  { id: "compatible", title: "Custom Providers", testLabel: "Test all custom connections" },
+  { id: "oauth", title: "OAuth Providers", testLabel: "Test all OAuth connections" },
+  { id: "free", title: "Free Tier Providers", testLabel: "Test all Free connections" },
+  { id: "apikey", title: "API Key Providers", testLabel: "Test all API Key connections" },
 ];
-const GROUPS = {
-  oauth: { title: "OAuth", hint: "Sign in with an account you already have" },
-  free: { title: "Free", hint: "Free to use, or with a free tier" },
-  apikey: { title: "API Key", hint: "Paste a key from the provider" },
-};
 
 export default function ProvidersPage() {
   const [connections, setConnections] = useState([]);
   const [providerNodes, setProviderNodes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("all");
   const [showAllApikey, setShowAllApikey] = useState(false);
   const [showAddCompatibleModal, setShowAddCompatibleModal] = useState(false);
   const [showAddAnthropicCompatibleModal, setShowAddAnthropicCompatibleModal] =
@@ -168,13 +160,6 @@ export default function ProvidersPage() {
     const allDisabled =
       total > 0 && providerConnections.every((c) => c.isActive === false);
 
-    // One state per account, for the pips on the card.
-    const accounts = providerConnections.map((c) => {
-      if (c.isActive === false) return "off";
-      if (errorConns.includes(c)) return "bad";
-      return connectedAccounts.includes(c) ? "ok" : "idle";
-    });
-
     const latestError = [...errorConns].sort(
       (a, b) => new Date(b.lastErrorAt || 0) - new Date(a.lastErrorAt || 0),
     )[0];
@@ -183,7 +168,7 @@ export default function ProvidersPage() {
       ? getRelativeTime(latestError.lastErrorAt)
       : null;
 
-    return { connected, hasActiveConnection, error, total, errorCode, errorTime, allDisabled, accounts };
+    return { connected, hasActiveConnection, error, total, errorCode, errorTime, allDisabled };
   };
 
   const matchStatus = (stats, isNoAuth) =>
@@ -210,19 +195,18 @@ export default function ProvidersPage() {
     );
   };
 
-  const testBatch = async (body) => {
-    const res = await fetch("/api/providers/test-batch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    return res.json();
-  };
-
-  // Tests the providers on screen. The API's own groups go by login type, which
-  // is not how the tabs are split, so a tab is tested provider by provider.
+  // Tests the connected providers of one section. The API's own groups go by
+  // login type, which is not how the sections are split, so each provider is
+  // tested by itself.
   const testProviders = async (ids) => {
-    const answers = await Promise.all(ids.map((providerId) => testBatch({ mode: "provider", providerId })));
+    const answers = await Promise.all(ids.map(async (providerId) => {
+      const res = await fetch("/api/providers/test-batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "provider", providerId }),
+      });
+      return res.json();
+    }));
     const failed = answers.find((answer) => !Array.isArray(answer.results));
     if (failed) return failed;
     const results = answers.flatMap((answer) => answer.results);
@@ -230,14 +214,13 @@ export default function ProvidersPage() {
     return { results, summary: { total: results.length, passed, failed: results.length - passed } };
   };
 
-  // key: what shows as busy, a tab or one provider. ids: null tests everything.
-  const handleTest = async (key, ids) => {
+  const handleTest = async (section, ids) => {
     if (testingMode) return;
-    setTestingMode(key);
+    setTestingMode(section);
     setTestResults(null);
     try {
-      const data = ids ? await testProviders(ids) : await testBatch({ mode: "all" });
-      data.mode = TABS.some(({ value }) => value === key) ? key : "provider";
+      const data = await testProviders(ids);
+      data.mode = section;
       setTestResults(data);
       if (data.summary) {
         const { passed, failed, total } = data.summary;
@@ -314,28 +297,17 @@ export default function ProvidersPage() {
       ...getCards(Object.entries(WEB_COOKIE_PROVIDERS), () => "cookie", "cookie", true),
     ],
   };
-  const inTab = (group) => tab === "all" || tab === group;
   const isFiltering = !!searchQuery.trim() || statusFilter !== "all";
-
-  // In use: has an account, needs none, or was added by hand. The rest is the catalog.
-  const isUsed = ({ info, stats, cardType }) => stats.total > 0 || info.noAuth || cardType === "compatible";
-  const seen = new Set();
-  const used = sortProviderCards(
-    Object.entries(groups)
-      .filter(([group]) => inTab(group))
-      .flatMap(([, cards]) => cards)
-      .filter((card) => isUsed(card) && !seen.has(card.key) && seen.add(card.key)),
-  );
-  const catalog = Object.keys(GROUPS)
-    .filter(inTab)
-    .map((id) => {
-      const cards = sortProviderCards(groups[id].filter((card) => !isUsed(card)));
-      const isCut = id === "apikey" && tab === "all" && !isFiltering && !showAllApikey && cards.length > APIKEY_INITIAL_VISIBLE;
-      return { id, cards, visible: isCut ? cards.slice(0, APIKEY_INITIAL_VISIBLE) : cards };
-    })
-    .filter(({ cards }) => cards.length > 0);
-  const testable = used.filter(({ stats }) => stats.total > 0 && !stats.allDisabled).map(({ key }) => key);
-  const count = (id) => (id === "all" ? Object.values(groups).flat() : groups[id]).length;
+  const sections = SECTIONS.map((section) => {
+    const cards = sortProviderCards(groups[section.id]);
+    const isCut = section.id === "apikey" && !isFiltering && !showAllApikey && cards.length > APIKEY_INITIAL_VISIBLE;
+    return {
+      ...section,
+      cards,
+      visible: isCut ? cards.slice(0, APIKEY_INITIAL_VISIBLE) : cards,
+      testable: cards.filter(({ stats }) => stats.total > 0 && !stats.allDisabled).map(({ key }) => key),
+    };
+  }).filter(({ id, cards }) => cards.length > 0 || (id === "compatible" && !isFiltering));
 
   if (loading) {
     return (
@@ -348,103 +320,72 @@ export default function ProvidersPage() {
 
   return (
     <div className="kz-prov">
-      <div className="kz-prov-bar">
-        <SegmentedControl
-          ariaLabel="Provider type"
-          value={tab}
-          onChange={setTab}
-          options={TABS.map(({ value, label }) => ({
-            value,
-            label: <><span>{label}</span><span className="kz-seg-count">{count(value)}</span></>,
-          }))}
-        />
-        <div className="kz-add-pair">
-          <Button size="sm" variant="secondary" icon="add" onClick={() => setShowAddCompatibleModal(true)}>
-            Add OpenAI Compatible
-          </Button>
-          <Button size="sm" variant="secondary" icon="add" onClick={() => setShowAddAnthropicCompatibleModal(true)}>
-            Add Anthropic Compatible
-          </Button>
-        </div>
-      </div>
-
-      {used.length === 0 && catalog.length === 0 && isFiltering && (
+      {sections.length === 0 && (
         <div className="kz-prov-empty">
           <span className="material-symbols-outlined" aria-hidden="true">search_off</span>
           <p>No providers match your search or filters</p>
         </div>
       )}
 
-      {(used.length > 0 || !isFiltering) && (
-        <section aria-label="Your providers">
+      {sections.map(({ id, title, testLabel, cards, visible, testable }) => (
+        <section key={id} aria-label={title}>
           <div className="kz-prov-head">
-            <h2>Your providers</h2>
-            <span className="kz-seg-count">{used.length}</span>
-            {testable.length > 0 && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon="play_arrow"
-                loading={testingMode === tab}
-                onClick={() => handleTest(tab, tab === "all" && !isFiltering ? null : testable)}
-                disabled={!!testingMode}
-                className="ml-auto"
-              >
-                {testingMode === tab ? "Testing..." : "Test All"}
-              </Button>
-            )}
+            <h2>{title}</h2>
+            {cards.length > 0 && <span className="kz-prov-count">{cards.length}</span>}
+            <div className="kz-prov-actions">
+              {testable.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon="play_arrow"
+                  loading={testingMode === id}
+                  onClick={() => handleTest(id, testable)}
+                  disabled={!!testingMode}
+                  title={testLabel}
+                  aria-label={testLabel}
+                >
+                  {testingMode === id ? "Testing..." : "Test All"}
+                </Button>
+              )}
+              {id === "compatible" && (
+                <div className="kz-add-pair">
+                  <Button size="sm" variant="secondary" icon="add" onClick={() => setShowAddAnthropicCompatibleModal(true)}>
+                    Add Anthropic Compatible
+                  </Button>
+                  <Button size="sm" variant="secondary" icon="add" onClick={() => setShowAddCompatibleModal(true)}>
+                    Add OpenAI Compatible
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
-          {used.length > 0 ? (
+          {cards.length === 0 ? (
+            <div className="kz-prov-empty is-row">
+              <span className="material-symbols-outlined" aria-hidden="true">extension</span>
+              <p>No custom providers</p>
+            </div>
+          ) : (
             <div className="kz-prov-cards">
-              {used.map(({ key, info, stats, authTypes, cardType }) => (
+              {visible.map(({ key, info, stats, authTypes, cardType }) => (
                 <ProviderCard
                   key={key}
                   id={key}
                   provider={info}
                   kind={cardType}
                   stats={stats}
-                  testing={testingMode === key}
-                  testDisabled={!!testingMode}
-                  onTest={() => handleTest(key, [key])}
                   onToggle={(active) => handleToggleProvider(key, authTypes, active)}
                 />
               ))}
             </div>
-          ) : (
-            <div className="kz-prov-empty">
-              <p>{tab === "compatible" ? "No custom providers yet. Add one with the buttons above." : "Nothing connected yet. Pick a provider below to start."}</p>
-            </div>
+          )}
+          {visible.length < cards.length && (
+            <button type="button" className="kz-prov-more" onClick={() => setShowAllApikey(true)}>
+              <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>
+              <span>Show all</span> <span>{cards.length}</span>
+            </button>
           )}
         </section>
-      )}
-
-      {catalog.length > 0 && (
-        <section aria-label="Add a provider">
-          <div className="kz-prov-head"><h2>Add a provider</h2></div>
-          <div className="kz-prov-catalog lg-surface">
-            {catalog.map(({ id, cards, visible }) => (
-              <div key={id} className="kz-prov-group">
-                <div className="kz-prov-group-head">
-                  <h3>{GROUPS[id].title}</h3>
-                  <span className="kz-seg-count">{cards.length}</span>
-                  <p>{GROUPS[id].hint}</p>
-                </div>
-                <div className="kz-prov-tiles">
-                  {visible.map(({ key, info, cardType }) => (
-                    <ProviderTile key={key} id={key} provider={info} kind={cardType} />
-                  ))}
-                </div>
-                {visible.length < cards.length && (
-                  <button type="button" className="kz-prov-more" onClick={() => setShowAllApikey(true)}>
-                    <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>
-                    <span>Show all</span> <span>{cards.length}</span>
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      ))}
 
       <AddCompatibleModal
         variant="openai"
@@ -497,8 +438,6 @@ function ProviderTestResultsView({ results }) {
       free: "Free",
       apikey: "API Key",
       compatible: "Custom",
-      provider: "Provider",
-      all: "All",
     }[mode] || mode;
 
   return (

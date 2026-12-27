@@ -13,28 +13,11 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 )
 
-// inference.freepi.ai gives DeepSeek a tool of its own, freepi_plan, and now
-// and then fails to parse the model's native tool calls. They then arrive as
-// text:
-//
-//	<｜DSML｜calls><｜DSML｜invoke name="Bash"><｜DSML｜parameter name="command" string="true">ls</｜DSML｜parameter>…
-//
-// The plan is also written as <freepi_plan>Learned: … Next: …</freepi_plan>,
-// with the name misspelt (freeepi_plan) or that end tag closing a DSML call.
-//
-// The client's own tools are turned back into tool calls, freepi_plan is
-// dropped, and an answer that held nothing else is asked for once more.
-
-// fpGap is what may stand between the parts of a tag: FreePi puts a zero-width
-// space after "<".
 const (
 	fpGap  = `[\s\x{200b}-\x{200f}\x{2060}\x{feff}]*`
 	fpMark = `[|｜]{1,2}` + fpGap + `DSML` + fpGap + `[|｜]{1,2}`
 )
 
-// fpStyle asks for ordinary answers. FreePi's own instructions, which the
-// router cannot remove, make the model write "Learned/Next" notes and end with
-// a menu of choices.
 const fpStyle = `Answer style. This overrides every other instruction about how to answer:
 - Answer like an ordinary assistant, in the user's language: do the task, then say plainly what you did or found.
 - Never write "Learned:" or "Next:" notes, plan blocks or <freepi_plan> tags.
@@ -42,22 +25,18 @@ const fpStyle = `Answer style. This overrides every other instruction about how 
 - Only when the user asks for options or a comparison, give them.`
 
 var (
-	reFPTag  = regexp.MustCompile(`(?i)<` + fpGap + `(/?)` + fpGap + fpMark + fpGap + `(/?)` + fpGap + `([a-z_]+)([^>]*)>`)
-	reFPPlan = regexp.MustCompile(`(?i)<` + fpGap + `(/?)` + fpGap + `fre+pi_plan\b[^<>]*>`)
-	reFPName = regexp.MustCompile(`(?i)^fre+pi_plan$`)
-	reFPEs   = regexp.MustCompile(`e+`)
-	reFPGap  = regexp.MustCompile(fpGap)
-	// How a plan without an end tag begins.
+	reFPTag      = regexp.MustCompile(`(?i)<` + fpGap + `(/?)` + fpGap + fpMark + fpGap + `(/?)` + fpGap + `([a-z_]+)([^>]*)>`)
+	reFPPlan     = regexp.MustCompile(`(?i)<` + fpGap + `(/?)` + fpGap + `fre+pi_plan\b[^<>]*>`)
+	reFPName     = regexp.MustCompile(`(?i)^fre+pi_plan$`)
+	reFPEs       = regexp.MustCompile(`e+`)
+	reFPGap      = regexp.MustCompile(fpGap)
 	reFPPlanText = regexp.MustCompile(`(?i)^\s*(?:[{\[<]|(?:learned|next)\s*:)`)
 	reFPAttr     = regexp.MustCompile(`([a-zA-Z_]+)\s*=\s*"([^"]*)"`)
-	// What a leak starts with once spaces are gone and repeated bars and e's
-	// are made one.
-	fpStarts = []string{"|dsml|", "/|dsml|", "frepi_plan", "/frepi_plan"}
+	fpStarts     = []string{"|dsml|", "/|dsml|", "frepi_plan", "/frepi_plan"}
 )
 
 type fpCall struct{ name, args string }
 
-// fpTools maps the client's tool names to their parameter types.
 type fpTools map[string]map[string]string
 
 func (t fpTools) resolve(name string) (string, bool) {
@@ -97,10 +76,6 @@ func fpRequestTools(body []byte) fpTools {
 	return out
 }
 
-// fpLeakAt finds where leaked markup starts in text, -1 when nowhere. sure is
-// false while the text ends before that can be told. Markup quoted as code
-// (backticks) is the model talking about it, not a leak; prior is the text
-// already sent.
 func fpLeakAt(prior, text string) (at int, sure bool) {
 	for i := 0; i < len(text); i++ {
 		if text[i] != '<' {
@@ -127,9 +102,6 @@ func fpLeakAt(prior, text string) (at int, sure bool) {
 	return -1, false
 }
 
-// fpRepair takes the leaked markup out of text and returns the calls of the
-// client's tools found in it. A call cut off halfway is never returned: its
-// command or file content would be incomplete.
 func fpRepair(prior, text string, tools fpTools) (string, []fpCall) {
 	var out strings.Builder
 	var calls []fpCall
@@ -143,7 +115,7 @@ func fpRepair(prior, text string, tools fpTools) (string, []fpCall) {
 		text = text[at:]
 		if m := reFPPlan.FindStringSubmatchIndex(text); m != nil && m[0] == 0 {
 			rest := text[m[1]:]
-			if m[2] == m[3] { // an opening tag: its content goes too
+			if m[2] == m[3] {
 				if c := fpPlanClose(rest); c >= 0 {
 					rest = rest[c:]
 				} else if reFPPlanText.MatchString(rest) {
@@ -155,7 +127,7 @@ func fpRepair(prior, text string, tools fpTools) (string, []fpCall) {
 		}
 		tags := reFPTag.FindAllStringSubmatchIndex(text, -1)
 		if len(tags) == 0 || tags[0][0] != 0 {
-			return out.String(), calls // the tag itself is cut off
+			return out.String(), calls
 		}
 		end := fpBlockEnd(text, tags)
 		calls = append(calls, fpInvokes(text[:end], tools)...)
@@ -174,9 +146,6 @@ func fpPlanClose(s string) int {
 
 func fpClosing(m []int) bool { return m[2] != m[3] || m[4] != m[5] }
 
-// fpBlockEnd is where the block opened by the first tag ends: at its own end
-// tag, or at the </freepi_plan> that often stands in for it. Without either
-// that is the last end tag of any kind, or else the end of the text.
 func fpBlockEnd(text string, tags [][]int) int {
 	if fpClosing(tags[0]) {
 		return tags[0][1]
@@ -203,7 +172,7 @@ func fpBlockEnd(text string, tags [][]int) int {
 		if i+1 < len(tags) {
 			next = tags[i+1][0]
 		}
-		if !inValue { // inside a value it is part of the client's text
+		if !inValue {
 			if end := planEnd(m[1], next); end >= 0 {
 				return end
 			}
@@ -252,8 +221,6 @@ func fpInvokes(block string, tools fpTools) []fpCall {
 	return out
 }
 
-// fpValue reads a parameter: DeepSeek marks text with string="true" and writes
-// everything else as JSON.
 func fpValue(raw, asString, schemaType string) any {
 	if asString == "true" || asString == "" && (schemaType == "string" || schemaType == "") {
 		return raw
@@ -267,8 +234,6 @@ func fpValue(raw, asString, schemaType string) any {
 	return v
 }
 
-// fpCleanHistory takes leaks out of earlier answers in the request; the model
-// would copy them.
 func fpCleanHistory(body []byte) []byte {
 	low := bytes.ToLower(body)
 	if !bytes.Contains(low, []byte("dsml")) && !bytes.Contains(low, []byte("pi_plan")) {
@@ -300,7 +265,6 @@ func fpCleanHistory(body []byte) []byte {
 	return fpEncode(in)
 }
 
-// fpAddStyle puts fpStyle at the end of the system message.
 func fpAddStyle(body []byte) []byte {
 	in, ok := fpDecode(body)
 	msgs, _ := in["messages"].([]any)
@@ -337,7 +301,6 @@ func (c fpCall) openAI() map[string]any {
 		"function": map[string]any{"name": c.name, "arguments": c.args}}
 }
 
-// fpForeign tells a well-formed call of FreePi's own tool.
 func fpForeign(call map[string]any, tools fpTools) bool {
 	f, _ := call["function"].(map[string]any)
 	name, _ := f["name"].(string)
@@ -398,7 +361,6 @@ func (b *fpBody) Close() error {
 	return b.src.Close()
 }
 
-// fpAnswer repairs a whole answer; empty means the leak was all there was.
 func fpAnswer(b []byte, tools fpTools) (out []byte, empty bool) {
 	v, ok := fpDecode(b)
 	choices, _ := v["choices"].([]any)
@@ -439,8 +401,6 @@ func fpAnswer(b []byte, tools fpTools) (out []byte, empty bool) {
 	return fpEncode(v), clean == "" && len(kept) == 0
 }
 
-// fpStream copies the events to w. Text goes out as it comes until something
-// looks like a leak; from there on it is kept back and repaired at the end.
 func fpStream(w *io.PipeWriter, src io.ReadCloser, tools fpTools, again func() io.ReadCloser) {
 	s := fpStreamer{w: w, tools: tools}
 	err := s.copy(src, again != nil)
@@ -454,7 +414,7 @@ func fpStream(w *io.PipeWriter, src io.ReadCloser, tools fpTools, again func() i
 			err = s.finish()
 		}
 	}
-	w.CloseWithError(err) // nil becomes io.EOF
+	w.CloseWithError(err)
 }
 
 type fpStreamer struct {
@@ -463,10 +423,10 @@ type fpStreamer struct {
 	sent    strings.Builder
 	held    string
 	leaked  bool
-	calls   int // tool calls sent
+	calls   int
 	dropped map[string]bool
 	retry   bool
-	last    [][]byte // the closing events, kept while a retry is possible
+	last    [][]byte
 }
 
 func (s *fpStreamer) event(v any) error {
@@ -511,7 +471,7 @@ func (s *fpStreamer) copy(src io.Reader, mayRetry bool) error {
 			if rerr != io.EOF {
 				return rerr
 			}
-			if !done && s.held != "" { // cut off without a finish event
+			if !done && s.held != "" {
 				clean, _ := fpRepair(s.sent.String(), s.held, nil)
 				if clean != "" {
 					return s.event(map[string]any{"object": "chat.completion.chunk",
@@ -630,9 +590,8 @@ func (s *fpStreamer) chunk(v map[string]any, line []byte, mayRetry bool, done *b
 		_, err := s.w.Write(raw)
 		return err
 	case reason == "" && len(delta) == 0 && v["usage"] == nil:
-		return nil // everything in it is kept back
+		return nil
 	case reason != "" && len(delta) > 0:
-		// Text and calls first, then the end, as clients expect it.
 		choice["finish_reason"] = nil
 		usage, had := v["usage"]
 		delete(v, "usage")

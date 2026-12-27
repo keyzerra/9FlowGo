@@ -13,11 +13,6 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/connection"
 )
 
-// FreePi signs in with GitHub's device flow, run by its own server: the user
-// enters a code on github.com and /auth/token then hands out a FreePi token.
-
-// freepiConsentVersion names the terms the dashboard shows before the login
-// starts (registry/freepi.js, notice.consent).
 const freepiConsentVersion = "4"
 
 var freepiJSON = map[string]string{"Accept": "application/json", "Content-Type": "application/json"}
@@ -60,7 +55,6 @@ func (c *Client) freepiStartDevice(ctx context.Context, b builtinOAuth) (port.De
 	if u, err := url.Parse(v.Complete); err != nil || u.Scheme != "https" {
 		v.Complete = ""
 	}
-	// The dashboard starts this flow only after the terms were accepted.
 	var consent freepiReply
 	status, err = c.postJSONHeader(ctx, b.apiBaseUrl+"/auth/consent",
 		map[string]any{"session_id": v.SessionID, "consent_version": freepiConsentVersion}, &consent, freepiJSON)

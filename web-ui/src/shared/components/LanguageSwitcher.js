@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { LOCALES } from "@/i18n/config";
 import { getPreferredLocale, savePreferredLocale } from "@/i18n/preference";
 import { reloadTranslations } from "@/i18n/runtime";
+import Flag from "./Flag";
 import { useDialogBehavior } from "./Modal";
 
 // Locale display names and flags - will be translated by runtime i18n
@@ -113,7 +114,7 @@ function LanguagePicker({ locale, pending, onPick }) {
                 onClick={() => onPick(l.code)}
                 className={`kz-lang ${active ? "is-active" : ""}`}
               >
-                <span className="kz-lang-flag" aria-hidden="true">{l.flag}</span>
+                <span className="kz-lang-flag" aria-hidden="true"><Flag emoji={l.flag} /></span>
                 <span className="min-w-0">
                   <bdi className="kz-lang-name" lang={l.code}>{l.name}</bdi>
                   {l.english !== l.name && <span className="kz-lang-english">{l.english}</span>}
@@ -212,7 +213,7 @@ export default function LanguageSwitcher({ className = "", isOpen: controlledOpe
         >
           <span className="material-symbols-outlined text-[20px]">language</span>
           <span className="text-sm font-medium">{getLocaleInfo(locale).name}</span>
-          <span className="text-lg">{getLocaleInfo(locale).flag}</span>
+          <span className="text-lg"><Flag emoji={getLocaleInfo(locale).flag} /></span>
         </button>
       )}
 

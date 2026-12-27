@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -110,6 +109,7 @@ func (p *Progress) Step(i int) {
 func (p *Progress) Finish() {
 	if p.ui.tty && p.drain {
 		time.Sleep(stepTime)
+		p.ui.touch(func() { p.ui.leaving = func() float64 { return 0 } }) // it stays empty
 	}
 	p.mu.Lock()
 	p.step, p.percent = len(p.steps), 100
@@ -174,7 +174,7 @@ func (p *Progress) draw() {
 		case i < step:
 			text = append(text, green+"✓ "+reset+name)
 		case i == step:
-			text = append(text, accent+bold+"› "+name+reset)
+			text = append(text, spinner(time.Since(p.ui.start()))+" "+sheen(name, accent+bold, time.Since(p.ui.start()), 1800*time.Millisecond))
 		default:
 			text = append(text, dim+"  "+name+reset)
 		}
@@ -183,11 +183,12 @@ func (p *Progress) draw() {
 	lines := []string{""}
 	if width >= 64 && height >= logoTop+logoHeight/2+3 {
 		t := 3 * time.Second // moving water, a resting ball
-		if os.Getenv("FLOWGO_NO_ANIMATION") == "" {
+		if !calm() {
 			t = time.Since(p.ui.start())
 		}
 		lines = append(lines, beside(logoAt(t, level, 0), text)...)
 	} else {
+		text[2] = ripple(p.ui.logoTime(), 35)
 		for _, l := range text {
 			lines = append(lines, "  "+l)
 		}

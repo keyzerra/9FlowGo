@@ -7,8 +7,9 @@ import { Button, ModelSelectModal, SegmentedControl, Toggle } from "@/shared/com
 import ActionMenu from "@/shared/components/ActionMenu";
 import { useNotificationStore } from "@/store/notificationStore";
 import { renderMarkdown } from "@/shared/utils/safeMarkdown";
-import { askModel } from "./askModel";
+import { askModel } from "@/shared/utils/askModel";
 import { modelName, seconds } from "./modelName";
+import Benchmark from "./Benchmark";
 import Leaderboard from "./Leaderboard";
 
 const SIDES = ["a", "b"];
@@ -35,6 +36,7 @@ const newSide = (choice) => ({ model: choice, random: !choice, answers: [], stat
 export default function ArenaClient() {
   const notify = useNotificationStore();
   const [tab, setTab] = useState("battle");
+  const [benched, setBenched] = useState(false); // opened once; a test goes on behind the other tabs
   const [board, setBoard] = useState(EMPTY_BOARD);
   const [pool, setPool] = useState(null); // null while loading
   const [choices, setChoices] = useState([null, null]); // null = random
@@ -197,11 +199,12 @@ export default function ArenaClient() {
       <SegmentedControl
         ariaLabel="Arena view"
         value={tab}
-        onChange={setTab}
-        options={[{ value: "battle", label: "Battle" }, { value: "board", label: "Leaderboard" }]}
+        onChange={(next) => { setTab(next); if (next === "bench") setBenched(true); }}
+        options={[{ value: "battle", label: "Battle" }, { value: "bench", label: "Benchmark" }, { value: "board", label: "Leaderboard" }]}
       />
 
-      {tab === "board" ? (
+      {benched && <div className="kz-arena-bench" hidden={tab !== "bench"}><Benchmark standings={board.standings} /></div>}
+      {tab === "bench" ? null : tab === "board" ? (
         <Leaderboard board={board} onDelete={remove} onStart={() => setTab("battle")} />
       ) : (
         <>

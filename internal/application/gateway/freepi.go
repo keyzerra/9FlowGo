@@ -8,17 +8,12 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
-// FreePi pays for its free models with ads. Requests report them automatically
-// (as freepi-bridge does); the dashboard can still fetch and report one.
-
 type freepiAds interface {
 	FreepiAd(ctx context.Context, call port.UpstreamCall) (*port.FreepiAd, error)
 	FreepiAdSeen(ctx context.Context, call port.UpstreamCall, id string) error
 	FreepiWaiting() []string
 }
 
-// freepiAds finds the ad calls behind the activity tracker NewChatService puts
-// around the executor.
 func (s *ChatService) freepiAds() (freepiAds, bool) {
 	ex := s.d.Executor
 	if t, ok := ex.(trackedExecutor); ok {
@@ -48,7 +43,6 @@ func (s *ChatService) freepiCall(ctx context.Context, connID string) (freepiAds,
 	return ads, s.upstreamCall(ctx, &request{settings: st, internal: true}, p, "", conn), nil
 }
 
-// FreepiAd returns the ad to show for an account, nil when there is none.
 func (s *ChatService) FreepiAd(ctx context.Context, connID string) (*port.FreepiAd, error) {
 	ads, call, err := s.freepiCall(ctx, connID)
 	if err != nil {
@@ -57,7 +51,6 @@ func (s *ChatService) FreepiAd(ctx context.Context, connID string) (*port.Freepi
 	return ads.FreepiAd(ctx, call)
 }
 
-// FreepiWaiting lists the accounts whose requests wait for an ad.
 func (s *ChatService) FreepiWaiting() []string {
 	if ads, ok := s.freepiAds(); ok {
 		return ads.FreepiWaiting()
@@ -65,7 +58,6 @@ func (s *ChatService) FreepiWaiting() []string {
 	return []string{}
 }
 
-// FreepiAdSeen reports an ad that was on screen.
 func (s *ChatService) FreepiAdSeen(ctx context.Context, connID, adID string) error {
 	ads, call, err := s.freepiCall(ctx, connID)
 	if err != nil {

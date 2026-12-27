@@ -12,6 +12,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
 	"github.com/keyzerra/9FlowGo/internal/domain/combo"
 	"github.com/keyzerra/9FlowGo/internal/domain/connection"
+	"github.com/keyzerra/9FlowGo/internal/domain/injection"
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
@@ -24,6 +25,8 @@ type Resolver struct {
 	Combos      port.ComboRepository
 	// Prefs (optional) adds custom models to providers.
 	Prefs port.ModelPrefsRepository
+	// Injections (optional) are the models with instructions of their own.
+	Injections port.InjectionRepository
 }
 
 // Provider finds a provider by id/alias, built-in first, then user nodes.
@@ -121,6 +124,11 @@ func (r *Resolver) CanonicalName(ctx context.Context, model string) (string, err
 	if cb != nil {
 		return cb.Name, nil
 	}
+	if inj, err := r.Injected(ctx, model); err != nil {
+		return "", err
+	} else if inj != nil {
+		return inj.Name, nil
+	}
 	ref, _, err := r.ModelRef(ctx, model)
 	return ref.String(), err
 }
@@ -129,6 +137,14 @@ func (r *Resolver) ModelRef(ctx context.Context, s string) (catalog.ModelRef, ca
 	ref, bare := catalog.ParseModelString(s)
 	if bare {
 		target, err := r.Aliases.Get(ctx, ref.Model)
+		if errors.Is(err, shared.ErrNotFound) {
+			var inj *injection.Injection
+			if inj, err = r.Injected(ctx, ref.Model); err == nil && inj != nil {
+				target = inj.Model
+			} else if err == nil {
+				err = shared.ErrNotFound
+			}
+		}
 		if errors.Is(err, shared.ErrNotFound) {
 			target, err = r.inferProvider(ctx, ref.Model), nil
 		}

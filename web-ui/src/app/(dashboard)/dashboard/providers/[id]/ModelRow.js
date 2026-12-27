@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { CapacityBadges } from "@/shared/components";
 
-export default function ModelRow({ model, fullModel, alias, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting, onDisable, caps, thinkingSuffix }) {
+export default function ModelRow({ model, fullModel, alias, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting, onDisable, caps, thinkingSuffix, picked, onPick }) {
   const displayModel = thinkingSuffix ? `${fullModel}(${thinkingSuffix})` : fullModel;
   const borderColor = testStatus === "ok"
     ? "border-green-500/40"
@@ -15,15 +15,22 @@ export default function ModelRow({ model, fullModel, alias, copied, onCopy, test
     ? "#ef4444"
     : undefined;
 
+  const picking = picked !== undefined; // the list is in selection mode: the whole card is the choice
+  const Box = picking ? "label" : "div";
+
   return (
-    <div className={`kz-model-card group w-full sm:w-auto min-w-0 max-w-full rounded-lg border px-3 py-2 ${borderColor} hover:bg-sidebar/50`}>
+    <Box className={`kz-model-card group w-full sm:w-auto min-w-0 max-w-full rounded-lg border px-3 py-2 ${borderColor} hover:bg-sidebar/50 ${picking ? "is-picking" : ""} ${picked ? "is-picked" : ""}`}>
       <div className="flex min-w-0 items-start gap-2 sm:items-center">
-        <span
-          className="material-symbols-outlined shrink-0 text-base mt-0.5 sm:mt-0"
-          style={iconColor ? { color: iconColor } : undefined}
-        >
-          {testStatus === "ok" ? "check_circle" : testStatus === "error" ? "cancel" : "smart_toy"}
-        </span>
+        {picking ? (
+          <input type="checkbox" checked={picked} onChange={onPick} aria-label={displayModel} />
+        ) : (
+          <span
+            className="material-symbols-outlined shrink-0 text-base mt-0.5 sm:mt-0"
+            style={iconColor ? { color: iconColor } : undefined}
+          >
+            {testStatus === "ok" ? "check_circle" : testStatus === "error" ? "cancel" : "smart_toy"}
+          </span>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <code className="w-fit max-w-full break-all rounded bg-sidebar px-1.5 py-0.5 font-mono text-xs text-text-muted sm:max-w-[360px] sm:truncate">{displayModel}</code>
           <span className="flex min-w-0 items-center text-[9px] gap-1 pl-1">
@@ -36,7 +43,8 @@ export default function ModelRow({ model, fullModel, alias, copied, onCopy, test
             <CapacityBadges caps={caps} colorOverride="text-text-muted/70" size={12} />
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+        {/* kept while selecting, so that the cards do not change size */}
+        <div className={`flex shrink-0 items-center gap-0.5 sm:gap-1 ${picking ? "invisible" : ""}`}>
           {onTest && (
             <div className="relative shrink-0 group/btn">
               <button
@@ -93,7 +101,7 @@ export default function ModelRow({ model, fullModel, alias, copied, onCopy, test
           ) : null}
         </div>
       </div>
-    </div>
+    </Box>
   );
 }
 
@@ -115,4 +123,6 @@ ModelRow.propTypes = {
   onDisable: PropTypes.func,
   caps: PropTypes.object,
   thinkingSuffix: PropTypes.string,
+  picked: PropTypes.bool,
+  onPick: PropTypes.func,
 };

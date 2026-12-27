@@ -354,6 +354,7 @@ var keyURLs = map[string]string{
 	"sensenova-intl":    "https://token.sensenova.ai/v1/models",
 	"siliconflow":       "https://api.siliconflow.com/v1/models",
 	"synthetic":         "https://api.synthetic.new/v2/quotas",
+	"tagflow":           "https://api.tagflow-ai.com/v1/models",
 	"tencent":           "https://api.hunyuan.cloud.tencent.com/v1/models",
 	"tinyfish":          "https://api.search.tinyfish.ai/usage?limit=1",
 	"together":          "https://api.together.xyz/v1/models",
@@ -372,6 +373,10 @@ var keyURLs = map[string]string{
 // is refused first, a right one fails on the missing messages and costs nothing.
 var openLists = map[string]bool{"api-airforce": true, "dahl": true, "kilo-gateway": true, "morph": true, "nvidia": true,
 	"ollama": true, "sambanova": true, "venice": true}
+
+// oneTokenKeys name the model for providers that look at the key last: only a
+// complete request tells a wrong one, so the shortest possible is sent.
+var oneTokenKeys = map[string]string{"tagflow": "tagflow-code-mini-1"}
 
 // noCreditKeys answer 403 to a right key: xAI without credit, Xiaomi's token
 // plan without the permission to list models.
@@ -403,6 +408,11 @@ func (s *ChatService) probeKey(ctx context.Context, p catalog.Provider, conn *co
 	open := openLists[p.ID] && p.BaseURL != "" && len(p.Models) > 0
 	if open {
 		body, _ := json.Marshal(map[string]any{"model": firstNonEmpty(p.Models[0].Upstream, p.Models[0].ID), "messages": []any{}})
+		pr.method, pr.url, pr.body = http.MethodPost, p.BaseURL, string(body)
+	}
+	if model := oneTokenKeys[p.ID]; model != "" {
+		open = true
+		body, _ := json.Marshal(map[string]any{"model": model, "max_tokens": 1, "messages": []any{map[string]any{"role": "user", "content": "hi"}}})
 		pr.method, pr.url, pr.body = http.MethodPost, p.BaseURL, string(body)
 	}
 	status, body, err := s.sendProbe(ctx, p, conn, pr)

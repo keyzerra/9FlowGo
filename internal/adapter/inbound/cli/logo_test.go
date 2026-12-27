@@ -71,7 +71,7 @@ func TestLogoStopsWithTheMenu(t *testing.T) {
 	ui.out = out
 	chosen := make(chan int)
 	go func() {
-		n, _ := ui.Choose(View{Title: "T", Logo: true, Rows: []Row{{"one", ""}, {"two", ""}}})
+		n, _ := ui.Choose(View{Title: "T", Rows: []Row{{"one", ""}, {"two", ""}}})
 		chosen <- n
 	}()
 	time.Sleep(100 * time.Millisecond)
@@ -95,16 +95,16 @@ func TestLogoStopsWithTheMenu(t *testing.T) {
 }
 
 func TestLogoGivesWay(t *testing.T) {
-	for name, v := range map[string]View{
-		"too many rows": {Title: "T", Logo: true, Rows: make([]Row, 20)},
-		"not asked for": {Title: "T", Rows: []Row{{"one", ""}}},
-	} {
+	for rows, want := range map[int]bool{5: true, 20: false} {
 		ui, out := keys("\r")
-		if _, err := ui.Choose(v); err != nil {
+		if _, err := ui.Choose(View{Title: "T", Rows: make([]Row, rows)}); err != nil {
 			t.Fatal(err)
 		}
-		if strings.ContainsAny(out.String(), "█▀▄") {
-			t.Errorf("%s: logo shown", name)
+		if got := strings.ContainsAny(out.String(), "█▀▄"); got != want {
+			t.Errorf("%d rows: logo %v", rows, got)
+		}
+		if water := strings.ContainsAny(out.String(), "▁▂▃"); water == want {
+			t.Errorf("%d rows: line of water %v", rows, water)
 		}
 	}
 }
@@ -117,7 +117,7 @@ func TestUpdateScreen(t *testing.T) {
 	p.Say("Fetching the release manifest…")
 	p.Say("Downloading 0.2.0… 45%")
 	for range 100 { // the water takes a moment to get there
-		if out.has(" 45%") {
+		if p.percentShown() == 45 {
 			break
 		}
 		time.Sleep(logoFrame)
@@ -125,9 +125,8 @@ func TestUpdateScreen(t *testing.T) {
 	time.Sleep(2 * logoFrame)
 	p.Close()
 	size := out.len()
-	screens := strings.Split(out.b.String(), "\x1b[H")
-	last := plain(strings.NewReplacer("\x1b[K", "", "\x1b[J", "").Replace(screens[len(screens)-2]))
-	for _, want := range []string{"0.1.0 → 0.2.0", " 45%", "› Download", "  Check"} {
+	last := beforeClear(t, out.b.String())
+	for _, want := range []string{"0.1.0 → 0.2.0", " 45%", " Download", "  Check"} {
 		if !strings.Contains(last, want) {
 			t.Errorf("no %q in\n%s", want, last)
 		}
@@ -154,14 +153,26 @@ func TestUninstallScreenDrains(t *testing.T) {
 	p.Step(0)
 	p.Step(1)
 	p.Finish()
-	screens := strings.Split(out.b.String(), "\x1b[H")
-	show := func(s string) string { return plain(strings.NewReplacer("\x1b[K", "", "\x1b[J", "").Replace(s)) }
+	all := out.b.String()
 	wet := "\x1b[38;5;" + waterColor + "m█"
-	first, last := screens[2], screens[len(screens)-2]
-	if !strings.Contains(first, wet) || !strings.Contains(show(first), "› One") {
-		t.Errorf("first screen:\n%s", show(first))
+	if _, first, _ := strings.Cut(all, "\x1b[2J"); !strings.Contains(first, wet) || !strings.Contains(first, "One") {
+		t.Error("no water at first")
 	}
-	if strings.Contains(last, wet) || !strings.Contains(show(last), "✓ Two") || !strings.Contains(show(last), "100%") {
-		t.Errorf("last screen:\n%s", show(last))
+	if last := beforeClear(t, all); !strings.Contains(last, "✓ Two") || !strings.Contains(last, "100%") {
+		t.Errorf("last screen:\n%s", last)
 	}
+	if ui.leaving == nil || ui.leaving() != 0 {
+		t.Error("the logo fills again")
+	}
+}
+
+// beforeClear is what was on the screen when it was given back.
+func beforeClear(t *testing.T, written string) string {
+	return screenOf(t, written[:strings.LastIndex(written, "\x1b[H\x1b[2J")])
+}
+
+func (p *Progress) percentShown() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return int(p.shown*100 + 0.5)
 }

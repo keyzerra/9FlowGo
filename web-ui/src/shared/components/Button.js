@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/shared/utils/cn";
 
 const variants = {
@@ -18,6 +19,8 @@ const sizes = {
   lg: "h-11 px-6 text-sm rounded-full",
 };
 
+// With href it is a link that looks the same: a page of the dashboard, or an
+// outside address in a new tab.
 export default function Button({
   children,
   variant = "primary",
@@ -29,11 +32,15 @@ export default function Button({
   loading = false,
   fullWidth = false,
   className,
+  href,
   ...props
 }) {
+  const Tag = !href ? "button" : href.startsWith("/") ? Link : "a";
+  const own = !href ? { type, disabled: disabled || loading }
+    : { href, ...(Tag === "a" ? { target: "_blank", rel: "noopener noreferrer" } : {}) };
   return (
-    <button
-      type={type}
+    <Tag
+      {...own}
       className={cn(
         "lg-btn inline-flex items-center justify-center gap-2 font-semibold cursor-pointer whitespace-nowrap",
         "transition-all duration-150 ease-out",
@@ -43,7 +50,6 @@ export default function Button({
         fullWidth && "w-full",
         className
       )}
-      disabled={disabled || loading}
       {...props}
     >
       {loading ? (
@@ -55,6 +61,6 @@ export default function Button({
       {iconRight && !loading && (
         <span aria-hidden="true" className={cn("material-symbols-outlined", size === "xs" ? "text-[14px]" : "text-[18px]")}>{iconRight}</span>
       )}
-    </button>
+    </Tag>
   );
 }

@@ -3,14 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 
-const SEEN_MS = 1000; // at least half of the ad on screen for this long
+const SEEN_MS = 1000;
 const NEXT_MS = 10 * 60 * 1000;
 const ASK_MS = 4000;
 
-// Freepi pays for its free models with ads, so an account has to see one first.
-// It loads with the page and changes every ten minutes while the page is open.
-// An ad is reported only after it was really in view; nothing is claimed for a
-// hidden tab or an ad that was scrolled away.
 export default function FreepiAd({ connections }) {
   const accounts = connections.filter((c) => c.isActive !== false);
   const [accountId, setAccountId] = useState("");
@@ -39,7 +35,6 @@ export default function FreepiAd({ connections }) {
         if (live) setStatus(error.message);
       }
     };
-    // A hidden tab asks for nothing until it is looked at.
     const start = () => {
       if (document.visibilityState !== "visible") return;
       document.removeEventListener("visibilitychange", start);
@@ -55,20 +50,17 @@ export default function FreepiAd({ connections }) {
     };
   }, [id, round]);
 
-  // A request held up by a missing ad waits on the server; show its account one
-  // right away. A hidden tab does not ask, so the server knows not to wait.
   useEffect(() => {
     if (!id) return undefined;
     const ask = async () => {
       if (document.visibilityState !== "visible") return;
       try {
         const { accounts: waiting = [] } = await (await fetch("/api/freepi/waiting", { cache: "no-store" })).json();
-        // The ad asked for last time gets a moment to load and be seen.
         if (waiting.length === 0 || Date.now() - askedAt.current < 3 * ASK_MS) return;
         askedAt.current = Date.now();
         setAccountId(waiting.includes(id) ? id : waiting[0]);
         setRound((n) => n + 1);
-      } catch { /* server restarting: ask again */ }
+      } catch {}
     };
     ask();
     const timer = setInterval(ask, ASK_MS);

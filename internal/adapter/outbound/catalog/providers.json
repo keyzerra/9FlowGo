@@ -2291,6 +2291,33 @@
   ]
  },
  {
+  "id": "tagflow",
+  "alias": "tagflow",
+  "aliases": [],
+  "name": "TagFlow AI",
+  "format": "openai",
+  "baseUrl": "https://api.tagflow-ai.com/v1/chat/completions",
+  "auth": "bearer",
+  "models": [
+   {
+    "id": "tagflow-code-27b",
+    "name": "TagFlow Code 27B"
+   },
+   {
+    "id": "tagflow-code-flash-1",
+    "name": "TagFlow Code Flash 1"
+   },
+   {
+    "id": "tagflow-code-mini-1",
+    "name": "TagFlow Code Mini 1"
+   },
+   {
+    "id": "tagflow-vlm",
+    "name": "TagFlow VLM (Vision)"
+   }
+  ]
+ },
+ {
   "id": "tencent",
   "alias": "hunyuan",
   "aliases": [

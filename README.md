@@ -6,14 +6,15 @@
 
 **High Performance AI Routing Infrastructure**
 
-One local endpoint for every AI provider. A single binary with a web dashboard.
+A self-hosted AI gateway and LLM router in one Go binary. Connect Claude Code, Codex, Cursor, Cline and any OpenAI-compatible app to over 90 AI providers through one local address, with automatic fallback and a web dashboard.
 
+[![Latest release](https://img.shields.io/github/v/release/keyzerra/9FlowGo?label=release&color=2f7a57)](https://github.com/keyzerra/9FlowGo/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f7a57)](LICENSE)
 [![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-2f7a57?logo=go&logoColor=white)](go.mod)
 ![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Support on Saweria](https://img.shields.io/badge/support-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
-[Quick start](#quick-start) · [Benchmark](#benchmark) · [Configuration](#configuration) · [Changelog](CHANGELOG.md) · [Bahasa Indonesia](README.id.md)
+[Quick start](#quick-start) · [Providers](#providers) · [Benchmark](#benchmark) · [Configuration](#configuration) · [FAQ](#faq) · [Changelog](CHANGELOG.md) · [Bahasa Indonesia](README.id.md)
 
 <img src="docs/images/usage.gif" width="860" alt="The Usage page: request totals and a live map of the providers at work">
 
@@ -23,14 +24,7 @@ One local endpoint for every AI provider. A single binary with a web dashboard.
 
 Coding agents and AI apps each want their own provider, format and key. 9FlowGo sits between them. Point your tools at one address, and it chooses the provider and account, translates the request, and moves to a backup when one fails or reaches its limit.
 
-```mermaid
-flowchart LR
-    A[Claude Code<br/>Codex · Cline<br/>any OpenAI app] -->|one address, one key| F[9FlowGo]
-    F -->|account 1| P1[Provider A]
-    F -->|account 2, when 1 reaches its limit| P1
-    F -->|backup| P2[Provider B]
-    F -->|backup| P3[Your own endpoint]
-```
+<img src="docs/images/flow.svg" width="860" alt="Claude Code, Codex, Cline and any OpenAI app send their requests to 9FlowGo: one address, one key. It uses account 1 of Provider A, moves to account 2 when the first reaches its limit, then to Provider B. Your own endpoint can be a backup too.">
 
 ## Features
 
@@ -38,9 +32,10 @@ flowchart LR
 - **Over 90 providers.** Sign in with an account, paste an API key, use a free tier, or add your own OpenAI- or Anthropic-compatible endpoint.
 - **Automatic failover.** Use several accounts per provider, with a separate cooldown for each model.
 - **Combos.** Put models behind one name: try them in order, take turns, let a small model choose, or merge several answers.
-- **Setup for 28 coding tools.** Claude Code, Codex, OpenCode, Cline, Kilo Code, Factory Droid and more, configured from the dashboard or with a guide.
+- **Setup for 28 coding tools.** Configured from the dashboard, or with a guide. [See the list](#works-with).
 - **Usage and quota.** Requests, tokens, estimated cost, a live provider map, and the quota each account has left.
 - **Token Saver.** Shortens tool output and prompts before they are sent.
+- **Prompt Injection.** Give a model your own instructions and use it under a new name, or add them to every request.
 - **More than chat.** Images, speech, transcription, video, embeddings, web search and web fetch.
 - **Made to share.** API keys with model limits and budgets, password, OIDC or SAML sign-in, proxy pools, and public access through Cloudflare Tunnel or Tailscale.
 - **Comfortable everywhere.** 35 languages, light and dark, on phone, tablet and desktop.
@@ -56,14 +51,25 @@ flowchart LR
   </tr>
 </table>
 
+## Providers
+
+Over 90 are built in. Some of them:
+
+<img src="docs/images/providers.svg" width="860" alt="Accounts and plans: Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Kiro, Antigravity, xAI Grok, Kimi, Z.ai GLM, Qoder. API keys and free tiers: OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Groq, Mistral, NVIDIA NIM, Cloudflare, Azure OpenAI, AWS Bedrock, Vertex AI, Together AI, Vercel AI, Alibaba, Cohere, Perplexity, MiniMax, Ollama, SiliconFlow. Images, speech and the web: ElevenLabs, Google TTS, Fish Audio, Black Forest Labs, Stability AI, Fal.ai, Runway, Firecrawl, Jina AI, Brave Search.">
+
+Not on the list? Add any OpenAI- or Anthropic-compatible endpoint with its address and key. Names and logos belong to their owners; 9FlowGo is not affiliated with them.
+
+## Works with
+
+Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Amp CLI, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, Oh My Pi.
+
+Any other app that lets you set an OpenAI, Anthropic or Gemini address works too.
+
 ## Benchmark
 
 9FlowGo is a rewrite of [9Router](https://github.com/decolua/9router) in Go. Same computer, same requests, same simulated provider, median of three rounds:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-dark.svg">
-  <img src="docs/images/benchmark-light.svg" width="860" alt="9Router and 9FlowGo. Start-up: 335 ms and 17 ms. Memory, idle: 144 MB and 48 MB. Memory after load: 626 MB and 123 MB. Chat with 64 requests at a time: 619 and 2,671 requests per second.">
-</picture>
+<img src="docs/images/benchmark.svg" width="860" alt="9Router and 9FlowGo. Start-up: 335 ms and 17 ms. Memory, idle: 144 MB and 48 MB. Memory after load: 626 MB and 123 MB. Chat with 64 requests at a time: 619 and 2,671 requests per second.">
 
 The gain is in memory and in serving many requests at once. For one person sending one request at a time, the model's own answering time decides, and dashboard pages open equally fast in both.
 
@@ -184,7 +190,7 @@ print(answer.choices[0].message.content)
 | `INITIAL_PASSWORD` | `123456` | Dashboard password until you change it |
 | `API_KEY_SECRET` | created on the first run | Makes the API keys given to your apps hard to guess |
 | `LOG_LEVEL` | `info` | `debug` logs every request |
-| `FLOWGO_NO_ANIMATION` | | Any value keeps the logo in the terminal still |
+| `FLOWGO_NO_ANIMATION` | | Any value turns off everything that moves in the terminal |
 | `UPDATE_CHECK_URL` | GitHub releases | `off` stops the check for new versions |
 
 Everything else is set in the dashboard. The [technical reference](docs/referensi.md) (in Indonesian) lists every variable and API route.
@@ -223,6 +229,32 @@ Your accounts, combos, keys and usage history are copied, and 9Router keeps its 
 - The database and backup files hold provider credentials in plain text. Keep them private.
 - Found a security problem? Please report it [privately](https://github.com/keyzerra/9FlowGo/security/advisories/new), not in a public issue.
 
+## FAQ
+
+### Is 9FlowGo an alternative to 9Router?
+
+Yes. It is a rewrite of 9Router in Go, with a dashboard that started from the same one. It needs no Node.js, uses less memory, and handles more requests at once ([benchmark](docs/benchmark.md)). `9flow-go import-9router` brings your accounts, combos and keys along. 9Router is older, has a much larger community, and already runs on macOS.
+
+### How do I use Claude Code with GPT, Gemini or DeepSeek models?
+
+Connect the provider in **Providers**, open **CLI Tools → Claude Code**, choose a model for each Claude tier, and press **Apply**. 9FlowGo translates between the Anthropic format and the provider's own. Codex, Cline and the other tools work the same way.
+
+### What happens when an account reaches its limit?
+
+9FlowGo tries the next account of that provider. With a combo, it then goes on to the next model, also from another provider. Your tool keeps the same address and key.
+
+### Is it free?
+
+9FlowGo is free and open source. The providers set their own prices. Several have a free tier, such as Gemini, OpenRouter, NVIDIA NIM and Cloudflare, with limits that they decide.
+
+### How is it different from OpenRouter?
+
+OpenRouter is an online service with its own billing. 9FlowGo runs on your computer or server, and uses the accounts and keys you already have. OpenRouter can be one of them.
+
+### Can I run it on a server for a team?
+
+Yes, with `9flow-go serve`. Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML.
+
 ## Development
 
 ```bash
@@ -256,12 +288,14 @@ If 9FlowGo helps your work, you can support its development on [Saweria](https:/
 
 9FlowGo is based on [9Router](https://github.com/decolua/9router) by decolua and contributors, and its dashboard started from theirs. It is a separate project and is not affiliated with 9Router or with any provider.
 
-Released under the [MIT License](LICENSE). The 9Router license is in [LICENSE-9ROUTER](LICENSE-9ROUTER).
+Released under the [MIT License](LICENSE). The 9Router license is in [LICENSE-9ROUTER](LICENSE-9ROUTER), and what comes from it is stated in [NOTICE](NOTICE).
 
 <div align="center">
 
 <br>
 
 <img src="docs/images/9flow-go.gif" width="620" alt="9FLOW-GO in block letters, filling with water">
+
+Made with ❤️ by [Keyzerra](https://keyzerra.com)
 
 </div>

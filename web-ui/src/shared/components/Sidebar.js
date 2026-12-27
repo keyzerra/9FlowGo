@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useEffect } from "react";
+import { Fragment, useId, useRef, useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,28 +17,47 @@ const VISIBLE_MEDIA_KINDS = ["embedding", "image", "video", "tts", "stt", "syste
 // Combined entry: webSearch + webFetch share one page at /dashboard/media-providers/web
 const COMBINED_WEB_ITEM = { id: "web", label: "Web Fetch & Search", icon: "travel_explore", href: "/dashboard/media-providers/web" };
 
-const navItems = [
-  { href: "/dashboard/endpoint", label: "Endpoint & Key", icon: "api" },
-  { href: "/dashboard/providers", label: "Providers", icon: "dns" },
-  // { href: "/dashboard/basic-chat", label: "Basic Chat", icon: "chat" }, // Hidden
-  { href: "/dashboard/combos", label: "Combo & Vision Adapter", icon: "layers" },
-  { href: "/dashboard/usage", label: "Usage", icon: "bar_chart" },
-  { href: "/dashboard/quota", label: "Quota Tracker", icon: "data_usage" },
-  { href: "/dashboard/token-saver", label: "Token Saver", icon: "savings" },
-  // { href: "/dashboard/pxpipe", label: "PXPIPE", icon: "image" },
-  { href: "/dashboard/cli-tools", label: "CLI Tools", icon: "terminal" },
-  { href: "/dashboard/terminal", label: "Terminal", icon: "code" }, // 9FlowGo only
-  { href: "/dashboard/arena", label: "Battle Model Arena", icon: "swords" }, // 9FlowGo only
-];
-
-const debugItems = [
-  { href: "/dashboard/console-log", label: "Console Log", icon: "terminal" },
-  { href: "/dashboard/translator", label: "Translator", icon: "translate" },
-];
-
-const systemItems = [
-  { href: "/dashboard/proxy-pools", label: "Proxy Pools", icon: "lan" },
-  { href: "/dashboard/skills", label: "Skills", icon: "extension" },
+// The menu by purpose: what requests go through, what changes them, what shows
+// them, and what to use the models with.
+const MEDIA = "media"; // the entry that unfolds
+const TRANSLATOR = "/dashboard/translator"; // only when switched on
+const GROUPS = [
+  {
+    label: "Connect",
+    items: [
+      { href: "/dashboard/endpoint", label: "Endpoint & Key", icon: "api" },
+      { href: "/dashboard/providers", label: "Providers", icon: "dns" },
+      MEDIA,
+      { href: "/dashboard/combos", label: "Combo & Vision Adapter", icon: "layers" },
+      { href: "/dashboard/proxy-pools", label: "Proxy Pools", icon: "lan" },
+    ],
+  },
+  {
+    label: "Optimize",
+    items: [
+      { href: "/dashboard/token-saver", label: "Token Saver", icon: "savings" },
+      { href: "/dashboard/prompt-injection", label: "Prompt Injection", icon: "vaccines" }, // 9FlowGo only
+    ],
+  },
+  {
+    label: "Monitor",
+    items: [
+      { href: "/dashboard/usage", label: "Usage", icon: "bar_chart" },
+      { href: "/dashboard/quota", label: "Quota Tracker", icon: "data_usage" },
+      { href: "/dashboard/console-log", label: "Console Log", icon: "terminal" },
+      { href: TRANSLATOR, label: "Translator", icon: "translate" },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { href: "/dashboard/playground", label: "Playground", icon: "science" }, // 9FlowGo only
+      { href: "/dashboard/arena", label: "Battle Model Arena", icon: "swords" }, // 9FlowGo only
+      { href: "/dashboard/cli-tools", label: "CLI Tools", icon: "terminal" },
+      { href: "/dashboard/terminal", label: "Terminal", icon: "code" }, // 9FlowGo only
+      { href: "/dashboard/skills", label: "Skills", icon: "extension" },
+    ],
+  },
 ];
 
 export default function Sidebar({ onClose }) {
@@ -58,6 +77,12 @@ export default function Sidebar({ onClose }) {
   }, []);
 
   useEffect(() => { initRail(); }, [initRail]);
+
+  // A page low in the menu is brought into view on short screens.
+  const navRef = useRef(null);
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   // A collapsed sidebar has no room for the submenu: open up to show it.
   const toggleMedia = () => {
@@ -87,6 +112,51 @@ export default function Sidebar({ onClose }) {
     }
     return pathname.startsWith(href);
   };
+
+  const mediaMenu = (
+    <>
+      <button
+        type="button"
+        aria-expanded={mediaOpen}
+        aria-controls={mediaId}
+        onClick={toggleMedia}
+        title={rail ? "Media Providers" : undefined}
+        className={cn(
+          "kz-nav-item lg-nav-item w-full",
+          pathname.startsWith("/dashboard/media-providers") && "lg-nav-active"
+        )}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true">perm_media</span>
+        <span className="flex-1 text-left">Media Providers</span>
+        <span
+          className="material-symbols-outlined kz-nav-caret transition-transform duration-300"
+          aria-hidden="true"
+          style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+        >
+          expand_more
+        </span>
+      </button>
+      <div id={mediaId} className={cn("kz-subnav-fold", mediaOpen && "is-open")}>
+        <div className="kz-subnav">
+          {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
+            <SidebarLink
+              key={kind.id}
+              sub
+              item={{ href: `/dashboard/media-providers/${kind.id}`, label: kind.label, icon: kind.icon }}
+              active={pathname.startsWith(`/dashboard/media-providers/${kind.id}`)}
+              onClick={onClose}
+            />
+          ))}
+          <SidebarLink
+            sub
+            item={COMBINED_WEB_ITEM}
+            active={pathname.startsWith(COMBINED_WEB_ITEM.href)}
+            onClick={onClose}
+          />
+        </div>
+      </div>
+    </>
+  );
 
   // Note: legacy updater poll removed. New flow: copy install cmd + shutdown server,
   // user runs the command manually in another terminal.
@@ -125,63 +195,17 @@ export default function Sidebar({ onClose }) {
         </div>
 
         {/* Navigation */}
-        <nav aria-label="Main navigation" className="kz-sidebar-nav flex-1 overflow-y-auto custom-scrollbar">
-          <p className="kz-sidebar-label">Workspace</p>
-          {navItems.map((item) => (
-            <SidebarLink key={item.href} item={item} active={isActive(item.href)} onClick={onClose} rail={rail} />
+        <nav ref={navRef} aria-label="Main navigation" className="kz-sidebar-nav flex-1 overflow-y-auto custom-scrollbar">
+          {GROUPS.map((group) => (
+            <Fragment key={group.label}>
+              <p className="kz-sidebar-label">{group.label}</p>
+              {group.items.map((item) => {
+                if (item === MEDIA) return <Fragment key={MEDIA}>{mediaMenu}</Fragment>;
+                if (item.href === TRANSLATOR && !enableTranslator) return null;
+                return <SidebarLink key={item.href} item={item} active={isActive(item.href)} onClick={onClose} rail={rail} />;
+              })}
+            </Fragment>
           ))}
-
-          <p className="kz-sidebar-label">System</p>
-          {/* Media Providers accordion */}
-          <button
-            type="button"
-            aria-expanded={mediaOpen}
-            aria-controls={mediaId}
-            onClick={toggleMedia}
-            title={rail ? "Media Providers" : undefined}
-            className={cn(
-              "kz-nav-item lg-nav-item w-full",
-              pathname.startsWith("/dashboard/media-providers") && "lg-nav-active"
-            )}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">perm_media</span>
-            <span className="flex-1 text-left">Media Providers</span>
-            <span
-              className="material-symbols-outlined kz-nav-caret transition-transform duration-300"
-              aria-hidden="true"
-              style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}
-            >
-              expand_more
-            </span>
-          </button>
-          <div id={mediaId} className={cn("kz-subnav-fold", mediaOpen && "is-open")}>
-            <div className="kz-subnav">
-              {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
-                <SidebarLink
-                  key={kind.id}
-                  sub
-                  item={{ href: `/dashboard/media-providers/${kind.id}`, label: kind.label, icon: kind.icon }}
-                  active={pathname.startsWith(`/dashboard/media-providers/${kind.id}`)}
-                  onClick={onClose}
-                />
-              ))}
-              <SidebarLink
-                sub
-                item={COMBINED_WEB_ITEM}
-                active={pathname.startsWith(COMBINED_WEB_ITEM.href)}
-                onClick={onClose}
-              />
-            </div>
-          </div>
-          {systemItems.map((item) => (
-            <SidebarLink key={item.href} item={item} active={isActive(item.href)} onClick={onClose} rail={rail} />
-          ))}
-          {debugItems
-            .filter((item) => item.href !== "/dashboard/translator" || enableTranslator)
-            .map((item) => (
-              <SidebarLink key={item.href} item={item} active={isActive(item.href)} onClick={onClose} rail={rail} />
-            ))}
-
         </nav>
 
         {/* Pinned footer */}

@@ -218,6 +218,8 @@ type ComboService struct {
 	// the Cursor preset (comboPresets.js buildCursorPresetItems liveModels).
 	Connections   port.ConnectionRepository
 	CursorCatalog *CursorCatalog
+	// NameTaken reports names in use elsewhere (optional).
+	NameTaken func(ctx context.Context, name string) (bool, error)
 }
 
 type ComboInput struct {
@@ -239,7 +241,21 @@ func (s *ComboService) reset(name string) {
 // ResetRotation restarts round-robin and forgets smart sessions of all combos.
 func (s *ComboService) ResetRotation() { s.reset("") }
 
+// free refuses a name a model with instructions already has.
+func (s *ComboService) free(ctx context.Context, name string) error {
+	if s.NameTaken == nil {
+		return nil
+	}
+	if taken, err := s.NameTaken(ctx, name); err != nil || !taken {
+		return err
+	}
+	return fmt.Errorf("%w: %q is already the name of a prompt injection", shared.ErrConflict, name)
+}
+
 func (s *ComboService) Create(ctx context.Context, in ComboInput) (*combo.Combo, error) {
+	if err := s.free(ctx, in.Name); err != nil {
+		return nil, err
+	}
 	if _, err := s.Repo.GetByName(ctx, in.Name); err == nil {
 		return nil, fmt.Errorf("%w: combo %q already exists", shared.ErrConflict, in.Name)
 	} else if !errors.Is(err, shared.ErrNotFound) {
@@ -267,6 +283,9 @@ func (s *ComboService) Update(ctx context.Context, id string, in ComboInput) (*c
 		return nil, err
 	}
 	if in.Name != c.Name {
+		if err := s.free(ctx, in.Name); err != nil {
+			return nil, err
+		}
 		if other, err := s.Repo.GetByName(ctx, in.Name); err == nil && other.ID != id {
 			return nil, fmt.Errorf("%w: combo %q already exists", shared.ErrConflict, in.Name)
 		}
@@ -335,6 +354,7 @@ type NodeService struct {
 	// Prefs and Settings, when set, follow their node the same way.
 	Prefs    port.ModelPrefsRepository
 	Settings port.SettingsRepository
+	Images   port.ProviderImageRepository // optional
 }
 
 type NodeInput struct {
@@ -470,6 +490,11 @@ func (s *NodeService) DeleteWithConnections(ctx context.Context, id string) erro
 	}
 	if err := s.moveModels(ctx, n.Prefix, ""); err != nil {
 		return err
+	}
+	if s.Images != nil {
+		if err := s.Images.SetImage(ctx, id, nil); err != nil {
+			return err
+		}
 	}
 	return s.Repo.Delete(ctx, id)
 }

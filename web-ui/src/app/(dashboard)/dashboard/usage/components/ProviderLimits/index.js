@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import WaterTanks from "@/shared/components/WaterTanks";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import ProviderIcon from "@/shared/components/ProviderIcon";
-import ActionMenu from "@/shared/components/ActionMenu";
+import QuotaActions from "./QuotaActions";
 import QuotaTable from "./QuotaTable";
 import Toggle from "@/shared/components/Toggle";
 import { useDialogBehavior } from "@/shared/components/Modal";
@@ -205,6 +205,8 @@ export default function ProviderLimits() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoPingConfigs, setAutoPingConfigs] = useState({ claude: {}, codex: {} });
   const [scheduleConnection, setScheduleConnection] = useState(null);
+  const [actionsFor, setActionsFor] = useState(null); // the card that shows its actions
+  const closeActions = useCallback(() => setActionsFor(null), []);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [hasHydratedAutoRefresh, setHasHydratedAutoRefresh] = useState(false);
   const [refreshingAll, setRefreshingAll] = useState(false);
@@ -1002,14 +1004,16 @@ export default function ProviderLimits() {
           const ping = canPing ? autoPingSummary(autoPingConfigs[conn.provider], conn.id) : "";
           const title = `${providerLabel(conn.provider)} ${getConnectionLabel(conn) || ""}`.trim();
           const actions = [
-            { icon: "edit", label: "Edit connection", disabled: rowBusy, onSelect: () => { setSelectedConnection(conn); setShowEditModal(true); } },
+            { icon: "edit", label: "Edit", disabled: rowBusy, onSelect: () => { setSelectedConnection(conn); setShowEditModal(true); } },
             canPing && { icon: "bolt", label: "Auto-ping", hint: ping || "Off", onSelect: () => setScheduleConnection(conn) },
             (isCodex || claudeReset) && {
               icon: "schedule", label: "Limit resets", hint: resetCreditCount > 0 ? `${resetCreditCount} available` : "None left", disabled: isLoading || rowBusy,
               onSelect: () => (isCodex ? handleViewCodexResetCredits(conn) : handleViewClaudeResets(conn, claudeReset)),
             },
-            { icon: "delete", label: "Delete connection", danger: true, disabled: rowBusy, onSelect: () => handleDeleteConnection(conn.id) },
+            { icon: "delete", label: "Delete", danger: true, disabled: rowBusy, onSelect: () => handleDeleteConnection(conn.id) },
           ].filter(Boolean);
+
+          const showsActions = actionsFor === conn.id;
 
           return (
             <section key={conn.id} className={`lg-surface kz-quota-card ${isInactive ? "is-off" : ""}`} aria-label={title} aria-busy={isLoading || undefined}>
@@ -1033,15 +1037,17 @@ export default function ProviderLimits() {
                 <button type="button" className="kz-icon-btn" onClick={() => refreshProvider(conn.id, conn.provider)} disabled={isLoading || rowBusy} title="Refresh quota" aria-label={`Refresh quota of ${title}`}>
                   <span className={`material-symbols-outlined ${isLoading ? "animate-spin" : ""}`} aria-hidden="true">refresh</span>
                 </button>
-                <ActionMenu
-                  label={`Actions for ${title}`}
-                  items={actions}
-                  trigger={({ open, ...props }) => (
-                    <button type="button" className="kz-icon-btn" title="More" aria-label={`More actions for ${title}`} {...props}>
-                      <span className="material-symbols-outlined" aria-hidden="true">more_vert</span>
-                    </button>
-                  )}
-                />
+                <button
+                  type="button"
+                  className="kz-icon-btn kz-quota-more"
+                  title={showsActions ? "Close" : "More"}
+                  aria-label={showsActions ? "Close" : `More actions for ${title}`}
+                  aria-haspopup="menu"
+                  aria-expanded={showsActions}
+                  onClick={() => setActionsFor(showsActions ? null : conn.id)}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">{showsActions ? "close" : "more_vert"}</span>
+                </button>
                 <Toggle
                   size="sm"
                   checked={conn.isActive ?? true}
@@ -1051,6 +1057,7 @@ export default function ProviderLimits() {
                 />
               </div>
 
+              {showsActions ? <QuotaActions label={`Actions for ${title}`} items={actions} onClose={closeActions} /> : <>
               <div className="kz-quota-body">
             {conn.provider === "kiro" && (
               <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -1142,6 +1149,7 @@ export default function ProviderLimits() {
                   ))}
                 </footer>
               )}
+              </>}
             </section>
           );
         })}

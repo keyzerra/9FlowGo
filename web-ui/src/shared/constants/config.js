@@ -14,6 +14,12 @@ export const GITHUB_CONFIG = {
   changelogUrl: "https://raw.githubusercontent.com/keyzerra/9FlowGo/refs/heads/main/CHANGELOG.md",
 };
 
+// Who makes 9FlowGo, named on the login page and in Settings.
+export const AUTHOR_CONFIG = {
+  name: "Keyzerra",
+  url: "https://keyzerra.com",
+};
+
 // Where the Donate window leads. Its QR code is in donateQr.js.
 export const DONATE_CONFIG = {
   url: "https://saweria.co/keyzerra",

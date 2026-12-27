@@ -146,6 +146,25 @@ CREATE TABLE IF NOT EXISTS request_details (
 );
 CREATE INDEX IF NOT EXISTS idx_details_ts ON request_details(ts DESC);
 
+CREATE TABLE IF NOT EXISTS provider_images (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS prompt_injections (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT '',
+  prompt TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS arena_benchmarks (
+  model TEXT PRIMARY KEY,
+  ts TEXT NOT NULL,
+  suite TEXT NOT NULL,
+  tasks TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS arena_battles (
   id TEXT PRIMARY KEY,
   ts TEXT NOT NULL,

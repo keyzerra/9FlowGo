@@ -164,40 +164,50 @@ func fromSource(exe string) bool {
 }
 
 func (u *uninstaller) run() error {
+	err := u.questionsAndWork()
+	if errors.Is(err, cli.ErrBack) { // Esc: every question comes before the work
+		u.ui.Print("Nothing was changed.")
+		return nil
+	}
+	return err
+}
+
+func (u *uninstaller) questionsAndWork() error {
 	names := make([]string, len(u.tools))
 	for i, st := range u.tools {
 		names[i] = st.name
 	}
 	list := strings.Join(names, ", ")
-	fmt.Println("This takes 9FlowGo off this computer:")
+	u.ui.Page("Uninstall 9FlowGo")
+	u.ui.Print("This takes 9FlowGo off this computer:")
 	if u.running != nil {
-		fmt.Println("  - stops the 9FlowGo that is running at", localURL(u.running.Addr))
+		u.ui.Print("  - stops the 9FlowGo that is running at %s", localURL(u.running.Addr))
 	}
 	if list != "" {
-		fmt.Printf("  - takes its settings out of all coding tools that use it (%d found):\n    %s\n", len(names), list)
+		u.ui.Print("  - takes its settings out of all coding tools that use it (%d found):\n    %s", len(names), list)
 	} else {
-		fmt.Println("  - changes no coding tool, because none uses it")
+		u.ui.Print("  - changes no coding tool, because none uses it")
 	}
 	if u.auto != nil {
-		fmt.Println("  - no longer starts it when you log in")
+		u.ui.Print("  - no longer starts it when you log in")
 	}
 	if fromSource(u.exe) {
-		fmt.Println("  - leaves", u.exe, "because it was built there from the source code")
+		u.ui.Print("  - leaves %s because it was built there from the source code", u.exe)
 	} else {
-		fmt.Println("  - removes", u.exe)
+		u.ui.Print("  - removes %s", u.exe)
 	}
-	fmt.Println("Your accounts, API keys and history stay unless you say otherwise.")
-	fmt.Println()
+	u.ui.Print("Your accounts, API keys and history stay unless you say otherwise.")
+	u.ui.Print("")
 	if ok, err := u.ask("Continue?"); err != nil || !ok {
-		fmt.Println("Nothing was changed.")
+		u.ui.Print("Nothing was changed.")
 		return err
 	}
 
 	resetTools := len(u.tools) > 0
 	if resetTools && u.other9Router {
-		fmt.Printf("\n9Router is on this computer too, and may use the same address.\n")
+		u.ui.Print("\n9Router is on this computer too, and may use the same address.")
 		if u.yes {
-			fmt.Printf("The settings of your coding tools were left alone: %s.\nUndo them in the program they belong to.\n", list)
+			u.ui.Print("The settings of your coding tools were left alone: %s.\nUndo them in the program they belong to.", list)
 			resetTools = false
 		} else {
 			ok, err := u.ask("Do the settings in the coding tools above belong to 9FlowGo?")
@@ -214,12 +224,12 @@ func (u *uninstaller) run() error {
 	password := ""
 	cert := mitm.CertTrusted(u.dataDir)
 	if cert && !u.yes && mitm.NeedsPassword() {
-		fmt.Println("\n9FlowGo's certificate is still trusted on this computer.")
+		u.ui.Print("\n9FlowGo's certificate is still trusted on this computer.")
 		if password, err = u.ui.Secret("Password of this computer (sudo), to remove it: "); err != nil {
 			return err
 		}
 	}
-	fmt.Println()
+	u.ui.Print("")
 
 	// The program goes last: whatever fails before can be tried again.
 	var steps []step
@@ -264,9 +274,9 @@ func (u *uninstaller) run() error {
 	if failed != nil {
 		return failed
 	}
-	fmt.Println("\n9FlowGo is gone.")
+	u.ui.Print("\n9FlowGo is gone.")
 	if _, err := os.Stat(u.dataDir); err == nil {
-		fmt.Printf("Your data is still in %s, for the next time you install it.\n", u.dataDir)
+		u.ui.Print("Your data is still in %s, for the next time you install it.", u.dataDir)
 	}
 	return nil
 }
@@ -393,8 +403,8 @@ func (u *uninstaller) askData() (bool, error) {
 	if !own {
 		return false, nil
 	}
-	fmt.Printf("\nYour accounts, API keys and history are in %s (%s).\n", u.dataDir, folderSize(u.dataDir))
-	fmt.Println("Deleting them cannot be undone.")
+	u.ui.Print("\nYour accounts, API keys and history are in %s (%s).", u.dataDir, folderSize(u.dataDir))
+	u.ui.Print("Deleting them cannot be undone.")
 	a, err := u.ui.Ask(`Type "delete" to delete them, or press Enter to keep them: `)
 	return strings.EqualFold(a, "delete"), err
 }

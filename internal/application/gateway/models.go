@@ -255,6 +255,17 @@ func (s *ModelsService) List(ctx context.Context) ([]ModelInfo, error) {
 		}
 		out = append(out, ModelInfo{ID: c.Name, OwnedBy: "combo", Caps: s.comboCaps(ctx, c.Models, 0)})
 	}
+	if s.Resolver.Injections != nil {
+		injections, err := s.Resolver.Injections.List(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, i := range injections {
+			if !i.Global() && i.Enabled {
+				out = append(out, ModelInfo{ID: i.Name, OwnedBy: "injection", Caps: s.comboCaps(ctx, []string{i.Model}, 0)})
+			}
+		}
+	}
 	aliases, err := s.Resolver.Aliases.List(ctx)
 	if err != nil {
 		return nil, err

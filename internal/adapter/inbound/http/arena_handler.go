@@ -63,4 +63,35 @@ func (s *Server) registerArena(mux *http.ServeMux) {
 	}
 	mux.HandleFunc("DELETE /api/arena", remove)
 	mux.HandleFunc("DELETE /api/arena/{id}", remove)
+
+	// Benchmark tab: the page runs the tasks and checks the answers, and the
+	// results are kept here.
+	benchmarks := func(w http.ResponseWriter, r *http.Request) {
+		list, err := s.Arena.Benchmarks(r.Context())
+		if err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"benchmarks": list})
+	}
+	mux.HandleFunc("GET /api/arena/benchmarks", benchmarks)
+	mux.HandleFunc("POST /api/arena/benchmarks", func(w http.ResponseWriter, r *http.Request) {
+		var in arena.Benchmark
+		if err := decode(r, &in); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Invalid JSON body"})
+			return
+		}
+		if err := s.Arena.SaveBenchmark(r.Context(), in); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		benchmarks(w, r)
+	})
+	mux.HandleFunc("DELETE /api/arena/benchmarks", func(w http.ResponseWriter, r *http.Request) {
+		if err := s.Arena.ClearBenchmarks(r.Context()); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		benchmarks(w, r)
+	})
 }

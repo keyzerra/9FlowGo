@@ -7,7 +7,6 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
-// registerFreepi serves the ad panel of the Freepi provider page.
 func (s *Server) registerFreepi(mux *http.ServeMux) {
 	fail := func(w http.ResponseWriter, err error) {
 		if errors.Is(err, shared.ErrNotFound) || errors.Is(err, shared.ErrInvalid) {
@@ -16,7 +15,6 @@ func (s *Server) registerFreepi(mux *http.ServeMux) {
 		}
 		writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error()})
 	}
-	// Asked by the page while it is visible: which accounts need an ad now.
 	mux.HandleFunc("GET /api/freepi/waiting", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"accounts": s.Chat.FreepiWaiting()})
 	})

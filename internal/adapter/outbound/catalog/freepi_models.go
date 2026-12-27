@@ -5,9 +5,6 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
-// freepiProvider is FreePi (freepi.ai), an OpenAI-compatible gateway behind a
-// GitHub sign-in. 9router has no such provider. The list is the public one of
-// GET /client-version on 26 December 2026; accounts replace it with the live one.
 func freepiProvider() catalog.Provider {
 	return catalog.Provider{
 		ID: "freepi", Alias: "freepi", Name: "Freepi", Format: shared.FormatOpenAI,
@@ -30,10 +27,6 @@ func freepiProvider() catalog.Provider {
 	}
 }
 
-// freepiAPIProvider is FreePi's API key endpoint, a plain OpenAI-compatible
-// service apart from the GitHub sign-in above: other host, other models, no
-// session or ad calls. Its /models answers any key, so keys are checked with a
-// chat request; do not give it a key URL in gateway/oauth_probe.go.
 func freepiAPIProvider() catalog.Provider {
 	return catalog.Provider{
 		ID: "freepi-api", Alias: "freepi-api", Name: "Freepi (API Key)", Format: shared.FormatOpenAI,

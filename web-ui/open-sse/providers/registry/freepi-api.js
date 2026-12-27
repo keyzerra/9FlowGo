@@ -1,4 +1,3 @@
-// 9FlowGo only: FreePi's API key endpoint. The GitHub sign-in is freepi.js.
 const freepiApi = {
   id: "freepi-api",
   priority: 86,

@@ -1,12 +1,14 @@
 // Sends one conversation to a model through the dashboard chat and reports the
-// answer as it arrives. Resolves to { text, ms, ttftMs, tokens }.
-export async function askModel({ model, messages, signal, onText, onThinking }) {
+// answer as it arrives. `options` are further fields of the request. Resolves to
+// { text, ms, ttftMs, tokens, promptTokens, finish }.
+export async function askModel({ model, messages, options = {}, signal, onText, onThinking }) {
+  const stream = options.stream !== false;
   const started = performance.now();
   const since = () => Math.round(performance.now() - started);
   const res = await fetch("/api/dashboard/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true } }),
+    headers: { "Content-Type": "application/json", Accept: stream ? "text/event-stream" : "application/json" },
+    body: JSON.stringify({ model, messages, ...options, stream, ...(stream ? { stream_options: { include_usage: true } } : {}) }),
     signal,
   });
   if (!res.ok) {
@@ -16,18 +18,26 @@ export async function askModel({ model, messages, signal, onText, onThinking }) 
 
   let text = "";
   let ttftMs = 0;
+  let thinking = "";
   let tokens = 0;
+  let promptTokens = 0;
+  let finish = "";
   const take = (chunk) => {
     if (chunk?.error) throw new Error(chunk.error.message || String(chunk.error));
     if (chunk?.usage?.completion_tokens) tokens = chunk.usage.completion_tokens;
+    if (chunk?.usage?.prompt_tokens) promptTokens = chunk.usage.prompt_tokens;
     const part = chunk?.choices?.[0];
+    if (part?.finish_reason) finish = part.finish_reason;
+    const said = part?.delta?.reasoning_content ?? part?.delta?.reasoning ?? part?.message?.reasoning_content;
+    if (typeof said === "string" && said) {
+      thinking += said;
+      onThinking(thinking);
+    }
     const words = part?.delta?.content ?? part?.message?.content;
     if (typeof words === "string" && words) {
       if (!ttftMs) ttftMs = Math.max(1, since());
       text += words;
       onText(text);
-    } else if (part?.delta?.reasoning_content || part?.delta?.reasoning) {
-      onThinking();
     }
   };
 
@@ -53,6 +63,6 @@ export async function askModel({ model, messages, signal, onText, onThinking }) 
       if (done) break;
     }
   }
-  if (!text.trim()) throw new Error("The model returned an empty answer");
-  return { text, ms: since(), ttftMs, tokens: tokens || Math.ceil(text.length / 4) };
+  if (!text.trim() && finish !== "length") throw new Error("The model returned an empty answer");
+  return { text, ms: since(), ttftMs, tokens: tokens || Math.ceil(text.length / 4), promptTokens, finish };
 }

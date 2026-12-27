@@ -7,7 +7,7 @@ export default function EditCompatibleNodeModal({ isOpen, node, onSave, onClose,
   if (!node) return null;
 
   // The kind of provider cannot change, so it is not sent.
-  const save = ({ name, prefix, baseUrl, apiType }) => onSave({ name, prefix, baseUrl, ...(isAnthropic ? {} : { apiType }) });
+  const save = ({ name, prefix, baseUrl, apiType, image }) => onSave({ name, prefix, baseUrl, image, ...(isAnthropic ? {} : { apiType }) });
 
   return (
     <CompatibleNodeModal

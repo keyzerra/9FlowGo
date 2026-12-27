@@ -1,5 +1,6 @@
 "use client";
 
+import MadeBy from "@/shared/components/MadeBy";
 import { APP_CONFIG } from "@/shared/constants/config";
 import { useId, useState, useEffect } from "react";
 import PropTypes from "prop-types";
@@ -302,6 +303,7 @@ export default function LoginPage() {
           <ThemeToggle className="kz-login-theme" />
         </div>
       </main>
+      <MadeBy />
     </div>
   );
 }

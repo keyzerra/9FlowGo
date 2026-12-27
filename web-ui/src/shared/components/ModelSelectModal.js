@@ -38,11 +38,13 @@ function ModelPicker({
   addedModelValues = [],
   closeOnSelect = true,
   allowProviderWildcard = false,
+  providersOnly = false,
 }) {
   // Connections come from the server; until they arrive the activeProviders prop stands in.
   const [fetchedConnections, setFetchedConnections] = useState(null);
   const [liveModelsByProvider, setLiveModelsByProvider] = useState({});
   const [combos, setCombos] = useState([]);
+  const [injections, setInjections] = useState([]); // models with instructions of the user's own
   const [providerNodes, setProviderNodes] = useState([]);
   const [customModels, setCustomModels] = useState([]);
   const [disabledModels, setDisabledModels] = useState({});
@@ -71,12 +73,15 @@ function ModelPicker({
       setFetchedConnections(d.connections || []);
       setLiveModelsByProvider(d.liveModels || {});
     });
-    load("/api/combos", (d) => setCombos(d.combos || []));
+    if (!providersOnly) {
+      load("/api/combos", (d) => setCombos(d.combos || []));
+      load("/api/injections", (d) => setInjections((d.injections || []).filter((i) => i.model && i.enabled)));
+    }
     load("/api/provider-nodes", (d) => setProviderNodes(d.nodes || []));
     load("/api/models/custom", (d) => setCustomModels(d.models || []));
     load("/api/models/disabled", (d) => setDisabledModels(d.disabled || {}));
     return () => { open = false; };
-  }, []);
+  }, [providersOnly]);
 
   const effectiveConnections = useMemo(() => {
     return fetchedConnections !== null ? fetchedConnections : (activeProviders || []);
@@ -350,6 +355,12 @@ function ModelPicker({
     return combos.filter(c => matchesSearch(c.name, parsedQuery));
   }, [combos, parsedQuery, kindFilter, capFilter]);
 
+  const filteredInjections = useMemo(() => {
+    if (kindFilter) return [];
+    return injections.filter((i) => (!capFilter || getCaps(i.model)?.[capFilter] === true)
+      && (parsedQuery.isEmpty || matchesSearch({ id: i.name, name: i.name, value: i.model }, parsedQuery)));
+  }, [injections, parsedQuery, kindFilter, capFilter, getCaps]);
+
   // Filter models by search query (supports substring, regex, and negation !token / -token)
   const filteredGroups = useMemo(() => {
     const filtered = {};
@@ -393,13 +404,15 @@ function ModelPicker({
 
   // A provider the search emptied falls back to everything that matches.
   const groups = Object.entries(filteredGroups);
-  const current = view === "combos" ? (filteredCombos.length ? view : "all") : filteredGroups[view] ? view : "all";
+  const has = { combos: filteredCombos.length > 0, injections: filteredInjections.length > 0 };
+  const current = has[view] || filteredGroups[view] ? view : "all";
   const shownCombos = current === "all" || current === "combos" ? filteredCombos : [];
+  const shownInjections = current === "all" || current === "injections" ? filteredInjections : [];
   const shownGroups = current === "all" ? groups : groups.filter(([id]) => id === current);
   // Web search and fetch pick the provider itself, so a provider column would only repeat the list.
-  const flat = filteredCombos.length === 0 && groups.length > 0
+  const flat = !has.combos && !has.injections && groups.length > 0
     && groups.every(([, group]) => group.models.length === 1 && group.models[0].name === group.name);
-  const total = filteredCombos.length + groups.reduce((sum, [, group]) => sum + group.models.length, 0);
+  const total = filteredCombos.length + filteredInjections.length + groups.reduce((sum, [, group]) => sum + group.models.length, 0);
 
   // Batch actions cover the models on screen, never placeholders or combos.
   const visibleModels = useMemo(() => Object.entries(filteredGroups)
@@ -452,7 +465,7 @@ function ModelPicker({
     listRef.current?.scrollTo(0, 0);
   };
 
-  // Arrow keys walk the pills, starting from the search field.
+  // Arrow keys walk the choices, starting from the search field.
   const moveFocus = (event) => {
     if (event.nativeEvent.isComposing) return;
     const rows = [...(listRef.current?.querySelectorAll("button") || [])];
@@ -470,7 +483,7 @@ function ModelPicker({
       if (event.key !== "ArrowUp") rows[at + (event.key === "ArrowLeft" ? -1 : 1)]?.focus();
       return;
     }
-    // Up and down: the pill of the next line that lies closest.
+    // Up and down: the one in the next line that lies closest.
     const from = rows[at].getBoundingClientRect();
     const down = event.key === "ArrowDown";
     const boxes = rows.map((row) => ({ row, box: row.getBoundingClientRect() }))
@@ -554,6 +567,8 @@ function ModelPicker({
           {!flat && <div className="kz-picker-rail custom-scrollbar" role="group" aria-label="Providers">
             {railButton("all", <span className="material-symbols-outlined" aria-hidden="true">apps</span>, "All", total)}
             {filteredCombos.length > 0 && railButton("combos", <span className="material-symbols-outlined" aria-hidden="true">layers</span>, "Combos", filteredCombos.length)}
+            {has.injections && railButton("injections", <span className="material-symbols-outlined" aria-hidden="true">vaccines</span>, "Prompt Injection", filteredInjections.length)}
+            {(has.combos || has.injections) && groups.length > 0 && <hr />}
             {groups.map(([id, group]) => railButton(id, <GroupIcon id={id} group={group} />, group.name, group.models.length))}
           </div>}
 
@@ -563,7 +578,7 @@ function ModelPicker({
                 {current === "all" && <h3><span className="material-symbols-outlined" aria-hidden="true">layers</span>Combos</h3>}
                 <div>
                   {shownCombos.map((combo) => (
-                    <PickerPill
+                    <Choice
                       key={combo.id}
                       name={combo.name}
                       detail={`${combo.models?.length || 0} ${translate("models")}`}
@@ -576,17 +591,35 @@ function ModelPicker({
                 </div>
               </section>
             )}
+            {shownInjections.length > 0 && (
+              <section>
+                {current === "all" && <h3><span className="material-symbols-outlined" aria-hidden="true">vaccines</span>Prompt Injection</h3>}
+                <div>
+                  {shownInjections.map((item) => (
+                    <Choice
+                      key={item.id}
+                      name={item.name}
+                      detail={item.model}
+                      title={item.model}
+                      caps={getCaps(item.model)}
+                      chosen={isChosen(item.name)}
+                      multiple={!closeOnSelect}
+                      onClick={() => handleSelect({ id: item.name, name: item.name, value: item.name })}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
             {shownGroups.map(([id, group]) => {
               const wildcard = `${group.alias || id}/*`;
-              const seen = new Set();
-              const twice = new Set(group.models.map((m) => m.name).filter((n) => seen.size === seen.add(n).size));
               return (
                 <section key={id}>
                   {current === "all" && !flat && <h3><GroupIcon id={id} group={group} />{group.name}</h3>}
                   <div>
                     {allowProviderWildcard && (
-                      <PickerPill
+                      <Choice
                         name="Every model from this provider"
+                        detail={wildcard}
                         title={wildcard}
                         chosen={isChosen(wildcard)}
                         multiple={!closeOnSelect}
@@ -594,11 +627,11 @@ function ModelPicker({
                       />
                     )}
                     {group.models.map((model) => (
-                      <PickerPill
+                      <Choice
                         key={model.value}
                         icon={flat ? <GroupIcon id={id} group={group} /> : null}
                         name={model.isPlaceholder ? "Type a model ID yourself" : model.name}
-                        detail={!model.isPlaceholder && twice.has(model.name) ? model.value : null}
+                        detail={model.isPlaceholder || flat ? null : model.value}
                         title={model.value}
                         tag={model.isCustom && !model.isPlaceholder ? "custom" : null}
                         caps={flat || model.isPlaceholder ? null : getCaps(model.value)}
@@ -631,17 +664,19 @@ function GroupIcon({ id, group }) {
   );
 }
 
-// A choice as a pill. The full id is in the tooltip, and on the pill itself
-// when the name alone could mean two things.
-function PickerPill({ icon, name, detail, title, tag, caps, chosen, multiple, outlined, onClick }) {
+// One choice: its name, and below it the id a request would carry. Where several
+// can be chosen it has a box to tick.
+function Choice({ icon, name, detail, title, tag, caps, chosen, multiple, outlined, onClick }) {
   return (
-    <button type="button" className={cn("kz-pill", outlined && "is-add")} aria-pressed={chosen} onClick={onClick} title={title}>
-      {multiple && <span className="material-symbols-outlined" aria-hidden="true">{chosen ? "check" : "add"}</span>}
+    <button type="button" className={cn("kz-choice", outlined && "is-add")} aria-pressed={chosen} onClick={onClick} title={title}>
+      {multiple && <i className="kz-choice-box" aria-hidden="true" />}
       {icon}
-      <b>{name}</b>
-      {tag && <small>{tag}</small>}
-      {detail && <small>{detail}</small>}
-      <CapacityBadges caps={caps} colorOverride="kz-pill-cap" size={15} />
+      <span>
+        <b>{name}{tag && <em>{tag}</em>}</b>
+        {detail && detail !== name && <small>{detail}</small>}
+      </span>
+      <CapacityBadges caps={caps} size={16} />
+      {!multiple && chosen && <span className="material-symbols-outlined" aria-hidden="true">check</span>}
     </button>
   );
 }
@@ -671,4 +706,5 @@ ModelSelectModal.propTypes = {
   addedModelValues: PropTypes.arrayOf(PropTypes.string),
   closeOnSelect: PropTypes.bool,
   allowProviderWildcard: PropTypes.bool,
+  providersOnly: PropTypes.bool, // no combos, no models with instructions
 };

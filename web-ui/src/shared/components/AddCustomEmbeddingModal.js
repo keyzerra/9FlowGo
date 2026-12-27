@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Modal, Input, Button, Badge } from "@/shared/components";
+import ProviderImageField from "@/shared/components/ProviderImageField";
+import { getProviderIconSrc, providerIconChanged } from "@/shared/utils/providerIcon";
 
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 
@@ -46,6 +48,7 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
         name: formData.name,
         prefix: formData.prefix,
         baseUrl: formData.baseUrl,
+        image: formData.image,
       };
       if (!isEdit) payload.type = "custom-embedding";
 
@@ -56,6 +59,7 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
       });
       const data = await res.json();
       if (res.ok) {
+        if (isEdit && payload.image !== undefined) providerIconChanged(node.id);
         if (isEdit) onSaved?.(data.node);
         else onCreated?.(data.node);
       }
@@ -110,6 +114,11 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
   return (
     <Modal isOpen={isOpen} title={isEdit ? "Edit Custom Embedding" : "Add Custom Embedding"} onClose={onClose}>
       <div className="flex flex-col gap-4">
+        <ProviderImageField
+          value={formData.image}
+          current={node?.hasImage ? getProviderIconSrc(node.id) : ""}
+          onChange={(image) => setFormData((prev) => ({ ...prev, image }))}
+        />
         <Input
           label="Name"
           value={formData.name}

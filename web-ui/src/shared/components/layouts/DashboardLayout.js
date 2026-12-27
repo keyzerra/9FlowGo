@@ -34,7 +34,7 @@ function getToastStyle(type) {
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // The export uses trailing slashes.
-  const isChat = usePathname()?.replace(/\/+$/, "") === "/dashboard/basic-chat";
+  const isChat = ["/dashboard/basic-chat", "/dashboard/playground"].includes(usePathname()?.replace(/\/+$/, ""));
   const notifications = useNotificationStore((state) => state.notifications);
   const removeNotification = useNotificationStore((state) => state.removeNotification);
 

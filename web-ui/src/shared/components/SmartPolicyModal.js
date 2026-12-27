@@ -110,10 +110,10 @@ export default function SmartPolicyModal({
                     setSelectedPolicy(p.id);
                   }
                 }}
-                className={`relative flex flex-col rounded-[14px] border p-3 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                className={`relative flex flex-col rounded-[14px] p-3 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                   isSelected
-                    ? "border-brand-500 bg-brand-500/5"
-                    : "border-border/60 hover:border-border hover:bg-black/[0.01] dark:hover:bg-white/[0.01]"
+                    ? "bg-[var(--kz-choice-on)]"
+                    : "bg-[var(--kz-choice)] hover:bg-[var(--kz-box-head)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export default function SmartPolicyModal({
                       className={`size-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                         isSelected
                           ? "border-brand-500 bg-brand-500/10 text-primary"
-                          : "border-border-subtle bg-surface"
+                          : "border-text-muted/60"
                       }`}
                     >
                       {isSelected && <span className="size-1.5 rounded-full bg-brand-500" />}
@@ -197,7 +197,7 @@ export default function SmartPolicyModal({
         </div>
 
         {/* Prompt Cache Benefit Callout */}
-        <div className="rounded-xl border border-brand-500/20 bg-brand-500/[0.03] p-3 text-xs flex items-start gap-2.5">
+        <div className="rounded-xl bg-[var(--kz-choice)] p-3 text-xs flex items-start gap-2.5">
           <span className="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">
             bolt
           </span>

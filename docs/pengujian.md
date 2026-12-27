@@ -27,19 +27,19 @@ dibutuhkannya tertulis di awal skrip.
 
 ## Oleh orang
 
-Yang ini tidak bisa dinilai mesin. Mintalah satu pengguna Windows mencoba rilis percobaan, dan satu pengguna Mac setelah macOS ikut dirilis
-(`v0.1.0-rc1`), sekitar 10 menit. Selama belum ada rilis biasa, versinya harus disebut saat memasang.
+Yang ini tidak bisa dinilai mesin. Mintalah satu pengguna Windows mencobanya, dan satu pengguna Mac setelah macOS ikut dirilis,
+sekitar 10 menit.
 
 Linux, dan macOS nanti, di terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | FLOWGO_VERSION=0.1.0-rc1 sh
+curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | sh
 ```
 
 Windows, di PowerShell:
 
 ```powershell
-$env:FLOWGO_VERSION = "0.1.0-rc1"; irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
 
 | Yang dicoba | Yang diharapkan |
@@ -53,5 +53,7 @@ $env:FLOWGO_VERSION = "0.1.0-rc1"; irm https://raw.githubusercontent.com/keyzerr
 | *Hide to the system tray*, lalu tutup terminal | Ikon K muncul di tray. *Open dashboard* dan *Quit* berfungsi |
 | Aktifkan *Start at login*, lalu restart komputer | 9FlowGo menyala sendiri |
 | `9flow-go uninstall` | Animasinya tampil, dan setelah itu perintahnya tidak ada lagi |
+
+Untuk mencoba rilis percobaan, isi `FLOWGO_VERSION` dengan nomornya sebelum memasang.
 
 Kalau ada yang gagal, minta foto layar, versi sistemnya, dan keluaran `9flow-go serve`.

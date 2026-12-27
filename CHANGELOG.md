@@ -1,3 +1,36 @@
+# v0.1.1 (Unreleased)
+
+## Features
+- **Prompt Injection** adds your own instructions to one model, which then appears in the model picker under a name of its own, or to every request. A test shows the answer without and with them, side by side.
+- **Playground** is a new page to try any model: system instructions, temperature, top P, answer length, thinking, images, time and tokens of every answer, and the same request as curl, Python or JavaScript.
+- **Battle Model Arena** has a Benchmark tab: up to four models do the same 12 tasks, whose answers are checked automatically, and are compared by score, speed and tokens.
+- **TagFlow AI** is a new provider, for chat, embeddings and images.
+
+## Improvements
+- The login page and Settings name the maker, [Keyzerra](https://keyzerra.com).
+- **Providers page** is back to sections of cards (custom, OAuth, free tier, API key), in a tidier form. Providers with an account come first and stand out.
+- **Token Saver** no longer has custom prompt presets. A preset saved earlier is kept in backups but is not sent.
+- **Provider page**: "Select" chooses several models, to remove them in one go.
+- Checkboxes and radio buttons have the dashboard's own look in every browser.
+- **Provider page**: the name and logo are shown once, in the header, for free and custom providers too.
+- Scrollbars on phones and tablets are a faint hairline.
+- **Custom providers**: format, address (with a copy button) and prefix are one strip at the top, and API keys are added under Connections as for any other provider.
+- **Custom providers**: adding a model is one field that shows the full name, and results appear below it instead of in a browser dialog.
+- **Custom providers** can have a picture of your own. Without one they show the 9FlowGo logo.
+- The search in the header is an icon that opens into the field when clicked.
+- The sidebar is grouped by purpose: Connect, Optimize, Monitor and Tools.
+- **Quota Tracker**: cards of one size with a line per quota, and every bar has a colour: green, yellow below 30%, red from 10%.
+- **Model picker**: models in even columns, each with its full ID below the name.
+- **Popups**: every window is now glass, without outlines.
+- **Light mode**: softer text.
+- **Command line menu**: every screen moves now. Lists arrive row by row, questions have a caret and a yes/no choice, waiting shows a spinner, and results appear letter by letter. `FLOWGO_NO_ANIMATION=1` turns all of it off.
+
+## Fixes
+- **Combos**: ticking a combo no longer makes the row above the list grow and push the list down.
+- **Windows**: flags in the language list are pictures; they were two letters before.
+- **Windows**: the circle in the background stays when transparency effects are off.
+- **Windows**: pictures and styles no longer depend on file types other programs have changed.
+
 # v0.1.0 (2026-12-27)
 
 First version of 9FlowGo, a rewrite of [9Router](https://github.com/decolua/9router) in Go.

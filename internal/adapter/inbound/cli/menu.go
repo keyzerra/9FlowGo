@@ -54,8 +54,8 @@ type menu struct {
 	open func(string) error
 }
 
-// errBack leaves a menu whose subject is gone, or a question left empty.
-var errBack = errors.New("back")
+// errBack also leaves a menu whose subject is gone, or a question left empty.
+var errBack = ErrBack
 
 // loop shows a menu until the user goes back. The rows are read again each
 // time, so they show what the last choice changed.
@@ -282,13 +282,15 @@ func (m *menu) connection(id, provider string) error {
 }
 
 func (m *menu) test(id string) error {
-	fmt.Fprintln(m.ui.out, "Testing…")
+	done := m.ui.Busy("Testing…")
 	var r struct {
 		Valid     bool
 		Error     string
 		LatencyMs int
 	}
-	if err := m.c.Do("POST", "/api/providers/"+url.PathEscape(id)+"/test", nil, &r); err != nil {
+	err := m.c.Do("POST", "/api/providers/"+url.PathEscape(id)+"/test", nil, &r)
+	done()
+	if err != nil {
 		return err
 	}
 	if !r.Valid {
@@ -332,11 +334,11 @@ func (m *menu) addConnection() error {
 func (m *menu) connect(p provider) error {
 	if p.needsDashboard() {
 		page := m.c.Base + "/dashboard/providers/" + url.PathEscape(p.ID)
-		fmt.Fprintf(m.ui.out, "%s is connected in the dashboard:\n  %s\n", clean(p.Name), page)
+		m.ui.Print("%s is connected in the dashboard:\n  %s", clean(p.Name), page)
 		_ = m.open(page)
 		return m.ui.Pause()
 	}
-	fmt.Fprintf(m.ui.out, "Connect %s (leave empty to go back)\n\n", clean(p.Name))
+	m.ui.Print("Connect %s (leave empty to go back)", clean(p.Name))
 	key, err := m.ui.Secret("API key (not shown): ")
 	if err != nil || key == "" {
 		return err
@@ -474,7 +476,7 @@ func (m *menu) createKey() (apiKey, error) {
 }
 
 func (m *menu) showKey(key string) error {
-	fmt.Fprintf(m.ui.out, "\n  %s\n\n", clean(key))
+	m.ui.Print("\n  %s\n", clean(key))
 	if m.ui.tty && copyText(key) {
 		m.ui.OK("Copied to the clipboard")
 	}
@@ -634,9 +636,11 @@ func (m *menu) models() ([]Row, error) {
 	var r struct {
 		Data []struct{ ID string }
 	}
-	fmt.Fprintln(m.ui.out, "Loading models…")
+	done := m.ui.Busy("Loading models…")
 	open := &Client{Base: m.c.Base, HTTP: m.c.HTTP} // the token is no API key
-	if err := open.Do("GET", "/v1/models", nil, &r); err != nil {
+	err := open.Do("GET", "/v1/models", nil, &r)
+	done()
+	if err != nil {
 		return nil, err
 	}
 	rows := make([]Row, 0, len(r.Data))
@@ -843,9 +847,11 @@ func (m *menu) tunnel() item {
 		if err != nil || !yes {
 			return err
 		}
-		fmt.Fprintln(m.ui.out, "Opening the tunnel… (this can take a minute the first time)")
+		done := m.ui.Busy("Opening the tunnel… (this can take a minute the first time)")
 		var r struct{ PublicURL, TunnelURL string }
-		if err := m.c.Do("POST", "/api/tunnel/enable", nil, &r); err != nil {
+		err = m.c.Do("POST", "/api/tunnel/enable", nil, &r)
+		done()
+		if err != nil {
 			return err
 		}
 		return m.done("Tunnel open: %s", firstNonEmpty(r.PublicURL, r.TunnelURL))

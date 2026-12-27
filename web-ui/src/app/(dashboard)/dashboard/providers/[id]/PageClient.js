@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useClientParams } from "@/shared/hooks/useClientParams";
 import Link from "next/link";
-import Image from "next/image";
-import { getProviderIconSrc, markProviderIconMissing } from "@/shared/utils/providerIcon";
+import { getProviderIconSrc, providerIconChanged } from "@/shared/utils/providerIcon";
+import { useHeaderTitleStore } from "@/store/headerTitleStore";
 import { Card, Button, Badge, Input, Modal, CardSkeleton, OAuthModal, KiroOAuthWrapper, CursorAuthModal, ZedAuthModal, XiaomiMimoAuthModal, IFlowCookieModal, GitLabAuthModal, Toggle, Select, EditConnectionModal, NoAuthProxyCard, ConfirmModal } from "@/shared/components";
 import { OAUTH_PROVIDERS, APIKEY_PROVIDERS, FREE_PROVIDERS, FREE_TIER_PROVIDERS, WEB_COOKIE_PROVIDERS, getProviderAlias, isOpenAICompatibleProvider, isAnthropicCompatibleProvider, AI_PROVIDERS } from "@/shared/constants/providers";
 import { getModelsByProviderId, getModelKind } from "@/shared/constants/models";
@@ -70,7 +70,6 @@ export default function ProviderDetailPage() {
   const [selectedConnection, setSelectedConnection] = useState(null);
   const [modelAliases, setModelAliases] = useState({});
   const [customModels, setCustomModels] = useState([]);
-  const [headerImgError, setHeaderImgError] = useState(false);
   const [modelTestResults, setModelTestResults] = useState({});
   const [modelsTestError, setModelsTestError] = useState("");
   const [testingModelIds, setTestingModelIds] = useState(() => new Set());
@@ -90,7 +89,11 @@ export default function ProviderDetailPage() {
   const catalogRequest = useRef(0);
   const [liveModelsError, setLiveModelsError] = useState(null);
   const [kiloFreeModels, setKiloFreeModels] = useState([]);
+  const showHeaderTitle = useHeaderTitleStore((st) => st.show);
+  const clearHeaderTitle = useHeaderTitleStore((st) => st.clear);
   const [disabledModelIds, setDisabledModelIds] = useState([]);
+  const [picked, setPicked] = useState(null); // models chosen to be removed together; null = not choosing
+  const [removingModels, setRemovingModels] = useState(false);
   const [confirmState, setConfirmState] = useState(null);
   const [showAgRiskModal, setShowAgRiskModal] = useState(false);
   const [oneByOneRunning, setOneByOneRunning] = useState(false);
@@ -228,6 +231,16 @@ export default function ProviderDetailPage() {
   const providerDisplayAlias = isCompatible
     ? (providerNode?.prefix || providerId)
     : providerAlias;
+
+  // The page header shows the name and logo: only this page knows them for a
+  // custom provider.
+  const headerName = providerInfo?.name;
+  const headerImage = headerName ? getProviderIconSrc(providerInfo.id) : "";
+  useEffect(() => {
+    if (!headerName) return undefined;
+    showHeaderTitle({ id: providerId, name: headerName, image: headerImage });
+    return clearHeaderTitle;
+  }, [providerId, headerName, headerImage, showHeaderTitle, clearHeaderTitle]);
 
   const fetchDisabledModels = useCallback(async () => {
     try {
@@ -388,6 +401,7 @@ export default function ProviderDetailPage() {
       });
       const data = await res.json();
       if (!res.ok) return data.error || "Failed to save provider";
+      if (formData.image !== undefined) providerIconChanged(providerId);
       setProviderNode(data.node);
       await fetchConnections();
       setShowEditNodeModal(false);
@@ -1081,12 +1095,11 @@ export default function ProviderDetailPage() {
       {connections
         .map((conn, index) => (
           <div key={conn.id} className="flex min-w-0 items-stretch">
-            <div className="flex shrink-0 items-start pl-1 pt-3 sm:items-center sm:pl-2 sm:pt-0">
+            <div className="flex shrink-0 items-start pr-1 pt-2.5 sm:items-center sm:pl-2 sm:pr-0 sm:pt-0">
               <input
                 type="checkbox"
                 checked={isSelected(conn.id)}
                 onChange={() => toggleSelectConnection(conn.id)}
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -1209,6 +1222,85 @@ export default function ProviderDetailPage() {
     }
   };
 
+  // The models a selection can hold: "custom" and "alias" ones were added by the
+  // user and are deleted, "builtin" ones are disabled.
+  const removableModels = () => [
+    ...getProviderCustomModelRows({
+      customModels, modelAliases, providerAlias: providerStorageAlias, type: "llm",
+      ...(isCompatible ? {} : { builtInModels: models }),
+    }).map(({ id, alias, source }) => ({ id, alias, source })),
+    ...(isCompatible ? [] : [...models, ...kiloFreeModels.filter((fm) => !models.some((m) => m.id === fm.id))]
+      .filter((m) => { const k = getModelKind(m); return (!k || k === "llm") && !disabledModelIds.includes(m.id); })
+      .map(({ id }) => ({ id, source: "builtin" }))),
+  ].map((m) => ({ ...m, key: `${m.source}:${m.id}` }));
+
+  const handlePickModel = (key) => setPicked((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  });
+
+  const handleRemovePicked = (chosen) => {
+    const added = chosen.filter((m) => m.source !== "builtin");
+    const builtIn = chosen.filter((m) => m.source === "builtin");
+    const lines = [];
+    if (added.length) lines.push(`${translate("Deleted for good:")} ${added.length}`);
+    if (builtIn.length) lines.push(`${translate("Disabled, and can be restored below the list:")} ${builtIn.length}`);
+    setConfirmState({
+      title: translate("Remove the selected models?"),
+      message: lines.join(". "),
+      onConfirm: async () => {
+        setConfirmState(null);
+        setRemovingModels(true);
+        const send = async (url, init) => {
+          const res = await fetch(url, init);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        };
+        const work = added.map((m) => () => send(m.source === "custom"
+          ? `/api/models/custom?${new URLSearchParams({ providerAlias: providerStorageAlias, id: m.id, type: "llm" })}`
+          : `/api/models/alias?alias=${encodeURIComponent(m.alias)}`, { method: "DELETE" }));
+        if (builtIn.length) {
+          work.push(() => send("/api/models/disabled", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ providerAlias: providerStorageAlias, ids: builtIn.map((m) => m.id) }),
+          }));
+        }
+        let failed = 0;
+        for (const step of work) {
+          try { await step(); } catch { failed += 1; }
+        }
+        await Promise.all([fetchCustomModels(), fetchAliases(), fetchDisabledModels()]);
+        window.dispatchEvent(new CustomEvent("customModelChanged"));
+        setRemovingModels(false);
+        setPicked(null);
+        if (failed) alert(translate("Some models could not be removed. Please try again."));
+      },
+    });
+  };
+
+  const renderModelPicking = (rows) => {
+    const chosen = rows.filter((m) => picked.has(m.key));
+    const all = chosen.length === rows.length;
+    return (
+      <div className="kz-models-pick">
+        <label>
+          <input
+            type="checkbox"
+            checked={all}
+            ref={(el) => { if (el) el.indeterminate = chosen.length > 0 && !all; }}
+            onChange={() => setPicked(new Set(all ? [] : rows.map((m) => m.key)))}
+          />
+          <span>{chosen.length > 0 ? `${chosen.length} ${translate("selected")}` : `${translate("Select all")} (${rows.length})`}</span>
+        </label>
+        <Button size="sm" variant="danger" icon="delete" loading={removingModels} disabled={!chosen.length || removingModels} title="Remove" aria-label="Remove" onClick={() => handleRemovePicked(chosen)}>
+          Remove
+        </Button>
+        <Button size="sm" variant="ghost" icon="close" title="Cancel" aria-label="Cancel" disabled={removingModels} onClick={() => setPicked(null)}>Cancel</Button>
+      </div>
+    );
+  };
+
   const renderModelsSection = () => {
     if (isCompatible) {
       return (
@@ -1225,6 +1317,8 @@ export default function ProviderDetailPage() {
           onDeleteCustomModel={(modelId) => handleDeleteCustomModel(modelId, "llm", providerStorageAlias)}
           connections={connections}
           isAnthropic={isAnthropicCompatible}
+          picked={picked}
+          onPick={handlePickModel}
         />
       );
     }
@@ -1271,6 +1365,8 @@ export default function ProviderDetailPage() {
             isFree={false}
             caps={getCaps(`${providerId}/${model.id}`)}
             thinkingSuffix={resolveThinkingSuffix(model.id)}
+            picked={picked ? picked.has(`${model.source}:${model.id}`) : undefined}
+            onPick={() => handlePickModel(`${model.source}:${model.id}`)}
           />
         ))}
 
@@ -1297,6 +1393,8 @@ export default function ProviderDetailPage() {
               onDisable={() => handleDisableModel(model.id)}
               caps={getCaps(`${providerId}/${model.id}`)}
               thinkingSuffix={resolveThinkingSuffix(model.id)}
+              picked={picked ? picked.has(`builtin:${model.id}`) : undefined}
+              onPick={() => handlePickModel(`builtin:${model.id}`)}
             />
           );
         })}
@@ -1414,75 +1512,35 @@ export default function ProviderDetailPage() {
     );
   }
 
-  // Determine icon path: OpenAI Compatible providers use specialized icons
-  const getHeaderIconPath = () => {
-    if (isOpenAICompatible && providerInfo.apiType) {
-      return providerInfo.apiType === "responses" ? "/providers/oai-r.png" : "/providers/oai-cc.png";
-    }
-    if (isAnthropicCompatible) {
-      return "/providers/anthropic-m.png";
-    }
-    return getProviderIconSrc(providerInfo.id);
-  };
+  const responsesApi = providerNode?.apiType === "responses";
+  const nodeFormat = isAnthropicCompatible ? "Messages API" : responsesApi ? "Responses API" : "Chat Completions";
+  const nodeAddress = `${(providerNode?.baseUrl || "").replace(/\/$/, "")}/${isAnthropicCompatible ? "messages" : responsesApi ? "responses" : "chat/completions"}`;
+  const handleDeleteNode = () => setConfirmState({
+    title: `${translate("Delete")} "${providerInfo.name}"?`,
+    message: "Its connections and models are deleted with it. This cannot be undone.",
+    onConfirm: async () => {
+      setConfirmState(null);
+      try {
+        const res = await fetch(`/api/provider-nodes/${providerId}`, { method: "DELETE" });
+        if (res.ok) router.push("/dashboard/providers");
+      } catch (error) {
+        console.log("Error deleting provider node:", error);
+      }
+    },
+  });
+  const providerUrl = providerInfo.notice?.apiKeyUrl || providerInfo.notice?.signupUrl || providerInfo.website;
 
   return (
     <div className="flex min-w-0 flex-col gap-6 px-1 sm:gap-8 sm:px-0">
-      {/* Header */}
-      <div className="min-w-0">
-        <Link
-          href="/dashboard/providers"
-          className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-primary transition-colors mb-4"
-        >
-          <span className="material-symbols-outlined text-lg">arrow_back</span>
-          Back to Providers
-        </Link>
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <div
-            className="flex size-12 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: `${providerInfo.color}15` }}
-          >
-            {headerImgError || !getHeaderIconPath() ? (
-              <span className="text-sm font-bold" style={{ color: providerInfo.color }}>
-                {providerInfo.textIcon || providerInfo.id.slice(0, 2).toUpperCase()}
-              </span>
-            ) : (
-              <Image
-                src={getHeaderIconPath()}
-                alt={providerInfo.name}
-                width={48}
-                height={48}
-                className="max-h-12 max-w-12 rounded-lg object-contain"
-                sizes="48px"
-                onError={() => {
-                  markProviderIconMissing(providerInfo.id);
-                  setHeaderImgError(true);
-                }}
-              loading="lazy"
-              decoding="async"
-              />
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{providerInfo.name}</h1>
-              {(providerInfo.notice?.apiKeyUrl || providerInfo.notice?.signupUrl || providerInfo.website) && (
-                <a
-                  href={providerInfo.notice?.apiKeyUrl || providerInfo.notice?.signupUrl || providerInfo.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-primary hover:underline inline-flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-sm">open_in_new</span>
-                  {providerInfo.notice?.apiKeyUrl ? "Get API Key" : "Sign up / Learn more"}
-                </a>
-              )}
-            </div>
-            <p className="text-text-muted">
-              {connections.length} connection{connections.length === 1 ? "" : "s"}
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* The name and logo are in the page header */}
+      <nav aria-label="Provider" className="-mb-1 flex items-center justify-between gap-3 sm:-mb-3">
+        <Button size="sm" variant="secondary" icon="arrow_back" href="/dashboard/providers">All providers</Button>
+        {providerUrl && (
+          <Button size="sm" variant="secondary" iconRight="open_in_new" href={providerUrl}>
+            {providerInfo.notice?.apiKeyUrl ? "Get API Key" : "Sign up / Learn more"}
+          </Button>
+        )}
+      </nav>
 
       {providerInfo.deprecated && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
@@ -1509,64 +1567,25 @@ export default function ProviderDetailPage() {
       )}
 
       {isCompatible && providerNode && (
-        <Card>
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="text-lg font-semibold">{isAnthropicCompatible ? "Anthropic Compatible Details" : "OpenAI Compatible Details"}</h2>
-              <p className="break-all text-sm text-text-muted">
-                {isAnthropicCompatible ? "Messages API" : (providerNode.apiType === "responses" ? "Responses API" : "Chat Completions")} · {(providerNode.baseUrl || "").replace(/\/$/, "")}/
-                {isAnthropicCompatible ? "messages" : (providerNode.apiType === "responses" ? "responses" : "chat/completions")}
-              </p>
+        <section className="kz-custom lg-surface" aria-label="Provider details">
+          <dl>
+            <div><dt>Format</dt><dd>{nodeFormat}</dd></div>
+            <div className="is-wide">
+              <dt>Address</dt>
+              <dd data-i18n-skip="true">
+                <code title={nodeAddress}>{nodeAddress}</code>
+                <button type="button" className="kz-icon-btn" title="Copy" aria-label="Copy the address" onClick={() => copy(nodeAddress, "node-address")}>
+                  <span className="material-symbols-outlined" aria-hidden="true">{copied === "node-address" ? "check" : "content_copy"}</span>
+                </button>
+              </dd>
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
-              <Button
-                size="sm"
-                icon="add"
-                onClick={() => {
-                  setAddConnectionError("");
-                  setShowAddApiKeyModal(true);
-                }}
-                className="w-full sm:w-auto"
-              >
-                Add API Key
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                icon="edit"
-                onClick={() => setShowEditNodeModal(true)}
-                className="w-full sm:w-auto"
-              >
-                Edit
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                icon="delete"
-                onClick={async () => {
-                  setConfirmState({
-                    title: "Delete Compatible Node",
-                    message: `Delete this ${isAnthropicCompatible ? "Anthropic" : "OpenAI"} Compatible node?`,
-                    onConfirm: async () => {
-                      setConfirmState(null);
-                      try {
-                        const res = await fetch(`/api/provider-nodes/${providerId}`, { method: "DELETE" });
-                        if (res.ok) {
-                          router.push("/dashboard/providers");
-                        }
-                      } catch (error) {
-                        console.log("Error deleting provider node:", error);
-                      }
-                    }
-                  });
-                }}
-                className="w-full sm:w-auto"
-              >
-                Delete
-              </Button>
-            </div>
+            <div><dt>Prefix</dt><dd data-i18n-skip="true"><code>{providerDisplayAlias}/</code></dd></div>
+          </dl>
+          <div className="kz-custom-tools">
+            <Button size="sm" variant="secondary" icon="edit" onClick={() => setShowEditNodeModal(true)}>Edit</Button>
+            <Button size="sm" variant="secondary" icon="delete" onClick={handleDeleteNode}>Delete</Button>
           </div>
-        </Card>
+        </section>
       )}
 
       {providerId === "freepi" && <FreepiAd connections={connections} />}
@@ -1577,7 +1596,9 @@ export default function ProviderDetailPage() {
       ) : (
         <Card>
           <div className="kz-conns-head mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-lg font-semibold">Connections</h2>
+            <h2 className="text-lg font-semibold">
+              Connections{connections.length > 0 && <> <span className="kz-prov-count">{connections.length}</span></>}
+            </h2>
             <div className="flex flex-wrap items-center gap-2">
               {connections.length > 0 && proxyPools.length > 0 && (
                 <Button
@@ -1732,89 +1753,86 @@ export default function ProviderDetailPage() {
                       type="checkbox"
                       checked={allSelected}
                       onChange={toggleSelectAllConnections}
-                      className="h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-primary"
                     />
                     Select All
                   </label>
                 </div>
               )}
               {connectionsList}
-              {!isCompatible && (
-                <div className="kz-conns-add mt-4 flex flex-wrap gap-2">
-                  {WEB_LOGIN_PROVIDERS.has(providerId) && (
-                    <WebLoginButton providerId={providerId} onConnected={fetchConnections} />
-                  )}
-                  {MCODE_LEASE_PROVIDERS.has(providerId) && (
-                    <MinimaxLeaseButton providerId={providerId} onConnected={fetchConnections} />
-                  )}
-                  {providerId === "iflow" && (
+              <div className="kz-conns-add mt-4 flex flex-wrap gap-2">
+                {WEB_LOGIN_PROVIDERS.has(providerId) && (
+                  <WebLoginButton providerId={providerId} onConnected={fetchConnections} />
+                )}
+                {MCODE_LEASE_PROVIDERS.has(providerId) && (
+                  <MinimaxLeaseButton providerId={providerId} onConnected={fetchConnections} />
+                )}
+                {providerId === "iflow" && (
+                  <Button
+                    size="sm"
+                    icon="cookie"
+                    variant="secondary"
+                    onClick={() => setShowIFlowCookieModal(true)}
+                    title="Add connection using browser cookie"
+                    className="w-full sm:w-auto"
+                  >
+                    Cookie
+                  </Button>
+                )}
+                {providerId === "codex" && (
+                  <Button
+                    size="sm"
+                    icon="playlist_add"
+                    variant="secondary"
+                    onClick={() => setShowBulkImportCodex(true)}
+                    title={translate("Bulk import codex accounts from JSON")}
+                    className="w-full sm:w-auto"
+                  >
+                    {translate("Bulk Add")}
+                  </Button>
+                )}
+                {providerId === "grok-cli" && (
+                  <Button
+                    size="sm"
+                    icon="playlist_add"
+                    variant="secondary"
+                    onClick={() => setShowBulkImportGrokCli(true)}
+                    title={translate("Bulk import Grok CLI accounts from JSON")}
+                    className="w-full sm:w-auto"
+                  >
+                    {translate("Bulk Add")}
+                  </Button>
+                )}
+                {hasDualAuthModes ? (
+                  <>
                     <Button
                       size="sm"
-                      icon="cookie"
+                      icon="lock"
                       variant="secondary"
-                      onClick={() => setShowIFlowCookieModal(true)}
-                      title="Add connection using browser cookie"
+                      onClick={triggerOAuthConnection}
                       className="w-full sm:w-auto"
                     >
-                      Cookie
+                      {oauthConnectionLabel}
                     </Button>
-                  )}
-                  {providerId === "codex" && (
                     <Button
                       size="sm"
-                      icon="playlist_add"
-                      variant="secondary"
-                      onClick={() => setShowBulkImportCodex(true)}
-                      title={translate("Bulk import codex accounts from JSON")}
+                      icon="key"
+                      onClick={triggerApiKeyConnection}
                       className="w-full sm:w-auto"
                     >
-                      {translate("Bulk Add")}
+                      {apiKeyConnectionLabel}
                     </Button>
-                  )}
-                  {providerId === "grok-cli" && (
-                    <Button
-                      size="sm"
-                      icon="playlist_add"
-                      variant="secondary"
-                      onClick={() => setShowBulkImportGrokCli(true)}
-                      title={translate("Bulk import Grok CLI accounts from JSON")}
-                      className="w-full sm:w-auto"
-                    >
-                      {translate("Bulk Add")}
-                    </Button>
-                  )}
-                  {hasDualAuthModes ? (
-                    <>
-                      <Button
-                        size="sm"
-                        icon="lock"
-                        variant="secondary"
-                        onClick={triggerOAuthConnection}
-                        className="w-full sm:w-auto"
-                      >
-                        {oauthConnectionLabel}
-                      </Button>
-                      <Button
-                        size="sm"
-                        icon="key"
-                        onClick={triggerApiKeyConnection}
-                        className="w-full sm:w-auto"
-                      >
-                        {apiKeyConnectionLabel}
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      size="sm"
-                      icon="add"
-                      onClick={triggerAddConnection}
-                      className="w-full sm:w-auto"
-                    >
-                      Add
-                    </Button>
-                  )}
-                </div>
-              )}
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    icon="add"
+                    onClick={triggerAddConnection}
+                    className="w-full sm:w-auto"
+                  >
+                    Add
+                  </Button>
+                )}
+              </div>
             </>
           )}
         </Card>
@@ -1851,7 +1869,12 @@ export default function ProviderDetailPage() {
               </div>
             )}
           </div>
+          {isCompatible && removableModels().length > 0 && (picked ? renderModelPicking(removableModels()) : (
+            <Button size="sm" variant="secondary" icon="checklist" title="Select" aria-label="Select" onClick={() => setPicked(new Set())}>Select</Button>
+          ))}
           {!isCompatible && (() => {
+            const removable = removableModels();
+            if (picked && removable.length > 0) return renderModelPicking(removable);
             const allIds = [
               ...models,
               ...kiloFreeModels.filter((fm) => !models.some((m) => m.id === fm.id)),
@@ -1870,6 +1893,11 @@ export default function ProviderDetailPage() {
                       {refreshingModels ? translate("Syncing...") : translate("Refresh")}
                     </Button>
                   </>
+                )}
+                {removable.length > 0 && (
+                  <Button size="sm" variant="secondary" icon="checklist" title="Select" aria-label="Select" onClick={() => setPicked(new Set())}>
+                    Select
+                  </Button>
                 )}
                 {disabledModelIds.length > 0 && (
                   <Button size="sm" variant="secondary" icon="restart_alt" title="Active All" onClick={handleEnableAll}>

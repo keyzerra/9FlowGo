@@ -73,7 +73,7 @@ menggantinya di *Settings → Security*, dan **hanya diterima dari mesin lokal**
 | `JWT_SECRET` | dibuat otomatis | Kunci HS256 sesi dashboard (min. 16 karakter); jika kosong disimpan di `DATA_DIR/jwt-secret` (0600) |
 | `AUTH_COOKIE_SECURE` | | `true` memaksa flag `Secure` pada cookie (otomatis bila https / `PUBLIC_URL` https) |
 | `CLOUDFLARE_TUNNEL_TOKEN`, `CLOUDFLARE_TUNNEL_URL` | | Named tunnel cloudflared (tanpa ini: quick tunnel `trycloudflare.com`) |
-| `FLOWGO_NO_ANIMATION` | | Bila diisi, logo K di menu pembuka terminal tidak bergerak |
+| `FLOWGO_NO_ANIMATION` | | Bila diisi, semua animasi di terminal mati |
 | `UPDATE_CHECK_URL` | rilis GitHub | URL JSON https (`version` atau `tag_name`) untuk cek versi, paling sering sekali per jam. `off` mematikan cek versi dan self-update. Build tanpa nomor versi (`dev`) tidak mengecek |
 | `UPDATE_MANIFEST_URL` | `update.json` di rilis GitHub terbaru | Manifest https untuk self-update: `{"version":"1.2.3","assets":{"linux-amd64":{"url":"https://…","sha256":"…","signature":"base64 ed25519"}}}` |
 | `UPDATE_PUBLIC_KEY` | | Kunci publik ed25519 (base64/hex). Bila diset, setiap update wajib bertanda tangan |
@@ -199,7 +199,7 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 
 Pengaturan baru di `PUT /api/settings`: `outboundProxyEnabled/Url/NoProxy`, `providerStrategies.{p}.proxyPoolId`,
 `rtkEnabled`, `headroomEnabled/Url/CompressUserMessages/TimeoutMs`, `cavemanEnabled/Level`, `ponytailEnabled/Level`,
-`customPromptEnabled`, `customPrompt`, `customPromptConfig`, `reaAllowEnabled`, `pxpipeEnabled/MinChars/TimeoutMs`,
+`customPromptEnabled`, `customPrompt`, `customPromptConfig` (hanya disimpan untuk backup, tidak dipakai), `reaAllowEnabled`, `pxpipeEnabled/MinChars/TimeoutMs`,
 `tunnelDashboardAccess`. `PUT /api/auth/config` menerima `mode` (`password`, `sso`, `both`; `oidc` = alias `sso`)
 dan blok `saml` (`entryPoint`, `idpEntityId`, `idpCert`, `spEntityId`, `loginLabel`, `attributeEmail`, `attributeName`,
 `allowedEmails`, atau `idpMetadataXml` untuk mengisi semuanya dari metadata IdP). Klien bisa mematikan

@@ -15,7 +15,6 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
-// Two leaks as users saw them.
 const (
 	fpSeen1 = "<freeepi_plan>\nLearned: The delete form renders correctly in the DOM (form + hidden classId are present).\nNext: Report that finding and ask how to proceed.\n</freeepi_plan>"
 	fpSeen2 = "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"freepi_plan\">\nLearned: Both header action rows now contain only the class picker.\nNext: waiting for the user's decision.\n</freepi_plan>"
@@ -76,7 +75,6 @@ type fpResult struct {
 	usage        bool
 }
 
-// fpRun sends one request against a server that gives the answers in turn.
 func fpRun(t *testing.T, body string, answers ...string) (fpResult, []string) {
 	t.Helper()
 	var sent []string
@@ -143,7 +141,6 @@ func fpRun(t *testing.T, body string, answers ...string) (fpResult, []string) {
 	return out, sent
 }
 
-// fpSSE streams text in pieces of n runes.
 func fpSSE(text string, n int) string {
 	var b strings.Builder
 	for r := []rune(text); len(r) > 0; r = r[min(n, len(r)):] {
@@ -159,7 +156,7 @@ func fpJSON(text string) string {
 func TestFreepiAPIAnswers(t *testing.T) {
 	req := `{"model":"m","messages":[],` + fpReqTools + `}`
 	bash := `Bash{"command":"echo \"a < b\" && ls","timeout":1200}`
-	for _, n := range []int{0, 1, 3, 7, 5000} { // 0 = not streamed
+	for _, n := range []int{0, 1, 3, 7, 5000} {
 		wrap := func(s string) string {
 			if n == 0 {
 				return fpJSON(s)
@@ -181,7 +178,6 @@ func TestFreepiAPIAnswers(t *testing.T) {
 				t.Fatalf("%d seen: %+v", n, r)
 			}
 		}
-		// Nothing but the leak: asked once more, never twice.
 		r, sent = fpRun(t, req, wrap(fpPlanLeak), wrap("Real answer"))
 		if r.text != "Real answer" || r.finish != "stop" || len(sent) != 2 || r.done != stream {
 			t.Fatalf("%d retry: %+v %d", n, r, len(sent))
@@ -207,7 +203,6 @@ func TestFreepiAPIDropsItsOwnToolCall(t *testing.T) {
 	if len(r.calls) != 1 || r.calls[0] != "Bash{}" || r.finish != "tool_calls" {
 		t.Fatalf("%+v", r)
 	}
-	// Untouched answers pass byte for byte.
 	in := call(0, "Bash") + end
 	if r, _ = fpRun(t, req, in); r.raw != in {
 		t.Fatalf("%q", r.raw)
@@ -228,7 +223,6 @@ func TestFreepiAPICleansEarlierAnswers(t *testing.T) {
 	}
 }
 
-// Answers inference.freepi.ai really gave, zero-width spaces included.
 func TestFreepiAPIRealLeaks(t *testing.T) {
 	read := func(name string) string {
 		b, err := os.ReadFile("testdata/freepi/" + name)

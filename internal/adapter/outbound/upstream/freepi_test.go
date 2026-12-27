@@ -121,7 +121,6 @@ func TestFreepiChatHeadersAndOneAtATime(t *testing.T) {
 		f.last.Get("x-session-id") == "" || f.last.Get("x-turn-id") == "" {
 		t.Fatalf("headers: %v", f.last)
 	}
-	// The account is busy until the first answer is closed.
 	second, err := e.Execute(context.Background(), call)
 	if err != nil || second.Status != 429 || second.ResetsAt.IsZero() || f.count("/v1/chat/completions") != 1 {
 		t.Fatalf("second: %+v %v", second, err)
@@ -134,8 +133,6 @@ func TestFreepiChatHeadersAndOneAtATime(t *testing.T) {
 	readBody(t, third)
 }
 
-// Like freepi-bridge, a 403 ads_required reports an ad (with the last
-// messages as context), fires its pixel, then retries the request once.
 func TestFreepiAdsRequiredReportedAndRetried(t *testing.T) {
 	f, e, call := newFreepi(t,
 		freepiReply(403, `{"code":"ads_required","message":"ads"}`),
@@ -162,8 +159,6 @@ func TestFreepiAdsRequiredReportedAndRetried(t *testing.T) {
 	}
 }
 
-// A second request within the gap reuses the recent report instead of asking
-// for another ad.
 func TestFreepiAdReportIsThrottled(t *testing.T) {
 	f, e, call := newFreepi(t, freepiReply(403, `{"code":"ads_required"}`))
 	for i := 0; i < 2; i++ {
@@ -199,8 +194,6 @@ func TestFreepiRetries(t *testing.T) {
 	}
 }
 
-// A full model is retried once for its ad, then fails without silently
-// switching to another model.
 func TestFreepiModelAtCapacityReturnsErrorWithoutSwitchingModel(t *testing.T) {
 	f, e, call := newFreepi(t,
 		freepiReply(409, `{"code":"model_at_capacity"}`),

@@ -8,7 +8,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"io/fs"
-	"mime"
 	"net/http"
 	"net/url"
 	"os"
@@ -212,6 +211,9 @@ func (s *Server) serveWebUI(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login/", http.StatusFound)
 		return
 	}
+	if s.serveProviderImage(w, r) {
+		return
+	}
 	name, dir, ok := u.resolve(p)
 	if !ok {
 		u.serveFile(w, r, "404.html", http.StatusNotFound)
@@ -235,15 +237,7 @@ func (u *webUI) serveFile(w http.ResponseWriter, r *http.Request, name string, s
 		return
 	}
 	h := w.Header()
-	ctype := mime.TypeByExtension(path.Ext(name))
-	switch path.Ext(name) {
-	case ".txt":
-		ctype = "text/x-component" // Next.js RSC payload
-	case ".webmanifest":
-		ctype = "application/manifest+json"
-	case ".woff2":
-		ctype = "font/woff2"
-	}
+	ctype := webTypes[path.Ext(name)]
 	if ctype == "" {
 		ctype = http.DetectContentType(b)
 	}
@@ -276,6 +270,25 @@ func (u *webUI) serveFile(w http.ResponseWriter, r *http.Request, name string, s
 	}
 	w.WriteHeader(status)
 	_, _ = w.Write(b)
+}
+
+// webTypes are the kinds of files in the export. Asking the mime package would
+// ask the computer too: on Windows any program can change what the registry says
+// about .svg or .css, and with nosniff a browser refuses a wrong type.
+var webTypes = map[string]string{
+	".css":         "text/css; charset=utf-8",
+	".gif":         "image/gif",
+	".html":        "text/html; charset=utf-8",
+	".ico":         "image/x-icon",
+	".jpg":         "image/jpeg",
+	".js":          "text/javascript; charset=utf-8",
+	".json":        "application/json",
+	".png":         "image/png",
+	".svg":         "image/svg+xml",
+	".txt":         "text/x-component", // Next.js RSC payload
+	".webmanifest": "application/manifest+json",
+	".webp":        "image/webp",
+	".woff2":       "font/woff2",
 }
 
 func acceptsGzip(r *http.Request) bool {

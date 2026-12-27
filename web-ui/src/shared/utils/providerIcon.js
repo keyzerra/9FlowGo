@@ -37,10 +37,22 @@ export function resolveProviderIconId(providerId) {
   return aliased;
 }
 
+// Counts the pictures changed while the page is open: a browser asks again only
+// for an address it has not seen.
+const versions = new Map();
+
+/** Call after the picture of a custom provider changed. */
+export function providerIconChanged(providerId) {
+  const id = normalizeId(providerId);
+  versions.set(id, (versions.get(id) || 0) + 1);
+}
+
 /** `/providers/{id}.png` or null when previously failed. */
 export function getProviderIconSrc(providerId) {
   const id = resolveProviderIconId(providerId);
-  return id ? `/providers/${id}.png` : null;
+  if (!id) return null;
+  const version = versions.get(id);
+  return `/providers/${id}.png${version ? `?v=${version}` : ""}`;
 }
 
 /** Call from img onError so later mounts skip the request. */

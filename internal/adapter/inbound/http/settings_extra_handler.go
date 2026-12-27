@@ -116,7 +116,15 @@ func (s *Server) registerSettingsAdmin(mux *http.ServeMux) {
 			writeGatewayError(w, shared.FormatOpenAI, &gateway.Error{Status: http.StatusBadRequest, Message: "Invalid JSON body"})
 			return
 		}
-		res, err := s.Chat.ChatAsAdmin(r.Context(), gateway.ChatCommand{SourceFormat: shared.FormatOpenAI, Body: body, Endpoint: "/api/dashboard/chat/completions"})
+		cmd := gateway.ChatCommand{SourceFormat: shared.FormatOpenAI, Body: body, Endpoint: "/api/dashboard/chat/completions"}
+		// The Prompt Injection page tries instructions before they are saved.
+		if draft, ok := body["_injection"].(map[string]any); ok {
+			id, _ := draft["id"].(string)
+			prompt, _ := draft["prompt"].(string)
+			cmd.Draft = &gateway.InjectionDraft{ID: id, Prompt: strings.TrimSpace(prompt)}
+		}
+		delete(body, "_injection")
+		res, err := s.Chat.ChatAsAdmin(r.Context(), cmd)
 		if err != nil {
 			if !errors.Is(err, context.Canceled) {
 				writeGatewayError(w, shared.FormatOpenAI, err)

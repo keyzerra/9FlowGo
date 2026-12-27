@@ -34,6 +34,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 	"github.com/keyzerra/9FlowGo/internal/application/dashauth"
 	"github.com/keyzerra/9FlowGo/internal/application/gateway"
+	"github.com/keyzerra/9FlowGo/internal/application/injection"
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/application/oauthflow"
 	"github.com/keyzerra/9FlowGo/internal/application/tokensaver"
@@ -124,7 +125,8 @@ func newHarnessWith(t *testing.T, cat *catalogadapter.Static) *harness {
 	logs := logbuffer.New(50)
 	log := slog.New(logs.Handler(slog.NewTextHandler(io.Discard, nil)))
 	prefs := &sqlite.ModelPrefsRepo{DB: db}
-	resolver := &gateway.Resolver{Catalog: cat, Nodes: nodes, Aliases: aliases, Combos: combos, Prefs: prefs}
+	resolver := &gateway.Resolver{Catalog: cat, Nodes: nodes, Aliases: aliases, Combos: combos, Prefs: prefs, Injections: &sqlite.InjectionRepo{DB: db}}
+	injections := &injection.Service{Repo: resolver.Injections, Combos: combos, Aliases: aliases, ModelRef: resolver.ModelRef, Clock: clk, NewID: management.NewID}
 	oauthClient := oauth.New()
 	quota := &fakeQuota{}
 	chat := gateway.NewChatService(gateway.Deps{
@@ -140,17 +142,18 @@ func newHarnessWith(t *testing.T, cat *catalogadapter.Static) *harness {
 		Tunnel:      &tunnel.Service{Drivers: []tunnel.Driver{&fakeTunnel{}, &fakeTunnel{name: "cloudflare"}, &fakeTunnel{name: "tailscale", res: tunnel.StartResult{AuthURL: "https://login.tailscale.com/a/1"}}}, Settings: st, LocalPort: 1, Clock: clk},
 		Version:     &appversion.Service{Current: "1.0.0", Clock: clk},
 		Terminal:    &terminal.Manager{Shell: "sh", Dir: t.TempDir()},
-		Arena:       &arena.Service{Repo: &sqlite.BattleRepo{DB: db}, Clock: clk, NewID: management.NewID, Canonical: resolver.CanonicalName},
+		Arena:       &arena.Service{Repo: &sqlite.BattleRepo{DB: db}, Bench: &sqlite.BattleRepo{DB: db}, Clock: clk, NewID: management.NewID, Canonical: resolver.CanonicalName},
 		Auth: &dashauth.Service{Repo: &sqlite.AuthConfigRepo{DB: db}, Secret: []byte("test-secret-0123456789abcdef"),
 			Clock: clk, Limiter: auth.NewLimiter(), OIDC: &oidc.Client{}, SAML: &samlsp.SP{}},
 		CLITools: &clitools.Service{Env: clitools.Env{Home: t.TempDir()}, Files: configfs.Files{}},
 		ProxyPools: &management.ProxyPoolService{Deployer: &relaydeploy.Deployer{}, Repo: pools, Connections: conns, Settings: st,
 			Tester: upstream.ProxyTester{}, Clock: clk},
-		Combos: &management.ComboService{Repo: combos, Planner: planner, Sticky: chat.Sticky(), Clock: clk},
+		Combos:     &management.ComboService{Repo: combos, Planner: planner, Sticky: chat.Sticky(), Clock: clk, NameTaken: injections.NameTaken},
+		Injections: injections,
 		OAuth: &oauthflow.Service{Client: oauthClient, Providers: resolver, Connections: conns, Clock: clk,
 			NewID: management.NewID},
 		Aliases:  &management.AliasService{Repo: aliases},
-		Nodes:    &management.NodeService{Repo: nodes, Catalog: cat, Connections: conns, Prefs: prefs, Settings: st},
+		Nodes:    &management.NodeService{Repo: nodes, Catalog: cat, Connections: conns, Prefs: prefs, Settings: st, Images: &sqlite.ProviderImageRepo{DB: db}},
 		Keys:     &management.KeyService{Repo: keys, Format: kf, MachineID: "testmachine00001", Clock: clk},
 		Settings: &management.SettingsService{Repo: st, Planner: planner},
 		Usage: &management.UsageService{Repo: usageRepo, Pricing: pricing, Clock: clk,

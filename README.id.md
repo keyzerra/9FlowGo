@@ -6,14 +6,15 @@
 
 **High Performance AI Routing Infrastructure**
 
-Satu alamat lokal untuk semua provider AI. Satu file program, lengkap dengan dashboard web.
+AI gateway dan LLM router yang berjalan di komputer Anda sendiri, dalam satu program Go. Hubungkan Claude Code, Codex, Cursor, Cline, dan aplikasi yang kompatibel dengan OpenAI ke lebih dari 90 provider AI lewat satu alamat lokal, dengan perpindahan otomatis dan dashboard web.
 
+[![Rilis terbaru](https://img.shields.io/github/v/release/keyzerra/9FlowGo?label=rilis&color=2f7a57)](https://github.com/keyzerra/9FlowGo/releases/latest)
 [![Lisensi: MIT](https://img.shields.io/badge/lisensi-MIT-2f7a57)](LICENSE)
 [![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-2f7a57?logo=go&logoColor=white)](go.mod)
 ![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Dukung di Saweria](https://img.shields.io/badge/dukung-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
-[Mulai cepat](#mulai-cepat) · [Benchmark](#benchmark) · [Pengaturan](#pengaturan) · [Catatan versi](CHANGELOG.md) · [English](README.md)
+[Mulai cepat](#mulai-cepat) · [Provider](#provider) · [Benchmark](#benchmark) · [Pengaturan](#pengaturan) · [Tanya jawab](#tanya-jawab) · [Catatan versi](CHANGELOG.md) · [English](README.md)
 
 <img src="docs/images/usage.gif" width="860" alt="Halaman Usage: total permintaan dan peta provider yang sedang bekerja">
 
@@ -23,14 +24,7 @@ Satu alamat lokal untuk semua provider AI. Satu file program, lengkap dengan das
 
 Agen koding dan aplikasi AI masing-masing meminta provider, format, dan key sendiri. 9FlowGo berada di tengahnya. Arahkan alat Anda ke satu alamat, lalu 9FlowGo memilih provider dan akunnya, menerjemahkan permintaannya, dan berpindah ke cadangan saat ada yang gagal atau mencapai batas.
 
-```mermaid
-flowchart LR
-    A[Claude Code<br/>Codex · Cline<br/>aplikasi OpenAI apa pun] -->|satu alamat, satu key| F[9FlowGo]
-    F -->|akun 1| P1[Provider A]
-    F -->|akun 2, saat akun 1 mencapai batas| P1
-    F -->|cadangan| P2[Provider B]
-    F -->|cadangan| P3[Endpoint Anda sendiri]
-```
+<img src="docs/images/flow.id.svg" width="860" alt="Claude Code, Codex, Cline, dan aplikasi OpenAI apa pun mengirim permintaan ke 9FlowGo: satu alamat, satu key. 9FlowGo memakai akun 1 Provider A, pindah ke akun 2 saat akun pertama mencapai batas, lalu ke Provider B. Endpoint Anda sendiri juga bisa menjadi cadangan.">
 
 ## Fitur
 
@@ -38,9 +32,10 @@ flowchart LR
 - **Lebih dari 90 provider.** Masuk dengan akun, tempel API key, pakai paket gratis, atau tambahkan endpoint Anda sendiri yang kompatibel dengan OpenAI atau Anthropic.
 - **Berpindah otomatis.** Pakai beberapa akun per provider, dengan jeda terpisah untuk tiap model.
 - **Combo.** Gabungkan beberapa model dalam satu nama: dicoba berurutan, bergiliran, dipilihkan oleh model kecil, atau digabung jawabannya.
-- **Siap untuk 28 alat koding.** Claude Code, Codex, OpenCode, Cline, Kilo Code, Factory Droid, dan lainnya, diatur dari dashboard atau lewat panduan.
+- **Siap untuk 28 alat koding.** Diatur dari dashboard, atau lewat panduan. [Lihat daftarnya](#bisa-dipakai-dengan).
 - **Pemakaian dan kuota.** Permintaan, token, perkiraan biaya, peta provider langsung, dan sisa kuota tiap akun.
 - **Token Saver.** Meringkas keluaran alat dan prompt sebelum dikirim.
+- **Prompt Injection.** Beri sebuah model instruksi Anda sendiri dan pakai dengan nama baru, atau tambahkan ke semua permintaan.
 - **Lebih dari chat.** Gambar, suara, transkripsi, video, embedding, pencarian web, dan pengambilan halaman web.
 - **Bisa dipakai bersama.** API key dengan batas model dan anggaran, login kata sandi, OIDC, atau SAML, proxy pool, dan akses publik lewat Cloudflare Tunnel atau Tailscale.
 - **Nyaman di mana saja.** 35 bahasa, mode terang dan gelap, di ponsel, tablet, dan desktop.
@@ -56,14 +51,25 @@ flowchart LR
   </tr>
 </table>
 
+## Provider
+
+Lebih dari 90 provider sudah tersedia. Beberapa di antaranya:
+
+<img src="docs/images/providers.svg" width="860" alt="Akun dan langganan: Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Kiro, Antigravity, xAI Grok, Kimi, Z.ai GLM, Qoder. API key dan tingkat gratis: OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Groq, Mistral, NVIDIA NIM, Cloudflare, Azure OpenAI, AWS Bedrock, Vertex AI, Together AI, Vercel AI, Alibaba, Cohere, Perplexity, MiniMax, Ollama, SiliconFlow. Gambar, suara, dan web: ElevenLabs, Google TTS, Fish Audio, Black Forest Labs, Stability AI, Fal.ai, Runway, Firecrawl, Jina AI, Brave Search.">
+
+Belum ada di daftar? Tambahkan endpoint apa pun yang kompatibel dengan OpenAI atau Anthropic lewat alamat dan key-nya. Nama dan logo adalah milik pemiliknya masing-masing; 9FlowGo tidak berafiliasi dengan mereka.
+
+## Bisa dipakai dengan
+
+Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Amp CLI, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, dan Oh My Pi.
+
+Aplikasi lain yang alamat OpenAI, Anthropic, atau Gemini-nya bisa diatur juga bisa dipakai.
+
 ## Benchmark
 
 9FlowGo adalah penulisan ulang [9Router](https://github.com/decolua/9router) dalam Go. Komputer, permintaan, dan provider tiruan yang sama, nilai tengah dari tiga putaran:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-dark.svg">
-  <img src="docs/images/benchmark-light.svg" width="860" alt="9Router dan 9FlowGo. Waktu mulai: 335 ms dan 17 ms. Memori saat diam: 144 MB dan 48 MB. Memori setelah beban: 626 MB dan 123 MB. Chat 64 bersamaan: 619 dan 2.671 permintaan per detik.">
-</picture>
+<img src="docs/images/benchmark.svg" width="860" alt="9Router dan 9FlowGo. Waktu mulai: 335 ms dan 17 ms. Memori saat diam: 144 MB dan 48 MB. Memori setelah beban: 626 MB dan 123 MB. Chat 64 bersamaan: 619 dan 2.671 permintaan per detik.">
 
 Keunggulannya ada pada memori dan saat melayani banyak permintaan sekaligus. Untuk satu orang dengan satu permintaan pada satu waktu, yang menentukan adalah lamanya model menjawab, dan halaman dashboard terbuka sama cepatnya di keduanya.
 
@@ -184,7 +190,7 @@ print(answer.choices[0].message.content)
 | `INITIAL_PASSWORD` | `123456` | Kata sandi dashboard sampai Anda menggantinya |
 | `API_KEY_SECRET` | dibuat saat pertama dijalankan | Membuat API key untuk aplikasi Anda sulit ditebak |
 | `LOG_LEVEL` | `info` | `debug` mencatat setiap permintaan |
-| `FLOWGO_NO_ANIMATION` | | Isi apa saja supaya logo di terminal tidak bergerak |
+| `FLOWGO_NO_ANIMATION` | | Isi apa saja supaya semua animasi di terminal mati |
 | `UPDATE_CHECK_URL` | rilis GitHub | `off` mematikan pengecekan versi baru |
 
 Selebihnya diatur di dashboard. Semua variabel dan rute API ada di [referensi teknis](docs/referensi.md).
@@ -223,6 +229,32 @@ Akun, combo, key, dan riwayat pemakaian Anda disalin, sedangkan data 9Router tet
 - Database dan file backup menyimpan kredensial provider sebagai teks biasa. Jaga kerahasiaannya.
 - Menemukan masalah keamanan? Laporkan secara [tertutup](https://github.com/keyzerra/9FlowGo/security/advisories/new), bukan lewat issue publik.
 
+## Tanya jawab
+
+### Apakah 9FlowGo alternatif untuk 9Router?
+
+Ya. 9FlowGo adalah penulisan ulang 9Router dalam Go, dan dashboard-nya berawal dari dashboard yang sama. 9FlowGo tidak membutuhkan Node.js, memakai lebih sedikit memori, dan melayani lebih banyak permintaan sekaligus ([benchmark](docs/benchmark.md)). `9flow-go import-9router` membawa akun, combo, dan key Anda. 9Router lebih lama ada, komunitasnya jauh lebih besar, dan sudah berjalan di macOS.
+
+### Bagaimana memakai Claude Code dengan model GPT, Gemini, atau DeepSeek?
+
+Hubungkan provider-nya di **Providers**, buka **CLI Tools → Claude Code**, pilih model untuk tiap tingkat Claude, lalu tekan **Apply**. 9FlowGo menerjemahkan antara format Anthropic dan format provider. Codex, Cline, dan alat lain caranya sama.
+
+### Apa yang terjadi kalau sebuah akun mencapai batas?
+
+9FlowGo mencoba akun berikutnya di provider itu. Dengan combo, ia lalu pindah ke model berikutnya, termasuk dari provider lain. Alat Anda tetap memakai alamat dan key yang sama.
+
+### Apakah gratis?
+
+9FlowGo gratis dan sumbernya terbuka. Harga model ditentukan oleh provider. Beberapa punya tingkat gratis, seperti Gemini, OpenRouter, NVIDIA NIM, dan Cloudflare, dengan batas yang mereka tentukan.
+
+### Apa bedanya dengan OpenRouter?
+
+OpenRouter adalah layanan online dengan tagihannya sendiri. 9FlowGo berjalan di komputer atau server Anda, dan memakai akun serta key yang sudah Anda punya. OpenRouter bisa menjadi salah satunya.
+
+### Bisa dijalankan di server untuk satu tim?
+
+Bisa, dengan `9flow-go serve`. Beri tiap orang API key dengan model dan anggarannya sendiri, dan lindungi dashboard dengan kata sandi, OIDC, atau SAML.
+
 ## Pengembangan
 
 ```bash
@@ -256,12 +288,14 @@ Kalau 9FlowGo membantu pekerjaan Anda, Anda bisa mendukung pengembangannya di [S
 
 9FlowGo dikembangkan dari [9Router](https://github.com/decolua/9router) karya decolua dan para kontributornya, dan dashboard-nya berawal dari milik mereka. Proyek ini terpisah, dan tidak berafiliasi dengan 9Router maupun provider mana pun.
 
-Dirilis dengan [Lisensi MIT](LICENSE). Lisensi 9Router ada di [LICENSE-9ROUTER](LICENSE-9ROUTER).
+Dirilis dengan [Lisensi MIT](LICENSE). Lisensi 9Router ada di [LICENSE-9ROUTER](LICENSE-9ROUTER), dan bagian yang berasal darinya disebutkan di [NOTICE](NOTICE).
 
 <div align="center">
 
 <br>
 
 <img src="docs/images/9flow-go.gif" width="620" alt="Tulisan 9FLOW-GO dari huruf blok yang terisi air">
+
+Dibuat dengan ❤️ oleh [Keyzerra](https://keyzerra.com)
 
 </div>

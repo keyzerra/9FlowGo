@@ -171,27 +171,6 @@ func TestInjectSystemPromptIdempotent(t *testing.T) {
 	}
 }
 
-func TestCustomPromptPairs(t *testing.T) {
-	var b map[string]any
-	_ = json.Unmarshal([]byte(`{"messages":[{"role":"system","content":"S"},{"role":"user","content":"real"}]}`), &b)
-	pairs := []settings.PromptPair{{User: "q", Assistant: "a"}}
-	if ok, _ := InjectCustomPrompt(b, shared.FormatOpenAI, "", pairs); !ok {
-		t.Fatal("pairs must apply")
-	}
-	m := b["messages"].([]any)
-	if len(m) != 4 || m[1].(map[string]any)["content"] != "q" || m[2].(map[string]any)["role"] != "assistant" {
-		t.Fatalf("pairs: %v", m)
-	}
-	if ok, _ := InjectCustomPrompt(b, shared.FormatOpenAI, "", pairs); ok {
-		t.Fatal("pairs must not be added twice")
-	}
-	var r map[string]any
-	_ = json.Unmarshal([]byte(`{"previous_response_id":"x","input":[{"type":"message","role":"user","content":"hi"}]}`), &r)
-	if ok, _ := InjectCustomPrompt(r, shared.FormatOpenAIResponses, "", pairs); ok {
-		t.Fatal("stateful Responses continuation must not get pairs")
-	}
-}
-
 func apply(s *Saver, body map[string]any, f shared.Format, st settings.Settings, on bool) (map[string]any, []string, *PxpipeEvent) {
 	out := s.Apply(context.Background(), Input{Body: body, Format: f, Model: "claude-fable-5", Settings: st, Enabled: on})
 	return out.Body, out.Flags, out.Pxpipe
@@ -264,7 +243,7 @@ type pausedPxpipe struct{ events []PxpipeEvent }
 func (*pausedPxpipe) Paused() bool           { return true }
 func (p *pausedPxpipe) Record(e PxpipeEvent) { p.events = append(p.events, e) }
 
-func TestSaverSourceRTKStatefulAndPaused(t *testing.T) {
+func TestSaverSourceRTKAndPaused(t *testing.T) {
 	big := strings.Repeat("same line of a log\n", 60)
 	src := map[string]any{"messages": []any{
 		map[string]any{"role": "assistant", "tool_calls": []any{map[string]any{"id": "c", "function": map[string]any{"name": "Bash"}}}},
@@ -274,20 +253,15 @@ func TestSaverSourceRTKStatefulAndPaused(t *testing.T) {
 		t.Fatalf("the source copy must be compressed, not the client's body: %+v", stats)
 	}
 	st := settings.Default()
-	st.CustomPromptEnabled, st.PxpipeEnabled = true, true
-	st.CustomPromptConfig = &settings.PromptConfig{Active: "a", Presets: []settings.PromptPreset{{Name: "a", System: "é!", Pairs: []settings.PromptPair{{User: "q", Assistant: "a"}}}}}
+	st.PxpipeEnabled = true
 	px := &pausedPxpipe{}
 	s := &Saver{Imager: &fakeImager{}, Pxpipe: px}
 	in := Input{Body: map[string]any{"messages": []any{map[string]any{"role": "user", "content": "hi"}}}, Format: shared.FormatCursor, Settings: st, Enabled: true, RTK: stats}
 	got := s.Apply(context.Background(), in)
-	if strings.Join(got.Flags, " ") != "RTK:1 CUSTOMPROMPT:2c+1pairs" || !got.PairsAdded || len(got.Body["messages"].([]any)) != 4 {
+	if strings.Join(got.Flags, " ") != "RTK:1" || len(got.Body["messages"].([]any)) != 1 {
 		t.Fatalf("%v %v", got.Flags, got.Body)
 	}
-	in.Stateful = true
-	if got = s.Apply(context.Background(), in); strings.Join(got.Flags, " ") != "RTK:1 CUSTOMPROMPT:2c" || got.PairsAdded {
-		t.Fatalf("a continued conversation takes no pairs: %v", got.Flags)
-	}
-	if len(px.events) != 2 || px.events[0].Reason != "stopped" {
+	if len(px.events) != 1 || px.events[0].Reason != "stopped" {
 		t.Fatalf("events %+v", px.events)
 	}
 }

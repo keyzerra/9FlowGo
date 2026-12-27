@@ -211,6 +211,8 @@ def _():
             out = os.path.join(args.shots, f"{platform.system()}-{platform.machine()}-{name}.png")
             b.shot(out)
             assert os.path.getsize(out) > 20000, f"{name}: the picture is empty"
+            broken = b.js("[...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src).join(' ')")
+            assert not broken, f"{name}: these images do not show: {broken}"
         b.go(BASE + "/login/")
         b.wait("!!document.querySelector('input[type=password]')")
         picture("login")
@@ -233,10 +235,20 @@ def _():
         pid, fd = pty.fork()
         if pid == 0: os.execvpe(APP, [APP], {**env, "TERM": "xterm-256color"})
         seen, end = b"", time.time() + 30
+        def shown():  # only what changes is written, so play it as a terminal does
+            rows, y, x = {}, 0, 0
+            for codes, kind, text in re.findall(r"\x1b\[([?0-9;]*)([A-Za-z])|([^\x1b])", seen.decode(errors="ignore")):
+                if kind == "H": y, x = (int(n or 1) - 1 for n in (codes + ";").split(";")[:2])
+                elif kind == "J": rows = {} if codes == "2" else {k: v for k, v in rows.items() if k <= y}
+                elif kind == "K": rows[y] = {k: v for k, v in rows.get(y, {}).items() if k < x}
+                elif text == "\r": x = 0
+                elif text == "\n": y += 1
+                elif text: rows.setdefault(y, {})[x] = text; x += 1
+            return "\n".join("".join(r.get(i, " ") for i in range(max(r, default=-1) + 1)) for _, r in sorted(rows.items()))
         def read(text):
             nonlocal seen
-            while text.encode() not in seen:
-                if time.time() > end: raise AssertionError(f"no {text!r} in {seen[-900:]!r}")
+            while not re.search(text, shown()):
+                if time.time() > end: raise AssertionError(f"no {text!r} in\n{shown()}")
                 if select.select([fd], [], [], .2)[0]:
                     try: seen += os.read(fd, 65536)
                     except OSError: break
@@ -246,7 +258,7 @@ def _():
         try: os.write(fd, b"\x1b")
         except OSError: pass
         os.close(fd); os.waitpid(pid, 0)
-    screen(["\x1b[B", "\r", "123456\r"], ["\u203a Terminal menu", "Dashboard password", "Combos"])
+    screen(["\x1b[B", "\r", "123456\r"], ["[\u203a\u00bb] Terminal menu", "Dashboard password", "Combos"])
 
 @step("Run in the system tray", optional=True)
 def _():

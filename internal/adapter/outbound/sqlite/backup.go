@@ -21,7 +21,7 @@ const oldBackupFormat = "router-go-backup"
 
 // BackupTables are the tables a backup holds, in restore order.
 var BackupTables = []string{"settings", "provider_nodes", "proxy_pools", "connections", "connection_model_locks",
-	"combos", "model_aliases", "mitm_aliases", "api_keys", "disabled_models", "custom_models", "pricing", "auth_config"}
+	"combos", "model_aliases", "mitm_aliases", "api_keys", "disabled_models", "custom_models", "pricing", "auth_config", "prompt_injections", "provider_images"}
 
 // Clear empties what a 9router backup file replaces.
 func (b *Backup) Clear(ctx context.Context) error {

@@ -157,6 +157,7 @@ import p160 from "./google-ai-plan.js";
 import p161 from "./chatgpt.js";
 import p162 from "./freepi.js";
 import p163 from "./freepi-api.js";
+import p164 from "./tagflow.js";
 export default [
   p0,
   p1,
@@ -314,4 +315,5 @@ export default [
   p161,
   p162,
   p163,
+  p164,
 ];

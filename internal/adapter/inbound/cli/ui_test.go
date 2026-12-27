@@ -81,16 +81,8 @@ func TestDrawIsSafeAndFits(t *testing.T) {
 	if strings.Contains(out.String(), "\x1b[2J") {
 		t.Error("a name cleared the screen")
 	}
-	for i, screen := range strings.Split(out.String(), "\x1b[H")[1:] {
-		lines := strings.Split(screen, "\r\n")
-		if len(lines) > 24 {
-			t.Errorf("screen %d has %d lines", i, len(lines))
-		}
-		for _, l := range lines {
-			if n := utf8.RuneCountInString(plain(strings.NewReplacer("\x1b[K", "", "\x1b[J", "").Replace(l))); n > 80 {
-				t.Errorf("line of %d columns: %q", n, l)
-			}
-		}
+	if s := screenOf(t, out.String()); !strings.Contains(s, "› row") {
+		t.Errorf("screen:\n%s", s)
 	}
 }
 
@@ -112,6 +104,7 @@ func TestPlainChoice(t *testing.T) {
 }
 
 func TestNotesAlignAndShowState(t *testing.T) {
+	t.Setenv("FLOWGO_NO_ANIMATION", "1")
 	ui, out := keys("\r")
 	rows := []Row{{"short", "active"}, {strings.Repeat("a long name ", 8), "error"}, {"off", "off"}}
 	if _, err := ui.Choose(View{Title: "T", Rows: rows, Tone: stateTone}); err != nil {

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button } from "@/shared/components";
 import { translate } from "@/i18n/runtime";
+import Flag from "@/shared/components/Flag";
 
 /**
  * Xiaomi MiMo Desktop Plan auth modal.
@@ -344,7 +345,8 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
 
         {/* Cluster selection sub-modal */}
         {showClusterModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 lg-scrim fade-in">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div className="absolute inset-0 lg-scrim fade-in" aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-label="Select account cluster" tabIndex={-1} className="relative w-full max-w-sm kz-dialog  p-5 flex flex-col gap-3.5 lg-materialize">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -371,7 +373,7 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
                     onClick={() => startSessionLogin(c.id)}
                     className="p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-all text-left flex items-start gap-3 group cursor-pointer"
                   >
-                    <span className="text-2xl mt-0.5">{c.flag}</span>
+                    <span className="text-2xl mt-0.5"><Flag emoji={c.flag} /></span>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold group-hover:text-primary transition-colors">
                         {c.name}

@@ -395,22 +395,6 @@ func (s *Settings) SetCustomPrompt(text string) {
 	}
 }
 
-// ActivePrompt returns the custom system prompt and example pairs in effect.
-func (s Settings) ActivePrompt() (string, []PromptPair) {
-	if !s.CustomPromptEnabled {
-		return "", nil
-	}
-	if c := s.CustomPromptConfig; c != nil {
-		for _, p := range c.Presets {
-			if p.Name == c.Active {
-				return p.System, p.Pairs
-			}
-		}
-		return "", nil
-	}
-	return s.CustomPrompt, nil
-}
-
 // AccountStrategyFor returns the effective strategy and sticky limit for provider.
 func (s Settings) AccountStrategyFor(provider string) (routing.AccountStrategy, int) {
 	strategy, sticky := s.AccountStrategy, s.StickyRoundRobinLimit

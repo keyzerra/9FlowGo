@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { getPreferredLocale } from "@/i18n/preference";
 import { LOCALE_FLAGS } from "@/shared/constants/locales";
+import Flag from "./Flag";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function HeaderLanguage() {
@@ -25,7 +26,7 @@ export default function HeaderLanguage() {
         aria-expanded={open}
         data-i18n-skip="true"
       >
-        <span className="text-lg leading-none">{LOCALE_FLAGS[locale] || "🌐"}</span>
+        <span className="text-lg leading-none"><Flag emoji={LOCALE_FLAGS[locale] || "🌐"} /></span>
       </button>
 
       <LanguageSwitcher

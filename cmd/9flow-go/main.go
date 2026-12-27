@@ -60,6 +60,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 	"github.com/keyzerra/9FlowGo/internal/application/dashauth"
 	"github.com/keyzerra/9FlowGo/internal/application/gateway"
+	"github.com/keyzerra/9FlowGo/internal/application/injection"
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/application/migration"
 	"github.com/keyzerra/9FlowGo/internal/application/oauthflow"
@@ -419,7 +420,8 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 	exec := upstream.NewHTTPExecutor(cfg.HeaderTimeout)
 	exec.Translator = tr
 	exec.DataDir = cfg.DataDir
-	resolver := &gateway.Resolver{Connections: a.conns, Catalog: a.cat, Nodes: a.nodes, Aliases: a.aliases, Combos: a.combos, Prefs: prefs}
+	resolver := &gateway.Resolver{Connections: a.conns, Catalog: a.cat, Nodes: a.nodes, Aliases: a.aliases, Combos: a.combos, Prefs: prefs, Injections: &sqlite.InjectionRepo{DB: a.db}}
+	injections := &injection.Service{Repo: resolver.Injections, Combos: a.combos, Aliases: a.aliases, ModelRef: resolver.ModelRef, Clock: clk, NewID: management.NewID}
 	quotas := &quota.Fetcher{Client: &http.Client{Timeout: 20 * time.Second, Transport: useragent.Wrap(nil)},
 		MimoUsage: func(ctx context.Context, psd map[string]any) map[string]any {
 			call := port.UpstreamCall{}
@@ -542,9 +544,9 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 		ProxyPools: &management.ProxyPoolService{Deployer: &relaydeploy.Deployer{}, Repo: a.pools, Connections: a.conns, Settings: a.settings,
 			Tester: upstream.ProxyTester{}, Clock: clk},
 		Combos: &management.ComboService{Repo: a.combos, Planner: planner, Sticky: chat.Sticky(), Clock: clk,
-			Connections: a.conns, CursorCatalog: &management.CursorCatalog{Headers: upstream.CursorHeadersForCatalog}},
+			Connections: a.conns, CursorCatalog: &management.CursorCatalog{Headers: upstream.CursorHeadersForCatalog}, NameTaken: injections.NameTaken},
 		Aliases:  &management.AliasService{Repo: a.aliases},
-		Nodes:    &management.NodeService{Repo: a.nodes, Catalog: a.cat, Connections: a.conns, Prefs: prefs, Settings: a.settings},
+		Nodes:    &management.NodeService{Repo: a.nodes, Catalog: a.cat, Connections: a.conns, Prefs: prefs, Settings: a.settings, Images: &sqlite.ProviderImageRepo{DB: a.db}},
 		Keys:     &management.KeyService{Repo: a.keys, Format: keyFormat, MachineID: machineID(cfg), Clock: clk},
 		Settings: &management.SettingsService{Repo: a.settings, Planner: planner},
 		Usage: &management.UsageService{Repo: a.usage, Pricing: a.pricing, Clock: clk,
@@ -564,7 +566,8 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 		Pxpipe:         pxMonitor,
 		MITM:           mitmMgr,
 		Terminal:       terminals,
-		Arena:          &arena.Service{Repo: &sqlite.BattleRepo{DB: a.db}, Clock: clk, NewID: management.NewID, Canonical: resolver.CanonicalName},
+		Arena:          &arena.Service{Repo: &sqlite.BattleRepo{DB: a.db}, Bench: &sqlite.BattleRepo{DB: a.db}, Clock: clk, NewID: management.NewID, Canonical: resolver.CanonicalName},
+		Injections:     injections,
 		MCPToken:       mcpToken(cfg.APIKeySecret),
 		LocalPort:      portOf(cfg.Addr),
 		TranslatorDir:  filepath.Join(cfg.DataDir, "translator"),

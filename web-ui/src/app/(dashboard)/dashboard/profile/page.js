@@ -7,8 +7,10 @@ import Modal, { ConfirmModal } from "@/shared/components/Modal";
 import LanguageSwitcher from "@/shared/components/LanguageSwitcher";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { cn } from "@/shared/utils/cn";
+import MadeBy from "@/shared/components/MadeBy";
 import { APP_CONFIG } from "@/shared/constants/config";
 import { getPreferredLocale } from "@/i18n/preference";
+import Flag from "@/shared/components/Flag";
 import { LOCALE_FLAGS } from "@/shared/constants/locales";
 
 const SETTINGS_SECTIONS = [
@@ -915,7 +917,7 @@ export default function ProfilePage() {
                 <span className="block text-sm font-medium">Display language</span>
                 <span className="block text-xs text-text-muted">Change the dashboard language</span>
               </span>
-              <span className="text-xl">{LOCALE_FLAGS[locale] || "🌐"}</span>
+              <span className="text-xl"><Flag emoji={LOCALE_FLAGS[locale] || "🌐"} /></span>
               <span className="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">chevron_right</span>
             </button>
           </div>
@@ -1715,6 +1717,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </Card>
+        <MadeBy className="pt-2" />
         </div>
       </div>
 

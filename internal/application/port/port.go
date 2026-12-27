@@ -17,6 +17,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
 	"github.com/keyzerra/9FlowGo/internal/domain/combo"
 	"github.com/keyzerra/9FlowGo/internal/domain/connection"
+	"github.com/keyzerra/9FlowGo/internal/domain/injection"
 	"github.com/keyzerra/9FlowGo/internal/domain/proxypool"
 	"github.com/keyzerra/9FlowGo/internal/domain/settings"
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
@@ -62,6 +63,15 @@ type NodeRepository interface {
 	List(ctx context.Context) ([]catalog.ProviderNode, error)
 	Save(ctx context.Context, n catalog.ProviderNode) error
 	Delete(ctx context.Context, id string) error
+}
+
+// ProviderImageRepository stores the pictures of custom providers.
+type ProviderImageRepository interface {
+	Image(ctx context.Context, id string) ([]byte, error)
+	// ImageIDs are the providers that have one.
+	ImageIDs(ctx context.Context) (map[string]bool, error)
+	// SetImage replaces the picture; an empty one removes it.
+	SetImage(ctx context.Context, id string, image []byte) error
 }
 
 type ProxyPoolRepository interface {
@@ -132,6 +142,22 @@ type BattleRepository interface {
 	List(ctx context.Context) ([]arena.Battle, error)
 	// Delete removes one battle; "" means all.
 	Delete(ctx context.Context, id string) error
+}
+
+// InjectionRepository stores the instructions added to chat requests.
+type InjectionRepository interface {
+	// List returns them oldest first.
+	List(ctx context.Context) ([]injection.Injection, error)
+	Save(ctx context.Context, i injection.Injection) error
+	Delete(ctx context.Context, id string) error
+}
+
+// BenchmarkRepository keeps the latest benchmark of every model.
+type BenchmarkRepository interface {
+	SaveBenchmark(ctx context.Context, b arena.Benchmark) error
+	// ListBenchmarks returns them newest first.
+	ListBenchmarks(ctx context.Context) ([]arena.Benchmark, error)
+	ClearBenchmarks(ctx context.Context) error
 }
 
 // QuotaFetcher reads an account's plan quota / balance from the provider.
@@ -372,7 +398,6 @@ type UpstreamResponse struct {
 	Usage map[string]any
 }
 
-// FreepiAd is an ad FreePi wants shown for an account.
 type FreepiAd struct {
 	ID       string `json:"id"`
 	Headline string `json:"headline"`

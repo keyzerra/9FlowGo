@@ -56,6 +56,8 @@ type ChatCommand struct {
 	// CompactModel replaces the model of this one request (Claude Code's
 	// compaction); the key must be allowed both.
 	CompactModel string
+	// Draft tries instructions from the Prompt Injection page (optional).
+	Draft *InjectionDraft
 	// UserAgent is the client's raw User-Agent header (bypass detection).
 	UserAgent string
 }
@@ -212,6 +214,9 @@ func (s *ChatService) chatAs(ctx context.Context, st settings.Settings, key *acc
 	if err != nil {
 		return nil, err
 	}
+	if err := s.addGlobal(ctx, req); err != nil {
+		return nil, err
+	}
 	if cb != nil {
 		if !s.permits(ctx, key, access.Target{Combo: cb.Name}) {
 			return nil, keyDenied(modelStr)
@@ -219,14 +224,24 @@ func (s *ChatService) chatAs(ctx context.Context, st settings.Settings, key *acc
 		return s.runCombo(ctx, req, cb, nil, nil)
 	}
 
+	named := modelStr
+	inj, err := s.d.Resolver.Injected(ctx, modelStr)
+	if err != nil {
+		return nil, err
+	}
+	if inj != nil {
+		s.addOwn(req, inj)
+		modelStr = inj.Model
+	}
 	ref, provider, err := s.d.Resolver.ModelRef(ctx, modelStr)
 	if err != nil {
 		return nil, toGatewayError(err)
 	}
 	bare := ref
 	bare.Model, _, _ = translator.SplitThinkingSuffix(ref.Model)
-	if !s.permits(ctx, key, access.Target{Model: bare}) {
-		return nil, keyDenied(modelStr)
+	// A key may be allowed the model with instructions without the model itself.
+	if !s.permits(ctx, key, access.Target{Model: bare}) && (inj == nil || !s.permits(ctx, key, access.Target{Combo: inj.Name})) {
+		return nil, keyDenied(named)
 	}
 	if !internal {
 		if res, ok, err := s.runAdapted(ctx, req, modelStr); ok {
@@ -770,20 +785,12 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 	}
 	if saverOn {
 		saved := s.d.Saver.Apply(ctx, tokensaver.Input{Body: body, Format: dst, Provider: ref.Provider, Model: ref.Model, Wire: wire,
-			Settings: req.settings, Enabled: !req.cmd.DisableTokenSaver, RTK: rtk,
-			Stateful: truthy(req.cmd.Body["previous_response_id"]) || truthy(req.cmd.Body["conversation"])})
+			Settings: req.settings, Enabled: !req.cmd.DisableTokenSaver, RTK: rtk})
 		body = saved.Body
 		if len(saved.Flags) > 0 {
 			s.line(console.tag, "⚙", "%s", strings.Join(saved.Flags, " · "))
 		}
 		detail.setPxpipe(saved.Pxpipe)
-		if saved.PairsAdded && p.ID == "codex" && !truthy(body["prompt_cache_key"]) {
-			// Codex takes its cache key from the first assistant turn, which is
-			// now an example shared by every conversation.
-			if id := upstream.ResolveSessionID(req.cmd.SessionHeaders, req.cmd.Body, connID, "", "codex"); id != "" && id != connID {
-				body["prompt_cache_key"] = id
-			}
-		}
 	}
 	if passthrough && req.cmd.ClientTool == "claude" {
 		body = anchorClaudeCache(body)

@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import PropTypes from "prop-types";
 import { Button, Input, Modal, SegmentedControl } from "@/shared/components";
+import ProviderImageField from "@/shared/components/ProviderImageField";
+import { getProviderIconSrc } from "@/shared/utils/providerIcon";
 
 const VARIANTS = {
   openai: {
@@ -49,6 +51,7 @@ export default function CompatibleNodeModal({ variant, title, node, isOpen, onCl
     prefix: node?.prefix || "",
     apiType: node?.apiType || "chat",
     baseUrl: node?.baseUrl || "",
+    image: undefined, // unchanged
   });
   const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -134,6 +137,11 @@ export default function CompatibleNodeModal({ variant, title, node, isOpen, onCl
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="kz-node-form">
+        <ProviderImageField
+          value={form.image}
+          current={node?.hasImage ? getProviderIconSrc(node.id) : ""}
+          onChange={(image) => setForm((prev) => ({ ...prev, image }))}
+        />
         <div className="kz-node-pair">
           <Input label="Name" required value={form.name} onChange={set("name")} placeholder={config.namePlaceholder} autoComplete="off" />
           <Input label="Prefix" required value={form.prefix} onChange={set("prefix")} placeholder={config.prefixPlaceholder} autoComplete="off" spellCheck={false} />
@@ -216,6 +224,7 @@ CompatibleNodeModal.propTypes = {
     prefix: PropTypes.string,
     apiType: PropTypes.string,
     baseUrl: PropTypes.string,
+    hasImage: PropTypes.bool,
   }),
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,

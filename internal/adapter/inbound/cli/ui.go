@@ -49,11 +49,27 @@ type UI struct {
 	mu    sync.Mutex
 	saved *term.State
 
-	// screen orders what the menu and the moving logo write.
-	screen sync.Mutex
-	moving chan struct{} // closed to stop the logo
-	once   sync.Once
-	since  time.Time // see start
+	// screen guards the scene on show: see scene.go.
+	screen    sync.Mutex
+	moving    chan struct{} // closed to stop it
+	frame     scene
+	began     time.Time // when the scene appeared
+	touched   time.Time // when a key changed it
+	last      []string  // what is on the screen
+	lastWidth int
+	frames    int
+
+	staged   bool // the screen is ours, not the shell's
+	home     string
+	title    string
+	path     []string
+	messages []message
+	seen     string            // the menu shown before
+	notes    map[string]string // and its notes
+	leaving  func() float64    // how much water is left in the logo
+
+	once  sync.Once
+	since time.Time // see start
 }
 
 // NewUI uses the terminal of the process.
@@ -103,57 +119,9 @@ func (u *UI) raw() {
 	}
 }
 
-// still stops the logo where it is.
-func (u *UI) still() {
-	u.screen.Lock()
-	defer u.screen.Unlock()
-	if u.moving != nil {
-		close(u.moving)
-		u.moving = nil
-	}
-}
-
-const (
-	logoFrame = 90 * time.Millisecond
-	logoRest  = 2 * time.Minute // nobody is looking any more
-)
-
-// move keeps the logo in motion until still. Only its own cells are written.
-func (u *UI) move() {
-	u.screen.Lock()
-	defer u.screen.Unlock()
-	if u.moving != nil || os.Getenv("FLOWGO_NO_ANIMATION") != "" {
-		return
-	}
-	stop := make(chan struct{})
-	u.moving = stop
-	go func() {
-		tick, rest := time.NewTicker(logoFrame), time.After(logoRest)
-		defer tick.Stop()
-		for {
-			select {
-			case <-stop:
-				return
-			case <-rest:
-				return
-			case <-tick.C:
-			}
-			u.screen.Lock()
-			if u.moving == stop {
-				var b strings.Builder
-				for i, l := range logo(time.Since(u.start())) {
-					fmt.Fprintf(&b, "\x1b[%d;%dH%s", logoTop+i+1, logoLeft+1, l)
-				}
-				fmt.Fprint(u.out, b.String())
-			}
-			u.screen.Unlock()
-		}
-	}()
-}
-
 // logoTime is the moment of the animation to draw.
 func (u *UI) logoTime() time.Duration {
-	if os.Getenv("FLOWGO_NO_ANIMATION") != "" {
+	if calm() {
 		return time.Hour
 	}
 	return time.Since(u.start())
@@ -186,9 +154,7 @@ func (u *UI) Splash(v View) (stop func()) {
 	}
 	u.Clear()
 	fmt.Fprint(u.out, "\x1b[?25l")
-	if u.draw(v, nil, 0, "") {
-		u.move()
-	}
+	u.play(func(age time.Duration) []string { return u.menu(v, nil, 0, "", age, age, nil) })
 	return func() {
 		u.still()
 		u.Clear()
@@ -204,7 +170,7 @@ type View struct {
 	Title  string
 	Path   []string // menus above this one
 	Header []string
-	Logo   bool // the moving logo beside title and header, where there is room
+	Busy   string // something that is going on, below the header
 	Rows   []Row
 	Start  int
 	Filter bool // typing narrows the list
@@ -220,74 +186,119 @@ func (u *UI) Choose(v View) (int, error) {
 	if !u.tty {
 		return u.chooseNumber(v)
 	}
+	u.staged, u.messages = true, nil
+	if len(v.Path) == 0 {
+		u.home = v.Title
+	}
+	// The same menu again does not arrive anew: it shows what has changed.
+	page := strings.Join(append(append([]string{}, v.Path...), v.Title), "\n")
+	again, before, notes := page == u.seen, u.notes, map[string]string{}
+	for _, r := range v.Rows {
+		notes[r.Label] = r.Note
+	}
+	u.seen, u.notes = page, notes
+	news := map[int]bool{}
+	for i, r := range v.Rows {
+		if note, ok := before[r.Label]; again && (!ok || note != r.Note) {
+			news[i] = true
+		}
+	}
+
 	u.raw()
 	defer u.Restore()
-	sel, query := v.Start, ""
-	for {
-		shown := match(v.Rows, query)
-		sel = max(0, min(sel, len(shown)-1))
-		if u.draw(v, shown, sel, query) {
-			u.move()
-		} else {
-			u.still()
+	sel, query, moved, arrived := v.Start, "", time.Now(), again
+	shown := match(v.Rows, "")
+	sel = max(0, min(sel, len(shown)-1))
+	u.play(func(age time.Duration) []string {
+		fresh := news
+		if age > 1200*time.Millisecond {
+			fresh = nil
 		}
+		here := age
+		if arrived {
+			here = time.Hour
+		}
+		return u.menu(v, shown, sel, query, here, time.Since(moved), fresh)
+	})
+	for {
 		k, r, err := u.key()
 		if err != nil {
 			return -1, errClosed
 		}
-		switch k {
-		case keyUp:
-			if sel--; sel < 0 {
-				sel = len(shown) - 1
+		choice, done := -1, false
+		u.touch(func() {
+			was := sel
+			choice, done = pressed(v, k, r, shown, &sel, &query)
+			shown = match(v.Rows, query)
+			if sel = max(0, min(sel, len(shown)-1)); sel != was {
+				moved = time.Now()
 			}
-		case keyDown:
-			if sel++; sel >= len(shown) {
-				sel = 0
-			}
-		case keyPageUp:
-			sel -= 10
-		case keyPageDown:
-			sel += 10
-		case keyHome:
-			sel = 0
-		case keyEnd:
-			sel = len(shown) - 1
-		case keyEnter:
-			if len(shown) > 0 {
-				return shown[sel], nil
-			}
-		case keyEsc:
-			if query != "" {
-				query, sel = "", 0
-				continue
-			}
-			return -1, nil
-		case keyInterrupt:
+			arrived = true // nobody waits for rows to come in
+		})
+		if k == keyInterrupt {
 			u.Restore()
 			u.Interrupt()
 			return -1, errClosed
-		case keyBackspace:
-			if query != "" {
-				_, n := utf8.DecodeLastRuneInString(query)
-				query, sel = query[:len(query)-n], 0
+		}
+		if done {
+			if choice >= 0 {
+				u.title, u.path = strings.TrimPrefix(v.Rows[choice].Label, "+ "), append(append([]string{}, v.Path...), v.Title)
 			}
-		case keyRune:
-			if v.Filter {
-				query, sel = query+string(r), 0
-				continue
-			}
-			switch {
-			case r == 'k':
-				sel = (sel + len(shown) - 1) % max(1, len(shown))
-			case r == 'j':
-				sel = (sel + 1) % max(1, len(shown))
-			case r == 'q':
-				return -1, nil
-			case r >= '1' && r <= '9' && int(r-'1') < len(shown):
-				sel = int(r - '1')
-			}
+			return choice, nil
 		}
 	}
+}
+
+// pressed is what a key does in a menu. done ends it with choice.
+func pressed(v View, k key, r rune, shown []int, at *int, typed *string) (choice int, done bool) {
+	sel, query := *at, *typed
+	defer func() { *at, *typed = sel, query }()
+	switch k {
+	case keyUp:
+		if sel--; sel < 0 {
+			sel = len(shown) - 1
+		}
+	case keyDown:
+		if sel++; sel >= len(shown) {
+			sel = 0
+		}
+	case keyPageUp:
+		sel -= 10
+	case keyPageDown:
+		sel += 10
+	case keyHome:
+		sel = 0
+	case keyEnd:
+		sel = len(shown) - 1
+	case keyEnter:
+		if len(shown) > 0 {
+			return shown[sel], true
+		}
+	case keyEsc:
+		if query == "" {
+			return -1, true
+		}
+		query, sel = "", 0
+	case keyBackspace:
+		if query != "" {
+			_, n := utf8.DecodeLastRuneInString(query)
+			query, sel = query[:len(query)-n], 0
+		}
+	case keyRune:
+		switch {
+		case v.Filter:
+			query, sel = query+string(r), 0
+		case r == 'k':
+			sel = (sel + len(shown) - 1) % max(1, len(shown))
+		case r == 'j':
+			sel = (sel + 1) % max(1, len(shown))
+		case r == 'q':
+			return -1, true
+		case r >= '1' && r <= '9' && int(r-'1') < len(shown):
+			sel = int(r - '1')
+		}
+	}
+	return -1, false
 }
 
 func match(rows []Row, query string) []int {
@@ -330,34 +341,23 @@ func beside(art, text []string) []string {
 	return out
 }
 
-// draw paints the screen and reports whether the logo is on it.
-func (u *UI) draw(v View, shown []int, sel int, query string) bool {
+// menu is what a menu looks like. age is how long it is there, moved how long
+// the choice is where it is; the notes of the rows in fresh have just changed.
+func (u *UI) menu(v View, shown []int, sel int, query string, age, moved time.Duration, fresh map[int]bool) []string {
 	width, height := u.size()
-	lines := []string{""}
-	title := bold + accent + clean(v.Title) + reset
-	if len(v.Path) > 0 {
-		title = dim + clean(strings.Join(v.Path, " › ")) + " › " + reset + title
+	extra := v.Header
+	if v.Busy != "" {
+		extra = append(append([]string{}, extra...), spinner(age)+" "+clean(v.Busy))
 	}
-	withLogo := v.Logo && width >= 64 && height >= logoTop+logoHeight/2+len(v.Rows)+5
-	if withLogo {
-		text := []string{title, dim + slogan + reset}
-		if len(v.Header) > 0 {
-			text = append(append(text, ""), v.Header...)
-		}
-		lines = append(append(lines, beside(logo(u.logoTime()), text)...), "")
-	} else {
-		lines = append(lines, "  "+title, "")
-		for _, h := range v.Header {
-			lines = append(lines, "  "+h)
-		}
-		if len(v.Header) > 0 {
-			lines = append(lines, "")
-		}
-	}
+	need := len(v.Rows) + 3
 	if v.Filter {
-		q := clean(query) + "▏"
+		need += 2
+	}
+	lines := u.head(v.Title, v.Path, extra, need, u.logoTime())
+	if v.Filter {
+		q := clean(query) + caret(age)
 		if query == "" {
-			q = "▏" + dim + "type to search" + reset
+			q = caret(age) + dim + "type to search" + reset
 		}
 		lines = append(lines, "  Search: "+q, "")
 	}
@@ -385,8 +385,21 @@ func (u *UI) draw(v View, shown []int, sel int, query string) bool {
 			}
 			note = strings.Repeat(" ", col-utf8.RuneCountInString(label)+3) + tone + note + reset
 		}
+		// The rows come in from the right, one after the other.
+		late := age - time.Duration(i-from)*min(35*time.Millisecond, 400*time.Millisecond/time.Duration(room))
+		switch {
+		case late < 0:
+			lines = append(lines, "")
+			continue
+		case late < 2*sceneFrame:
+			lines = append(lines, strings.Repeat(" ", 7-int(late/sceneFrame))+dim+label+reset)
+			continue
+		}
+		if fresh[shown[i]] && (moved/(150*time.Millisecond))%2 == 0 {
+			note = strings.Replace(note, clean(r.Note), bright+bold+clean(r.Note), 1)
+		}
 		if i == sel {
-			lines = append(lines, accent+bold+"  › "+label+reset+note)
+			lines = append(lines, "  "+marker(moved)+sheen(label, bold+accent, moved-150*time.Millisecond, 4*time.Second)+note)
 		} else {
 			lines = append(lines, "    "+label+note)
 		}
@@ -402,8 +415,7 @@ func (u *UI) draw(v View, shown []int, sel int, query string) bool {
 		lines = append(lines, "", "  "+dim+help+reset)
 	}
 
-	u.paint(lines, width)
-	return withLogo
+	return lines
 }
 
 func (u *UI) size() (width, height int) {
@@ -413,22 +425,6 @@ func (u *UI) size() (width, height int) {
 		}
 	}
 	return 80, 24
-}
-
-// paint replaces the whole screen, line by line so that it does not flicker.
-func (u *UI) paint(lines []string, width int) {
-	var b strings.Builder
-	b.WriteString("\x1b[H")
-	for i, l := range lines {
-		if i > 0 {
-			b.WriteString("\r\n")
-		}
-		b.WriteString(cut(l, width-1) + "\x1b[K")
-	}
-	b.WriteString("\x1b[J")
-	u.screen.Lock()
-	defer u.screen.Unlock()
-	fmt.Fprint(u.out, b.String())
 }
 
 // cut shortens a line to n columns; colour codes take no room.
@@ -442,10 +438,9 @@ func cut(s string, n int) string {
 		case esc:
 			esc = r != 'm'
 		default:
-			if cols == n-1 {
+			if cols += columns(r); cols >= n {
 				return b.String() + "…" + reset
 			}
-			cols++
 		}
 		b.WriteRune(r)
 	}
@@ -511,6 +506,8 @@ const (
 	keyRune
 	keyUp
 	keyDown
+	keyLeft
+	keyRight
 	keyPageUp
 	keyPageDown
 	keyHome
@@ -550,7 +547,7 @@ func (u *UI) key() (key, rune, error) {
 				break
 			}
 		}
-		k := map[string]key{"A": keyUp, "B": keyDown, "H": keyHome, "F": keyEnd, "1~": keyHome, "4~": keyEnd, "5~": keyPageUp, "6~": keyPageDown}[seq]
+		k := map[string]key{"A": keyUp, "B": keyDown, "C": keyRight, "D": keyLeft, "H": keyHome, "F": keyEnd, "1~": keyHome, "4~": keyEnd, "5~": keyPageUp, "6~": keyPageDown}[seq]
 		return k, 0, nil
 	}
 	if unicode.IsPrint(r) {
@@ -559,15 +556,23 @@ func (u *UI) key() (key, rune, error) {
 	return keyNone, 0, nil
 }
 
-// Clear empties the screen.
+// Clear begins an empty page.
 func (u *UI) Clear() {
 	if u.tty {
+		u.still()
+		u.staged, u.messages = true, nil
 		fmt.Fprint(u.out, "\x1b[H\x1b[2J")
 	}
 }
 
+// ErrBack is the answer of a user who presses Esc instead of giving one.
+var ErrBack = errors.New("back")
+
 // Ask reads a line.
 func (u *UI) Ask(q string) (string, error) {
+	if u.tty {
+		return u.line(q, false)
+	}
 	fmt.Fprint(u.out, q)
 	s, err := u.in.ReadString('\n')
 	if err != nil && s == "" {
@@ -578,24 +583,17 @@ func (u *UI) Ask(q string) (string, error) {
 
 // Secret reads a line without showing it.
 func (u *UI) Secret(q string) (string, error) {
-	if !u.tty || u.fd < 0 {
-		return u.Ask(q)
+	if u.tty {
+		return u.line(q, true)
 	}
-	fmt.Fprint(u.out, q)
-	u.mu.Lock()
-	u.saved, _ = term.GetState(u.fd) // a signal while typing turns the echo on again
-	u.mu.Unlock()
-	b, err := term.ReadPassword(u.fd)
-	u.Restore()
-	fmt.Fprintln(u.out)
-	if err != nil {
-		return "", errClosed
-	}
-	return strings.TrimSpace(string(b)), nil
+	return u.Ask(q)
 }
 
-// Confirm asks a yes/no question; the answer is no unless yes is typed.
+// Confirm asks a yes/no question; the answer is no unless yes is chosen.
 func (u *UI) Confirm(q string) (bool, error) {
+	if u.tty {
+		return u.yesNo(q)
+	}
 	a, err := u.Ask(clean(q) + " [y/N] ")
 	a = strings.ToLower(a)
 	return a == "y" || a == "yes", err
@@ -606,17 +604,7 @@ func (u *UI) Pause() error {
 	if !u.tty {
 		return nil
 	}
-	_, err := u.Ask("\n" + dim + "Press Enter to go back" + reset)
-	return err
-}
-
-func (u *UI) say(color, mark, format string, args ...any) {
-	text := clean(fmt.Sprintf(format, args...))
-	if !u.tty {
-		fmt.Fprintln(u.out, text)
-		return
-	}
-	fmt.Fprintln(u.out, color+mark+reset+" "+text)
+	return u.pause()
 }
 
 // OK, Warn and Fail print one message.

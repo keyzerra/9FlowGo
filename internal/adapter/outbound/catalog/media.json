@@ -4350,6 +4350,63 @@
     }
   },
   {
+    "id": "tagflow",
+    "alias": "tagflow",
+    "name": "TagFlow AI",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "embedding",
+      "image"
+    ],
+    "models": [
+      {
+        "id": "tagflow-code-27b",
+        "name": "TagFlow Code 27B",
+        "kind": ""
+      },
+      {
+        "id": "tagflow-code-flash-1",
+        "name": "TagFlow Code Flash 1",
+        "kind": ""
+      },
+      {
+        "id": "tagflow-code-mini-1",
+        "name": "TagFlow Code Mini 1",
+        "kind": ""
+      },
+      {
+        "id": "tagflow-vlm",
+        "name": "TagFlow VLM (Vision)",
+        "kind": ""
+      },
+      {
+        "id": "tagflow-embed-v1",
+        "name": "TagFlow Embed v1",
+        "kind": "embedding"
+      },
+      {
+        "id": "tagflow-image-1",
+        "name": "TagFlow Image 1",
+        "kind": "image",
+        "params": [
+          "n",
+          "size"
+        ]
+      }
+    ],
+    "media": {
+      "embeddings": {
+        "baseUrl": "https://api.tagflow-ai.com/v1/embeddings"
+      },
+      "image": {
+        "baseUrl": "https://api.tagflow-ai.com/v1/images/generations"
+      }
+    }
+  },
+  {
     "id": "together",
     "alias": "together",
     "name": "Together AI",

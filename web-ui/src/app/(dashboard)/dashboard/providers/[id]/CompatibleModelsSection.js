@@ -4,7 +4,9 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import { Button } from "@/shared/components";
 import { getProviderCustomModelRows } from "@/shared/utils/providerCustomModels";
-function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testResult, isTesting }) {
+import { translate } from "@/i18n/runtime";
+
+function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testResult, isTesting, picked, onPick }) {
   const testStatus = testResult ? (testResult.ok ? "ok" : "error") : null;
   const borderColor = testStatus === "ok"
     ? "border-green-500/40"
@@ -18,19 +20,26 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
     ? "#ef4444"
     : undefined;
 
+  const picking = picked !== undefined;
+  const Box = picking ? "label" : "div";
+
   return (
-    <div className={`flex items-center gap-3 p-3 rounded-lg border ${borderColor} hover:bg-sidebar/50`}>
-      <span
-        className="material-symbols-outlined text-base text-text-muted"
-        style={iconColor ? { color: iconColor } : undefined}
-      >
-        {testStatus === "ok" ? "check_circle" : testStatus === "error" ? "cancel" : "smart_toy"}
-      </span>
+    <Box className={`kz-model-line flex items-center gap-3 p-3 rounded-lg border ${borderColor} hover:bg-sidebar/50 ${picking ? "is-picking" : ""} ${picked ? "is-picked" : ""}`}>
+      {picking ? (
+        <input type="checkbox" checked={picked} onChange={onPick} aria-label={fullModel} />
+      ) : (
+        <span
+          className="material-symbols-outlined text-base text-text-muted"
+          style={iconColor ? { color: iconColor } : undefined}
+        >
+          {testStatus === "ok" ? "check_circle" : testStatus === "error" ? "cancel" : "smart_toy"}
+        </span>
+      )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{modelId}</p>
         <div className="flex items-center gap-1 mt-1">
           <code className="text-xs text-text-muted font-mono bg-sidebar px-1.5 py-0.5 rounded">{fullModel}</code>
-          <div className="relative group/btn">
+          <div className={`relative group/btn ${picking ? "invisible" : ""}`}>
             <button
               onClick={() => onCopy(fullModel, `model-${modelId}`)}
               className="p-0.5 hover:bg-sidebar rounded text-text-muted hover:text-primary"
@@ -44,7 +53,7 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
             </span>
           </div>
           {onTest && (
-            <div className="relative group/btn">
+            <div className={`relative group/btn ${picking ? "invisible" : ""}`}>
               <button
                 onClick={onTest}
                 disabled={isTesting}
@@ -66,19 +75,20 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
       </div>
       <button
         onClick={onDeleteAlias}
-        className="p-1 hover:bg-red-50 rounded text-red-500"
+        className={`p-1 hover:bg-red-50 rounded text-red-500 ${picking ? "invisible" : ""}`}
         title="Remove model"
       >
         <span className="material-symbols-outlined text-sm">delete</span>
       </button>
-    </div>
+    </Box>
   );
 }
 
-export default function CompatibleModelsSection({ providerStorageAlias, providerDisplayAlias, modelAliases, customModels, copied, onCopy, onDeleteAlias, onAddCustomModel, onDeleteCustomModel, connections, isAnthropic }) {
+export default function CompatibleModelsSection({ providerStorageAlias, providerDisplayAlias, modelAliases, customModels, copied, onCopy, onDeleteAlias, onAddCustomModel, onDeleteCustomModel, connections, isAnthropic, picked, onPick }) {
   const [newModel, setNewModel] = useState("");
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [note, setNote] = useState(null); // what came of the last try: { bad, text }
   const [testingModelId, setTestingModelId] = useState(null);
   const [modelTestResults, setModelTestResults] = useState({});
 
@@ -109,15 +119,17 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
     type: "llm",
   });
 
-  const handleAdd = async () => {
+  const handleAdd = async (event) => {
+    event.preventDefault();
     if (!newModel.trim() || adding) return;
     const modelId = newModel.trim();
     if (allModels.some((model) => model.id === modelId)) {
-      alert("Model already exists for this provider.");
+      setNote({ bad: true, text: translate("This model is already in the list.") });
       return;
     }
 
     setAdding(true);
+    setNote(null);
     try {
       await onAddCustomModel(modelId);
       setNewModel("");
@@ -134,16 +146,17 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
     if (!activeConnection) return;
 
     setImporting(true);
+    setNote(null);
     try {
       const res = await fetch(`/api/providers/${activeConnection.id}/models`);
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Failed to import models");
+        setNote({ bad: true, text: data.error || translate("The models could not be imported.") });
         return;
       }
       const models = data.models || [];
       if (models.length === 0) {
-        alert("No models returned from /models.");
+        setNote({ bad: true, text: translate("The provider lists no models.") });
         return;
       }
       let importedCount = 0;
@@ -154,50 +167,45 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
         await onAddCustomModel(modelId);
         importedCount += 1;
       }
-      if (importedCount === 0) {
-        alert("No new models were added.");
-      }
+      setNote({ atLeast: allModels.length + importedCount, text: importedCount ? `${translate("Models added:")} ${importedCount}` : translate("Every model is already in the list.") });
     } catch (error) {
       console.log("Error importing models:", error);
+      setNote({ bad: true, text: translate("The models could not be imported.") });
     } finally {
       setImporting(false);
     }
   };
 
+  const shown = note?.atLeast > allModels.length && !importing ? null : note;
   const canImport = connections.some((conn) => conn.isActive !== false);
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-text-muted">
-        Add {isAnthropic ? "Anthropic" : "OpenAI"}-compatible models manually or import them from the /models endpoint.
-      </p>
-
-      <div className="flex items-end gap-2 flex-wrap">
-        <div className="flex-1 min-w-[240px]">
-          <label htmlFor="new-compatible-model-input" className="text-xs text-text-muted mb-1 block">Model ID</label>
+      <div className="kz-model-add">
+        <form onSubmit={handleAdd}>
+          <label htmlFor="new-compatible-model-input" data-i18n-skip="true" title={`${providerDisplayAlias}/`}>{providerDisplayAlias}/</label>
           <input
             id="new-compatible-model-input"
             type="text"
             value={newModel}
-            onChange={(e) => setNewModel(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+            onChange={(e) => { setNewModel(e.target.value); setNote(null); }}
             placeholder={isAnthropic ? "claude-3-opus-20240229" : "gpt-4o"}
-            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
+            aria-label="Model ID"
+            aria-describedby="new-compatible-model-note"
+            autoComplete="off"
+            spellCheck={false}
           />
-        </div>
-        <Button size="sm" icon="add" onClick={handleAdd} disabled={!newModel.trim() || adding}>
-          {adding ? "Adding..." : "Add"}
+          <Button type="submit" size="sm" icon="add" loading={adding} disabled={!newModel.trim() || adding}>Add</Button>
+        </form>
+        <Button variant="secondary" icon="download" title="Import all" aria-label="Import all" onClick={handleImport} loading={importing} disabled={!canImport || importing}>
+          {importing ? "Importing..." : "Import all"}
         </Button>
-        <Button size="sm" variant="secondary" icon="download" onClick={handleImport} disabled={!canImport || importing}>
-          {importing ? "Importing..." : "Import from /models"}
-        </Button>
-      </div>
-
-      {!canImport && (
-        <p className="text-xs text-text-muted">
-          Add a connection to enable importing models.
+        <p id="new-compatible-model-note" role="status" className={shown?.bad ? "is-bad" : ""}>
+          {shown ? shown.text : canImport
+            ? "Type the ID of a model, or import every model the provider lists."
+            : "Type the ID of a model. To import all of them, add a connection first."}
         </p>
-      )}
+      </div>
 
       {allModels.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -212,6 +220,8 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
               onTest={connections.length > 0 ? () => handleTestModel(id) : undefined}
               testResult={modelTestResults[id]}
               isTesting={testingModelId === id}
+              picked={picked ? picked.has(`${source}:${id}`) : undefined}
+              onPick={() => onPick(`${source}:${id}`)}
             />
           ))}
         </div>
@@ -235,4 +245,6 @@ CompatibleModelsSection.propTypes = {
     isActive: PropTypes.bool,
   })).isRequired,
   isAnthropic: PropTypes.bool,
+  picked: PropTypes.instanceOf(Set), // the chosen models, null outside selection mode
+  onPick: PropTypes.func,
 };

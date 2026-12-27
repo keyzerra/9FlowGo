@@ -85,22 +85,18 @@ type Input struct {
 	Provider, Model string
 	Wire            string // the model id sent upstream; Model when empty
 	Settings        settings.Settings
-	// Enabled is false when the client sent the opt-out header. REA, the
-	// custom prompt and pxpipe still apply then, as in the original.
+	// Enabled is false when the client sent the opt-out header. REA and
+	// pxpipe still apply then, as in the original.
 	Enabled bool
-	// Stateful marks a client request that continues a stored conversation:
-	// it takes no example pairs.
-	Stateful bool
 	// RTK holds the result of CompressSource, when that ran already.
 	RTK *RTKStats
 }
 
 // Output is the rewritten request.
 type Output struct {
-	Body       map[string]any
-	Flags      []string // the stages that changed it
-	Pxpipe     *PxpipeEvent
-	PairsAdded bool // example pairs now precede the conversation
+	Body   map[string]any
+	Flags  []string // the stages that changed it
+	Pxpipe *PxpipeEvent
 }
 
 // CompressSource runs RTK on a client body, for a target whose translation
@@ -137,12 +133,8 @@ func (s *Saver) Apply(ctx context.Context, in Input) Output {
 		out.Body = body
 		return out
 	}
-	system, pairs := st.ActivePrompt()
-	if in.Stateful {
-		pairs = nil
-	}
 	anySaver := in.Enabled && (st.RTKEnabled || st.HeadroomEnabled || st.CavemanEnabled || st.PonytailEnabled)
-	if !anySaver && system == "" && len(pairs) == 0 && !st.REAAllowEnabled && !st.PxpipeEnabled {
+	if !anySaver && !st.REAAllowEnabled && !st.PxpipeEnabled {
 		return Output{Body: body}
 	}
 	// Work on a canonical deep copy: retries and fallbacks reuse the
@@ -185,16 +177,6 @@ func (s *Saver) Apply(ctx context.Context, in Input) Output {
 		if p := PonytailPrompt(st.PonytailLevel); p != "" {
 			InjectSystemPrompt(work, format, p)
 			flag("PONYTAIL:%s", st.PonytailLevel)
-		}
-	}
-	if st.CustomPromptEnabled {
-		var applied bool
-		if applied, out.PairsAdded = InjectCustomPrompt(work, format, system, pairs); applied {
-			n := ""
-			if len(pairs) > 0 {
-				n = fmt.Sprintf("+%dpairs", len(pairs))
-			}
-			flag("CUSTOMPROMPT:%dc%s", jsLen(jsTrim(system)), n)
 		}
 	}
 	if st.PxpipeEnabled && s.Imager != nil {

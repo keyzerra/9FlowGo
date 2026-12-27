@@ -354,6 +354,12 @@ export const PROVIDER_CAPABILITIES = {
     "accounts/fireworks/models/kimi-k3p1-pro": VISION_1M_CAPS,
     "accounts/fireworks/models/minimax-m3p1-flash": VIDEO_1M_CAPS,
   },
+  "tagflow": {
+    // From its own /v1/models.
+    "tagflow-code-27b": { vision: true, reasoning: true, thinkingFormat: "openai", contextWindow: 262144 },
+    "tagflow-code-mini-1": { contextWindow: 262144 },
+    "tagflow-vlm": { vision: true },
+  },
   "together": {
     "deepseek-ai/DeepSeek-V4.1-Flash-1214": { vision: true, reasoning: true, thinkingFormat: "openai", contextWindow: 1048576, maxOutput: 384000 },
     "stepfun-ai/Step-5": { vision: true, reasoning: true, thinkingFormat: "openai", contextWindow: 1048576, maxOutput: 65536 },

@@ -106,11 +106,8 @@ func TestRTKMatchesReference(t *testing.T) {
 }
 
 func TestInjectionMatchesReference(t *testing.T) {
-	pairs := []settings.PromptPair{{User: "hi", Assistant: "yo"}, {User: "2", Assistant: "two"}}
 	for _, c := range loadReference(t).Inject {
 		f, body := goFormat(c.Format, c.Body)
-		var ret any
-		custom := func(system string, p []settings.PromptPair) { ret, _ = InjectCustomPrompt(body, f, system, p) }
 		switch c.Step {
 		case "rtk":
 			if CompressToolOutputs(body) == nil && c.Ret != nil {
@@ -122,23 +119,14 @@ func TestInjectionMatchesReference(t *testing.T) {
 			InjectSystemPrompt(body, f, PonytailPrompt("full"))
 			InjectSystemPrompt(body, f, PonytailPrompt("full"))
 		case "system":
-			custom("My rules\n\nTwo", nil)
-		case "blankSystem":
-			custom("  ", nil)
-		case "pairs":
-			custom("", pairs)
-		case "both":
-			custom("My rules", pairs)
-		case "bothTwice":
-			custom("My rules", pairs)
-			custom("My rules", pairs)
+			InjectSystemPrompt(body, f, "My rules\n\nTwo")
+		default: // the custom prompt, which 9FlowGo does not have
+			continue
 		}
 		var got map[string]any
 		_ = json.Unmarshal(marshal(c.Body), &got)
 		if !reflect.DeepEqual(got, c.Out) {
 			t.Errorf("%s/%s:\n got %s\nwant %s", c.Name, c.Step, cut(got), cut(c.Out))
-		} else if ret != nil && c.Ret != nil && ret != c.Ret {
-			t.Errorf("%s/%s: returned %v, want %v", c.Name, c.Step, ret, c.Ret)
 		}
 	}
 }

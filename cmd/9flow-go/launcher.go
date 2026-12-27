@@ -41,7 +41,7 @@ func launch(cfg config, svc *clitools.Service) error {
 	case busy:
 		return fmt.Errorf("%s is used by another program; choose another port: 9flow-go --port 20129", cfg.Addr)
 	default:
-		done := ui.Splash(cli.View{Title: "9FlowGo " + version, Logo: true, Header: []string{"Starting…"}})
+		done := ui.Splash(cli.View{Title: "9FlowGo " + version, Busy: "Starting…"})
 		err := l.start()
 		if err != nil {
 			done()
@@ -177,9 +177,7 @@ func (l *launcher) stop() {
 
 func (l *launcher) exit(code int) {
 	l.ui.Restore()
-	l.ui.Clear()
-	fmt.Println("Stopping 9FlowGo…")
-	l.stop()
+	l.ui.Farewell("Stopping 9FlowGo…", "9FlowGo has been stopped", l.stop)
 	os.Exit(code)
 }
 
@@ -230,7 +228,7 @@ func (l *launcher) menu() error {
 		case l.next = <-l.news:
 		default:
 		}
-		v := cli.View{Title: "9FlowGo " + version, Logo: true, Header: l.header(), Back: "exit", Rows: []cli.Row{
+		v := cli.View{Title: "9FlowGo " + version, Header: l.header(), Back: "exit", Rows: []cli.Row{
 			{Label: "Open the dashboard", Note: "in the browser"},
 			{Label: "Terminal menu", Note: "providers, API keys, combos, CLI tools, settings"},
 		}}
@@ -254,10 +252,10 @@ func (l *launcher) menu() error {
 		v.Start = max(0, slices.Index(choices, last))
 		n, err := l.ui.Choose(v)
 		if err != nil || n < 0 || n >= len(choices) {
-			l.ui.Clear()
-			if !l.attached {
-				fmt.Println("Stopping 9FlowGo…")
-				l.stop()
+			if l.attached {
+				l.ui.Clear()
+			} else {
+				l.ui.Farewell("Stopping 9FlowGo…", "9FlowGo has been stopped", l.stop)
 			}
 			return nil
 		}
@@ -265,9 +263,11 @@ func (l *launcher) menu() error {
 		l.ui.Clear()
 		switch choices[n] {
 		case openChoice:
-			fmt.Printf("Dashboard: %s/dashboard\n", l.base)
+			l.ui.Print("Dashboard: %s/dashboard\n", l.base)
 			if err := tray.OpenBrowser(l.base + "/dashboard"); err != nil {
 				l.ui.Warn("No browser could be opened. Copy the address above.")
+			} else {
+				l.ui.OK("Your browser opens it")
 			}
 			err = l.ui.Pause()
 		case menuChoice:
@@ -282,11 +282,11 @@ func (l *launcher) menu() error {
 			err = l.update()
 		case stopChoice:
 			if err = l.shutdown(); err == nil {
-				l.ui.OK("9FlowGo has been stopped")
+				l.ui.Farewell("Stopping 9FlowGo…", "9FlowGo has been stopped", func() {})
 				return nil
 			}
 		}
-		if err != nil {
+		if err != nil && !errors.Is(err, cli.ErrBack) {
 			l.ui.Fail("%v", err)
 			if l.ui.Pause() != nil {
 				l.stop()
@@ -343,7 +343,7 @@ func (l *launcher) uninstall() (bool, error) {
 // update installs the new version and starts it in place of this one.
 func (l *launcher) update() error {
 	if !l.next.CanSelfUpdate {
-		fmt.Printf("9FlowGo cannot replace its own file here. Download the new version:\n  %s\n", l.next.ReleasePage)
+		l.ui.Print("9FlowGo cannot replace its own file here. Download the new version:\n  %s", l.next.ReleasePage)
 		return l.ui.Pause()
 	}
 	c, err := l.client()
@@ -399,7 +399,8 @@ func (l *launcher) hide() error {
 			}
 		}
 	}
-	fmt.Println("Moving to the background…")
+	done := l.ui.Busy("Moving to the background…")
+	defer done()
 	l.stop()
 	mode := "tray"
 	if !tray.Supported {
@@ -416,12 +417,13 @@ func (l *launcher) hide() error {
 	if err := waitReady(l.base, ended); err != nil {
 		return fmt.Errorf("9FlowGo did not start in the background: %w (run 9flow-go serve to see why)", err)
 	}
-	l.ui.OK("9FlowGo runs in the background. You can close this terminal.")
-	fmt.Printf("  Dashboard: %s/dashboard\n  To stop it: ", l.base)
+	done()
+	how := "run 9flow-go again."
 	if tray.Supported {
-		fmt.Print("choose Quit in the tray icon, or ")
+		how = "choose Quit in the tray icon, or " + how
 	}
-	fmt.Println("run 9flow-go again.")
+	l.ui.OK("9FlowGo runs in the background. You can close this terminal.")
+	l.ui.Print("\n  Dashboard: %s/dashboard\n  To stop it: %s", l.base, how)
 	return nil
 }
 

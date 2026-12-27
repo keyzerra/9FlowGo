@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -99,6 +100,8 @@ type nodeBody struct {
 	APIType string `json:"apiType"`
 	BaseURL string `json:"baseUrl"`
 	Type    string `json:"type"`
+	// Image is a data URL, 9FlowGo only: absent = unchanged, "" = none.
+	Image *string `json:"image"`
 }
 
 func writeNodeError(w http.ResponseWriter, err error) {
@@ -109,6 +112,29 @@ func writeNodeError(w http.ResponseWriter, err error) {
 	writeDomainError(w, err)
 }
 
+// saveImage stores the picture sent with a node and answers its compatNode.
+func (s *Server) saveImage(ctx context.Context, n catalog.ProviderNode, b nodeBody, image []byte) (map[string]any, error) {
+	out := compatNode(n)
+	if s.Nodes.Images == nil {
+		return out, nil
+	}
+	if b.Image != nil {
+		if err := s.Nodes.Images.SetImage(ctx, n.ID, image); err != nil {
+			return nil, err
+		}
+	}
+	ids, err := s.Nodes.Images.ImageIDs(ctx)
+	out["hasImage"] = ids[n.ID]
+	return out, err
+}
+
+func (b nodeBody) image() ([]byte, error) {
+	if b.Image == nil {
+		return nil, nil
+	}
+	return parseImage(*b.Image)
+}
+
 func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/provider-nodes", func(w http.ResponseWriter, r *http.Request) {
 		ns, err := s.Nodes.List(r.Context())
@@ -116,9 +142,18 @@ func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Failed to fetch provider nodes"})
 			return
 		}
+		images := map[string]bool{}
+		if s.Nodes.Images != nil {
+			if images, err = s.Nodes.Images.ImageIDs(r.Context()); err != nil {
+				writeDomainError(w, err)
+				return
+			}
+		}
 		out := make([]map[string]any, 0, len(ns))
 		for _, n := range ns {
-			out = append(out, compatNode(n))
+			m := compatNode(n)
+			m["hasImage"] = images[n.ID]
+			out = append(out, m)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"nodes": out})
 	})
@@ -139,6 +174,11 @@ func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 			writeDomainError(w, err)
 			return
 		}
+		image, err := b.image()
+		if err != nil {
+			writeDomainError(w, err)
+			return
+		}
 		idPrefix := ""
 		if b.Type == "custom-embedding" {
 			idPrefix = catalog.EmbeddingNodePrefix
@@ -149,7 +189,12 @@ func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 			writeNodeError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusCreated, map[string]any{"node": compatNode(n)})
+		node, err := s.saveImage(r.Context(), n, b, image)
+		if err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusCreated, map[string]any{"node": node})
 	})
 
 	mux.HandleFunc("PUT /api/provider-nodes/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -178,6 +223,11 @@ func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Base URL is required"})
 			return
 		}
+		image, err := b.image()
+		if err != nil {
+			writeDomainError(w, err)
+			return
+		}
 		// The node type does not change on update (9router).
 		f := n.Format
 		if f != shared.FormatClaude && !n.Embedding() {
@@ -192,7 +242,12 @@ func (s *Server) registerNodesCompat(mux *http.ServeMux) {
 			writeNodeError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"node": compatNode(up)})
+		node, err := s.saveImage(r.Context(), up, b, image)
+		if err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"node": node})
 	})
 
 	mux.HandleFunc("DELETE /api/provider-nodes/{id}", func(w http.ResponseWriter, r *http.Request) {

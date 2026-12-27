@@ -35,6 +35,10 @@ func (s *ChatService) permits(ctx context.Context, key *access.APIKey, t access.
 		if slices.ContainsFunc(combos, func(c *combo.Combo) bool { return strings.EqualFold(c.Name, entry) }) {
 			continue
 		}
+		// Nor does a model with instructions stand for the model it builds on.
+		if inj, err := s.d.Resolver.Injected(ctx, entry); err != nil || inj != nil {
+			continue
+		}
 		if !strings.Contains(entry, "/") && slices.Contains([]string{"search", "fetch", "voices"}, t.Model.Model) {
 			if p, ok, err := s.d.Resolver.Provider(ctx, entry); err == nil && ok && p.ID == t.Model.Provider {
 				return true
@@ -73,7 +77,8 @@ func (s *ChatService) ModelFilter(ctx context.Context, raw string) func(ModelInf
 			return s.permits(ctx, key, access.Target{Combo: m.ID})
 		}
 		ref, _, err := s.d.Resolver.ModelRef(ctx, m.ID)
-		return err == nil && s.permits(ctx, key, access.Target{Model: ref})
+		return err == nil && (s.permits(ctx, key, access.Target{Model: ref}) ||
+			m.OwnedBy == "injection" && s.permits(ctx, key, access.Target{Combo: m.ID}))
 	}
 }
 

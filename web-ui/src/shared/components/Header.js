@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import PropTypes from "prop-types";
@@ -11,7 +11,8 @@ import ThemeToggle from "@/shared/components/ThemeToggle";
 import DonateModal from "@/shared/components/DonateModal";
 import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
-import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS, OAUTH_PROVIDERS, APIKEY_PROVIDERS } from "@/shared/constants/providers";
+import { useHeaderTitleStore } from "@/store/headerTitleStore";
+import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS } from "@/shared/constants/providers";
 import { getProviderIconSrc } from "@/shared/utils/providerIcon";
 import { translate } from "@/i18n/runtime";
 
@@ -22,7 +23,8 @@ const noopSubscribe = () => () => {};
 const exportedPath = (path) =>
   path?.replace(/(\/providers\/|\/media-providers\/[^/]+\/)(?!new\/?$)[^/]+(\/?)$/, "$1__$2");
 
-const getPageInfo = (rawPath) => {
+// named: what the page itself registered (headerTitleStore), if anything.
+const getPageInfo = (rawPath, named) => {
   if (!rawPath) return { title: "", description: "", breadcrumbs: [] };
   // The static export uses trailing slashes; match without them.
   const pathname = rawPath.replace(/\/+$/, "");
@@ -64,8 +66,9 @@ const getPageInfo = (rawPath) => {
   const providerMatch = pathname.match(/\/providers\/([^/]+)$/);
   if (providerMatch) {
     const providerId = providerMatch[1];
-    const providerInfo =
-      OAUTH_PROVIDERS[providerId] || APIKEY_PROVIDERS[providerId];
+    const known = AI_PROVIDERS[providerId];
+    const providerInfo = named?.id === providerId ? named
+      : known && { name: known.name, image: getProviderIconSrc(known.id) };
     if (providerInfo) {
       return {
         title: providerInfo.name,
@@ -74,7 +77,7 @@ const getPageInfo = (rawPath) => {
           { label: "Providers", href: "/dashboard/providers" },
           {
             label: providerInfo.name,
-            image: getProviderIconSrc(providerInfo.id),
+            image: providerInfo.image,
           },
         ],
       };
@@ -180,6 +183,20 @@ const getPageInfo = (rawPath) => {
       icon: "translate",
       breadcrumbs: [],
     };
+  if (pathname.includes("/prompt-injection"))
+    return {
+      title: "Prompt Injection",
+      description: "Add your own instructions to one model or to all of them",
+      icon: "vaccines",
+      breadcrumbs: [],
+    };
+  if (pathname.includes("/playground"))
+    return {
+      title: "Playground",
+      description: "Try any model with your own settings",
+      icon: "science",
+      breadcrumbs: [],
+    };
   if (pathname.includes("/arena"))
     return {
       title: "Battle Model Arena",
@@ -237,9 +254,10 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
   const hasFilter = useHeaderFilterStore((s) => s.visible);
   const query = useHeaderSearchStore((s) => s.query);
   const canFind = hasSearch || hasFilter;
+  const named = useHeaderTitleStore((s) => s.page);
 
   // Memoize page info to prevent unnecessary recalculations
-  const pageInfo = useMemo(() => getPageInfo(pathname), [pathname]);
+  const pageInfo = useMemo(() => getPageInfo(pathname, named), [pathname, named]);
   const { title, description, icon, breadcrumbs } = pageInfo;
   const current = breadcrumbs[breadcrumbs.length - 1];
   const trail = breadcrumbs.slice(0, -1);
@@ -281,7 +299,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
 
         <div className="kz-header-title">
           {current?.image ? (
-            <span className="kz-icon-tile kz-header-icon">
+            <span className="kz-icon-tile kz-header-icon is-logo">
               <ProviderIcon
                 src={current.image}
                 alt=""
@@ -377,35 +395,50 @@ function HeaderFilter() {
   );
 }
 
+// An icon that opens into the field when clicked, and closes again once it is
+// left empty. On phones the header's own search button unfolds it instead.
 function HeaderSearch() {
   const visible = useHeaderSearchStore((s) => s.visible);
   const query = useHeaderSearchStore((s) => s.query);
   const placeholder = useHeaderSearchStore((s) => s.placeholder);
   const setQuery = useHeaderSearchStore((s) => s.setQuery);
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef(null);
+
+  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
 
   if (!visible) return null;
 
+  const shown = open || !!query;
+  const stay = (e) => e.preventDefault(); // a click on a button keeps the cursor in the field
+
   return (
-    <div className="kz-header-search">
-      <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" style={{ fontSize: "18px" }}>
-        search
-      </span>
+    <div className={`kz-header-search ${shown ? "is-open" : ""}`} role="search">
+      <button
+        type="button"
+        onMouseDown={stay}
+        onClick={() => { if (shown && !query) setOpen(false); else if (shown) inputRef.current?.focus(); else setOpen(true); }}
+        aria-label="Search"
+        aria-expanded={shown}
+        title={shown ? undefined : placeholder}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true">search</span>
+      </button>
       <input
+        ref={inputRef}
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === "Escape") { setQuery(""); setOpen(false); e.currentTarget.blur(); } }}
         placeholder={placeholder}
         aria-label={placeholder || "Search"}
-        className="w-full h-9 pl-8 pr-8 rounded-[10px] lg-inset text-sm text-text-main placeholder:text-text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 transition-all"
+        autoComplete="off"
+        spellCheck={false}
       />
       {query && (
-        <button
-          type="button"
-          onClick={() => setQuery("")}
-          className="absolute right-1 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-main p-0.5 rounded"
-          aria-label="Clear search"
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>close</span>
+        <button type="button" onMouseDown={stay} onClick={() => { setQuery(""); setOpen(true); inputRef.current?.focus(); }} aria-label="Clear search">
+          <span className="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       )}
     </div>

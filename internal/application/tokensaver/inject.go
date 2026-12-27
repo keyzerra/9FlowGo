@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/keyzerra/9FlowGo/internal/domain/settings"
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
@@ -98,6 +97,29 @@ func InjectSystemPrompt(body map[string]any, format shared.Format, prompt string
 			injectResponses(body, items, prompt)
 		}
 	}
+}
+
+// InjectPrompts returns a copy of a client body with the prompts added to its
+// system instruction, in order.
+func InjectPrompts(body map[string]any, format shared.Format, prompts []string) map[string]any {
+	var out map[string]any
+	if json.Unmarshal(marshal(body), &out) != nil {
+		return body
+	}
+	target := out
+	if format == shared.FormatAntigravity {
+		format = shared.FormatGemini
+		if req, ok := out["request"].(map[string]any); ok {
+			target = req
+		}
+	}
+	if _, text := target["input"].(string); text && target["messages"] == nil && target["instructions"] == nil {
+		target["instructions"] = "" // a Responses request without any place for them yet
+	}
+	for _, p := range prompts {
+		InjectSystemPrompt(target, format, p)
+	}
+	return out
 }
 
 func isSystemRole(m map[string]any) bool { return m["role"] == "system" || m["role"] == "developer" }
@@ -229,181 +251,6 @@ func injectGemini(body map[string]any, prompt string) {
 		}
 	}
 	body[key] = map[string]any{"parts": []any{map[string]any{"text": prompt}}}
-}
-
-// InjectCustomPrompt adds the custom system prompt and prepends the example
-// pairs (skipped for stateful Responses calls that continue a conversation).
-// It reports whether anything applies, and whether pairs were added.
-func InjectCustomPrompt(body map[string]any, format shared.Format, system string, pairs []settings.PromptPair) (applied, paired bool) {
-	if jsTrim(system) == "" {
-		system = ""
-	}
-	kiro := false
-	if len(pairs) > 0 && isEmpty(body["previous_response_id"]) && isEmpty(body["conversation"]) {
-		if state, _ := body["conversationState"].(map[string]any); state != nil {
-			paired = injectKiroPairs(state, pairs, system)
-			kiro = paired
-		} else {
-			paired = injectPairs(body, format, pairs)
-		}
-	}
-	if system == "" {
-		return paired, paired
-	}
-	if !kiro { // Kiro's first example turn already carries the prompt
-		InjectSystemPrompt(body, format, system)
-	}
-	return true, paired
-}
-
-// isEmpty: JavaScript's falsy values that JSON can hold.
-func isEmpty(v any) bool { return v == nil || v == "" || v == false || v == 0.0 }
-
-// injectKiroPairs puts the pairs before Kiro's history; the instruction goes
-// in the first user turn, since Kiro has no field for it.
-func injectKiroPairs(state map[string]any, pairs []settings.PromptPair, system string) bool {
-	current, _ := state["currentMessage"].(map[string]any)
-	user, _ := current["userInputMessage"].(map[string]any)
-	if user == nil {
-		return false
-	}
-	history, _ := state["history"].([]any)
-	var prefix []any
-	for i, p := range pairs {
-		text := p.User
-		if i == 0 && system != "" {
-			text = system + sep + text
-		}
-		turn := map[string]any{"content": text}
-		if id, ok := user["modelId"]; ok {
-			turn["modelId"] = id
-		}
-		prefix = append(prefix, map[string]any{"userInputMessage": turn},
-			map[string]any{"assistantResponseMessage": map[string]any{"content": p.Assistant}})
-	}
-	same := len(history) >= len(prefix)
-	for i := 0; same && i < len(prefix); i++ {
-		for key, want := range prefix[i].(map[string]any) {
-			got, _ := history[i].(map[string]any)
-			msg, _ := got[key].(map[string]any)
-			same = msg != nil && msg["content"] == want.(map[string]any)["content"]
-		}
-	}
-	if !same {
-		state["history"] = append(prefix, history...)
-	}
-	return true
-}
-
-func textOf(m map[string]any) (string, bool) {
-	c, ok := m["content"]
-	if !ok {
-		c = m["parts"]
-	}
-	switch v := c.(type) {
-	case string:
-		return v, true
-	case []any:
-		if len(v) == 1 {
-			if p, ok := v[0].(map[string]any); ok {
-				t, ok := p["text"].(string)
-				return t, ok
-			}
-		}
-	}
-	return "", false
-}
-
-func injectPairs(body map[string]any, format shared.Format, pairs []settings.PromptPair) bool {
-	key := ""
-	var mk func(role, text string) map[string]any
-	assistant := "assistant"
-	switch {
-	case format == shared.FormatGemini:
-		key, assistant = "contents", "model"
-		mk = func(role, text string) map[string]any {
-			return map[string]any{"role": role, "parts": []any{map[string]any{"text": text}}}
-		}
-	case format == shared.FormatOpenAIResponses || body["messages"] == nil && body["input"] != nil:
-		key = "input"
-		mk = func(role, text string) map[string]any {
-			t := "output_text"
-			if role == "user" {
-				t = "input_text"
-			}
-			return map[string]any{"type": "message", "role": role, "content": []any{map[string]any{"type": t, "text": text}}}
-		}
-	default:
-		key = "messages"
-		mk = func(role, text string) map[string]any { return map[string]any{"role": role, "content": text} }
-	}
-	var items []any
-	switch v := body[key].(type) {
-	case []any:
-		items = v
-	case string:
-		if key != "input" {
-			return false
-		}
-		items = []any{mk("user", v)}
-	default:
-		return false
-	}
-	start := 0
-	for start < len(items) {
-		m, ok := items[start].(map[string]any)
-		if !ok || !isSystemRole(m) {
-			break
-		}
-		start++
-	}
-	if start >= len(items) {
-		return false
-	}
-	first, _ := items[start].(map[string]any)
-	if first == nil || first["role"] == "tool" || first["type"] == "function_call_output" ||
-		first["type"] == "custom_tool_call_output" || firstPartHas(first, "functionResponse") || firstBlockType(first) == "tool_result" {
-		return false
-	}
-	var prefix []any
-	for _, p := range pairs {
-		prefix = append(prefix, mk("user", p.User), mk(assistant, p.Assistant))
-	}
-	// Already present (a retry of the same request): do nothing.
-	same := len(items)-start >= len(prefix)
-	for i := 0; same && i < len(prefix); i++ {
-		got, _ := items[start+i].(map[string]any)
-		want := prefix[i].(map[string]any)
-		gt, ok1 := textOf(got)
-		wt, _ := textOf(want)
-		same = got != nil && got["role"] == want["role"] && ok1 && gt == wt
-	}
-	if same {
-		return false
-	}
-	out := make([]any, 0, len(items)+len(prefix))
-	out = append(out, items[:start]...)
-	out = append(out, prefix...)
-	body[key] = append(out, items[start:]...)
-	return true
-}
-
-func firstPartHas(m map[string]any, key string) bool {
-	if parts, ok := m["parts"].([]any); ok && len(parts) > 0 {
-		if p, ok := parts[0].(map[string]any); ok {
-			return p[key] != nil
-		}
-	}
-	return false
-}
-
-func firstBlockType(m map[string]any) string {
-	if c, ok := m["content"].([]any); ok && len(c) > 0 {
-		if b, ok := c[0].(map[string]any); ok {
-			return str(b["type"])
-		}
-	}
-	return ""
 }
 
 // isKiroBody detects the Kiro conversationState wire shape.

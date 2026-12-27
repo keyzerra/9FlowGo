@@ -489,8 +489,8 @@ export default function CombosPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {/* Selection toolbar */}
-          <div className="kz-toolbar flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted hover:text-primary select-none">
+          <div className="kz-toolbar">
+            <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-text-muted hover:text-primary select-none">
               <input
                 type="checkbox"
                 checked={allSelected}
@@ -498,7 +498,6 @@ export default function CombosPage() {
                   if (el) el.indeterminate = someSelected && !allSelected;
                 }}
                 onChange={toggleSelectAll}
-                className="h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-primary"
               />
               <span>
                 {someSelected ? (
@@ -509,15 +508,15 @@ export default function CombosPage() {
               </span>
             </label>
 
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="flex min-w-0 items-center justify-end gap-2">
               {normalizedQuery && (
-                <span className="text-xs text-text-muted">
+                <span className={`whitespace-nowrap text-xs text-text-muted ${someSelected ? "max-sm:hidden" : ""}`}>
                   {translate("Showing")} {filteredCombos.length}/{combos.length}
                 </span>
               )}
               {someSelected && (
                 <>
-                  <div className="w-full min-w-[160px] sm:w-[200px]">
+                  <div className="w-[200px] min-w-0 shrink">
                     <Select
                       options={STRATEGY_OPTIONS}
                       value=""
@@ -527,7 +526,7 @@ export default function CombosPage() {
                         const v = e.target.value;
                         if (v) handleBulkSetStrategy(v);
                       }}
-                      selectClassName="py-1.5 text-xs"
+                      aria-label={translate("Set strategy…")}
                     />
                   </div>
                   <Button
@@ -537,9 +536,10 @@ export default function CombosPage() {
                     disabled={bulkBusy}
                     loading={bulkBusy}
                     onClick={handleBulkDelete}
-                    className="whitespace-nowrap"
+                    className="shrink-0 whitespace-nowrap"
+                    aria-label={`${translate("Delete")} (${selectedIds.length})`}
                   >
-                    {translate("Delete")} ({selectedIds.length})
+                    <span className="max-sm:hidden">{translate("Delete")} ({selectedIds.length})</span>
                   </Button>
                   <Button
                     size="sm"
@@ -692,7 +692,6 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
               checked={selected}
               onChange={onToggleSelect}
               onClick={(e) => e.stopPropagation()}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
               aria-label={`${translate("Select")} ${combo.name}`}
             />
           </label>

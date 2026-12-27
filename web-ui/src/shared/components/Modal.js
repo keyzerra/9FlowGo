@@ -19,6 +19,9 @@ export function useDialogBehavior({ isOpen, onClose, panelRef }) {
   useEffect(() => {
     if (!isOpen) return;
     const panel = panelRef.current;
+    // The one below gives up its veil, so that two do not add up.
+    const below = openDialogs[openDialogs.length - 1]?.current;
+    if (below) below.dataset.under = "true";
     openDialogs.push(panelRef);
     const previouslyFocused = document.activeElement;
     const wasLocked = document.documentElement.classList.contains("lg-scroll-locked");
@@ -79,6 +82,7 @@ export function useDialogBehavior({ isOpen, onClose, panelRef }) {
     return () => {
       window.clearTimeout(timer);
       openDialogs.splice(openDialogs.indexOf(panelRef), 1);
+      delete openDialogs[openDialogs.length - 1]?.current?.dataset.under;
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = bodyOverflow;
       if (!wasLocked) document.documentElement.classList.remove("lg-scroll-locked");
