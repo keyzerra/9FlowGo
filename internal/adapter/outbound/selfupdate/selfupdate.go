@@ -261,13 +261,12 @@ func (u *Updater) replace(bin []byte) error {
 		return err
 	}
 	if runtime.GOOS == "windows" {
-		old := exe + ".old"
-		_ = os.Remove(old)
-		if err := os.Rename(exe, old); err != nil {
+		old, err := MoveAside(exe)
+		if err != nil {
 			return err
 		}
-		if err := os.Rename(tmp.Name(), exe); err != nil {
-			_ = os.Rename(old, exe)
+		if err := rename(tmp.Name(), exe); err != nil {
+			_ = rename(old, exe)
 			return err
 		}
 		return nil

@@ -8,6 +8,8 @@ import (
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
+
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/selfupdate"
 )
 
 // replaceProcess goes on as the installed executable. Windows cannot swap a
@@ -59,16 +61,15 @@ func cleanPath(dir string) error {
 }
 
 // removeProgram: Windows does not delete a program while it runs, so a shell
-// does it a moment later.
+// does it a moment later, again if something else still has it open.
 func removeProgram(exe string) error {
-	old := exe + ".old"
-	_ = os.Remove(old)
-	if err := os.Rename(exe, old); err != nil {
+	old, err := selfupdate.MoveAside(exe)
+	if err != nil {
 		return err
 	}
 	c := exec.Command("cmd.exe")
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW,
-		CmdLine: `cmd.exe /d /c "ping -n 4 127.0.0.1 >nul & del /f /q "` + old + `""`}
+		CmdLine: `cmd.exe /d /c "for /l %i in (1,1,10) do @if exist "` + old + `" (ping -n 4 127.0.0.1 >nul & del /f /q "` + old + `")"`}
 	return c.Start()
 }
 
