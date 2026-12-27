@@ -184,6 +184,7 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 | `GET/POST/DELETE/PATCH /api/cli-tools/antigravity-mitm`, `GET/PUT /api/cli-tools/antigravity-mitm/alias` | MITM proxy: status, start, stop, DNS per tool / trust cert, pemetaan model (hanya dari lokal) |
 | `GET/POST /api/terminal`, `DELETE /api/terminal/{id}`, `GET /api/terminal/{id}/ws` | Shell untuk halaman Terminal (dari jaringan mana pun, selalu perlu sesi) |
 | `GET /api/version`, `POST /api/version/update` | Versi berjalan/terbaru; self-update (hanya dari lokal, SSE progress, lalu restart) |
+| `GET /api/version/seen`, `POST /api/version/seen` | Apakah layar "yang baru" setelah update belum ditampilkan; menandainya sudah. Versi terakhir yang dilihat ada di `DATA_DIR/seen-version` |
 | `GET /api/models`, `GET/POST /api/models/availability`, `GET/POST/DELETE /api/models/disabled\|custom`, `GET/POST /api/models/catalog-sync`, `POST /api/models/test` | Manajemen model |
 | `POST /api/providers/{id}/test\|test-models\|validate`, `POST /api/providers/test-batch`, `GET /api/providers/{id}/models`, `GET/PUT /api/providers/{id}/overrides`, `POST /api/provider-nodes/validate` | Tes provider, model live, override header |
 | `POST /api/translator/translate\|send\|save`, `GET /api/translator/load`, `GET/DELETE /api/translator/console-logs`, `GET /api/translator/console-logs/stream` | Translator console dan console log |

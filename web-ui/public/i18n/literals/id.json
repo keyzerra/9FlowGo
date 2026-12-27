@@ -1881,5 +1881,11 @@
   "Context window": "Jendela konteks",
   "No expiry": "Tanpa batas waktu",
   "How to use": "Cara pakai",
-  "Copy puts your full API key in. Keep the file to yourself.": "Tombol salin memasukkan API key utuh. Jangan bagikan berkasnya."
+  "Copy puts your full API key in. Keep the file to yourself.": "Tombol salin memasukkan API key utuh. Jangan bagikan berkasnya.",
+  "Hello": "Halo",
+  "Welcome to": "Selamat datang di",
+  "Here's what's new.": "Ini yang baru.",
+  "9FlowGo is up to date.": "9FlowGo sudah versi terbaru.",
+  "Open the dashboard": "Buka dashboard",
+  "All versions": "Semua versi"
 }

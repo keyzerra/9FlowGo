@@ -40,6 +40,31 @@ type Info struct {
 	ReleasePage    string `json:"releasePage,omitempty"`
 }
 
+// SeenStore keeps the last version whose news the user has seen.
+type SeenStore interface {
+	Load() string // "" when none was kept, as before 0.1.4
+	Save(version string) error
+}
+
+// JustUpdated reports whether this version is newer than the last one seen. A
+// new installation starts with its own version as seen.
+func (s *Service) JustUpdated() bool {
+	if s.Seen == nil || parts(s.Current) == [3]int{} || s.greeted.Load() { // the latter in case Save fails
+		return false
+	}
+	seen := s.Seen.Load()
+	return seen == "" || Compare(s.Current, seen) > 0
+}
+
+// MarkSeen ends JustUpdated for this version.
+func (s *Service) MarkSeen() error {
+	if !s.JustUpdated() {
+		return nil
+	}
+	s.greeted.Store(true)
+	return s.Seen.Save(s.Current)
+}
+
 // Service caches the latest-version lookup for TTL.
 type Service struct {
 	Current string
@@ -49,8 +74,10 @@ type Service struct {
 	Page    string       // where a newer release can be downloaded by hand
 	Clock   port.Clock
 	TTL     time.Duration
+	Seen    SeenStore // optional
 
 	updating  atomic.Bool
+	greeted   atomic.Bool
 	mu        sync.Mutex
 	latest    string
 	checked   bool

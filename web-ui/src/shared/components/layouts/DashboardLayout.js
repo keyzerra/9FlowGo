@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useNotificationStore } from "@/store/notificationStore";
+import useWelcomeStore from "@/store/welcomeStore";
 import Sidebar from "../Sidebar";
 import Header from "../Header";
 
@@ -37,6 +38,14 @@ export default function DashboardLayout({ children }) {
   const isChat = ["/dashboard/basic-chat", "/dashboard/playground"].includes(usePathname()?.replace(/\/+$/, ""));
   const notifications = useNotificationStore((state) => state.notifications);
   const removeNotification = useNotificationStore((state) => state.removeNotification);
+
+  // The first visit after an update tells what is new.
+  useEffect(() => {
+    fetch("/api/version/seen")
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data) => { if (data.justUpdated) useWelcomeStore.getState().showNews(); })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!sidebarOpen) return;

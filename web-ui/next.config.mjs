@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 // 9FlowGo dashboard: the original 9router UI, exported as static files and
@@ -8,12 +9,21 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 const GO_API_URL = process.env.GO_API_URL || "http://127.0.0.1:20128";
 
+// The part of CHANGELOG.md about this version, for the screen after an update. It
+// is built in, so it shows without internet and always fits the version.
+function whatsNew() {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const version = JSON.parse(read("./package.json")).version.replace(/-.*/, "");
+  return read("../CHANGELOG.md").split(/^(?=# v)/m).find((part) => part.startsWith(`# v${version} `)) || "";
+}
+
 export default function config(phase) {
   const dev = phase === PHASE_DEVELOPMENT_SERVER;
 
   /** @type {import('next').NextConfig} */
   const nextConfig = {
     trailingSlash: true,
+    env: { WHATS_NEW: whatsNew() },
     images: { unoptimized: true },
     experimental: {
       optimizePackageImports: ["@xyflow/react", "@dnd-kit/core", "@dnd-kit/sortable", "marked"],

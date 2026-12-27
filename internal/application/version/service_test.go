@@ -99,3 +99,43 @@ func TestUpdateRestartsOnlyWhenAsked(t *testing.T) {
 		t.Error("CanSelfUpdate does not follow Ready")
 	}
 }
+
+type memSeen struct {
+	v   string
+	err error
+}
+
+func (m *memSeen) Load() string { return m.v }
+func (m *memSeen) Save(v string) error {
+	if m.err == nil {
+		m.v = v
+	}
+	return m.err
+}
+
+func TestJustUpdated(t *testing.T) {
+	for _, c := range []struct {
+		current, seen string
+		want          bool
+	}{
+		{"0.1.4", "0.1.3", true}, {"0.1.4", "", true}, {"0.1.4", "0.1.4", false},
+		{"0.1.3", "0.1.4", false}, // went back
+		{"0.1.4", "0.1.4-rc1", true}, {"dev", "", false}, {"dev", "0.1.3", false}, {"0.1.4", "dev", true},
+	} {
+		m := &memSeen{v: c.seen}
+		s := &Service{Current: c.current, Seen: m}
+		if got := s.JustUpdated(); got != c.want {
+			t.Errorf("%+v: %v", c, got)
+		}
+		if err := s.MarkSeen(); err != nil || s.JustUpdated() {
+			t.Errorf("%+v: still new after MarkSeen (%v)", c, err)
+		}
+		if want := map[bool]string{true: c.current, false: c.seen}[c.want]; m.v != want {
+			t.Errorf("%+v: kept %q", c, m.v)
+		}
+	}
+	s := &Service{Current: "0.1.4", Seen: &memSeen{err: errors.New("disk full")}}
+	if s.MarkSeen() == nil || s.JustUpdated() {
+		t.Error("a full disk must be reported, and not bring the news back at every page")
+	}
+}

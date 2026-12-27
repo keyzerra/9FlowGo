@@ -184,6 +184,18 @@ func (s *Server) Handler() http.Handler {
 		admin.HandleFunc("GET /api/version", func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.Version.Info(r.Context()))
 		})
+		// Whether the dashboard has yet to show what is new. Apart from the route
+		// above, which may wait for the internet.
+		admin.HandleFunc("GET /api/version/seen", func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, http.StatusOK, map[string]any{"justUpdated": s.Version.JustUpdated()})
+		})
+		admin.HandleFunc("POST /api/version/seen", func(w http.ResponseWriter, r *http.Request) {
+			if err := s.Version.MarkSeen(); err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"success": true})
+		})
 		// Replacing the binary is local-only, like other host changes.
 		admin.HandleFunc("POST /api/version/update", s.localOnly(func(w http.ResponseWriter, r *http.Request) {
 			send := sseWriter(w)

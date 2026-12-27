@@ -13,6 +13,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -166,9 +167,15 @@ func openApp(ctx context.Context, cfg config) (*app, error) {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
-	db, err := sqlite.Open(ctx, filepath.Join(cfg.DataDir, "router.db"))
+	path := filepath.Join(cfg.DataDir, "router.db")
+	_, err := os.Stat(path)
+	fresh := errors.Is(err, fs.ErrNotExist)
+	db, err := sqlite.Open(ctx, path)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
+	}
+	if fresh { // nothing is new to a new user
+		_ = seenFile(cfg.DataDir).Save(version)
 	}
 	cat, err := catalogadapter.WithOAuthFile(filepath.Join(cfg.DataDir, "oauth-providers.json"))
 	if err != nil {
@@ -182,6 +189,19 @@ func openApp(ctx context.Context, cfg config) (*app, error) {
 		usage: &sqlite.UsageRepo{DB: db}, pricing: &sqlite.PricingRepo{DB: db}, pools: &sqlite.ProxyPoolRepo{DB: db},
 	}, nil
 }
+
+// seenFile keeps the last version whose news was seen. It is not in the
+// database: a backup of another day must not bring the news back.
+type seenFile string // the data folder
+
+func (d seenFile) path() string { return filepath.Join(string(d), "seen-version") }
+
+func (d seenFile) Load() string {
+	b, _ := os.ReadFile(d.path())
+	return strings.TrimSpace(string(b))
+}
+
+func (d seenFile) Save(v string) error { return os.WriteFile(d.path(), []byte(v+"\n"), 0o600) }
 
 // importer reads a 9router database file.
 func (a *app) importer(from string, log *slog.Logger) *migration.Importer {
@@ -476,7 +496,7 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 	if err != nil {
 		fail(log, "startup", err)
 	}
-	versions := &appversion.Service{Current: version, Clock: clk, Page: releasePage}
+	versions := &appversion.Service{Current: version, Clock: clk, Page: releasePage, Seen: seenFile(cfg.DataDir)}
 	var restart atomic.Bool
 	checkURL, manifestURL := updateURLs(version, os.Getenv)
 	if checkURL != "" {

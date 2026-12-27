@@ -11,7 +11,7 @@ import { cn } from "@/shared/utils/cn";
 import { inlineParts, parseChangelog } from "@/shared/utils/changelog";
 import { APP_CONFIG, GITHUB_CONFIG } from "@/shared/constants/config";
 
-function Inline({ text }) {
+export function Inline({ text }) {
   return inlineParts(text).map((p, i) => {
     switch (p.type) {
       case "code": return <code key={i}>{p.text}</code>;

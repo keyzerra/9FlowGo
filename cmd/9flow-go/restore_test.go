@@ -73,7 +73,7 @@ func TestRestore9routerBackup(t *testing.T) {
 		}
 		check()
 	}
-	if left, _ := os.ReadDir(dir); len(left) > 3 { // the database and its WAL files
+	if left, _ := os.ReadDir(dir); len(left) > 4 { // the database, its WAL files and the version seen
 		t.Fatalf("temporary files left: %v", left)
 	}
 }

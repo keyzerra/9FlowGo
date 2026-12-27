@@ -232,6 +232,11 @@ def _():
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '123456');
             i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('button[type=submit]').click() })()""")
         b.wait("location.pathname.startsWith('/dashboard')")
+        b.wait("!!document.querySelector('.kz-news-list li')")  # once, after the update
+        picture("news")
+        b.js("document.querySelector('.kz-news-go').click()")
+        b.wait("!document.querySelector('.kz-welcome')")
+        assert not call("GET", "/api/version/seen")["justUpdated"]
         for name, text in (("endpoint", "check"), ("providers", "Mock"), ("usage", "m1"), ("cli-tools", "Claude Code"), ("profile", "Security")):
             b.go(f"{BASE}/dashboard/{name}/")
             b.wait(f"location.pathname === '/dashboard/{name}/' && document.querySelector('main')?.innerText.includes('{text}')")
