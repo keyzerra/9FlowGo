@@ -1,4 +1,4 @@
-# v0.1.5 (unreleased)
+# v0.1.5 (2026-12-27)
 
 ## Features
 - **Terminal on Windows.** The Terminal page opens PowerShell, or the Command Prompt where there is none. It needs Windows 10 version 1809 or later.
