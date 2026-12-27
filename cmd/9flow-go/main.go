@@ -507,7 +507,7 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 		fail(log, "jwt secret", err)
 	}
 	dashAuth := &dashauth.Service{Repo: &sqlite.AuthConfigRepo{DB: a.db}, Secret: jwtSecret,
-		InitialPassword: os.Getenv("INITIAL_PASSWORD"), Clock: clk, Limiter: auth.NewLimiter(), OIDC: &oidc.Client{}, SAML: &samlsp.SP{}}
+		InitialPassword: os.Getenv("INITIAL_PASSWORD"), Clock: clk, Limiter: auth.NewLimiter(), OIDC: &oidc.Client{}, SAML: &samlsp.SP{}, Keys: a.keys}
 
 	mcpBridge := &mcpbridge.Bridge{Plugins: mcpbridge.DefaultPlugins, Logger: log}
 	defer mcpBridge.Close()

@@ -67,6 +67,9 @@ export default function LoginPage() {
   const [samlLoginLabel, setSamlLoginLabel] = useState("Sign in with SAML SSO");
   const [mustChange, setMustChange] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [keyLogin, setKeyLogin] = useState(false); // the owner lets key holders in
+  const [withKey, setWithKey] = useState(false);
+  const [apiKey, setApiKey] = useState("");
   const showWelcome = useWelcomeStore((s) => s.show); // it opens the dashboard
 
   // Countdown for rate-limit
@@ -96,7 +99,10 @@ export default function LoginPage() {
 
         if (res.ok) {
           const data = await res.json();
-          if (data.authenticated === true || data.requireLogin === false) {
+          const forKey = data.apiKeyLogin === true && new URLSearchParams(window.location.search).get("with") === "key";
+          setKeyLogin(data.apiKeyLogin === true);
+          setWithKey(forKey);
+          if (!forKey && (data.authenticated === true || data.requireLogin === false)) {
             window.location.assign("/dashboard");
             return;
           }
@@ -151,6 +157,37 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleKeyLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: apiKey.trim() }),
+      });
+      if (res.ok) {
+        window.location.assign("/portal/");
+        return;
+      }
+      const data = await res.json();
+      setError(data.error || "Invalid API key");
+      if (data.retryAfter) setRetryAfter(Number(data.retryAfter));
+    } catch (err) {
+      setError("An error occurred. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  const switchLogin = (toKey) => {
+    setWithKey(toKey);
+    setError("");
+    setSsoError("");
+    setResetHint("");
+    setRetryAfter(0); // each way counts its own attempts
   };
 
   // Force a new password before entering the dashboard (default + remote).
@@ -211,6 +248,7 @@ export default function LoginPage() {
   if (samlAvailable) subtitle = "Sign in with SAML 2.0 Single Sign-On";
   if (oidcAvailable) subtitle = "Sign in with your OIDC provider to access the dashboard";
   if (ssoAvailable && passwordAvailable) subtitle = "Use single sign-on or your password";
+  if (withKey) subtitle = "See the usage, limits and models of your key";
   if (mustChange) subtitle = "Set a new password before accessing the dashboard remotely.";
 
   return (
@@ -224,7 +262,7 @@ export default function LoginPage() {
 
         <div className="kz-login-body">
           <WaterMark className="kz-login-logo" />
-          <h1>{mustChange ? "New password" : "Sign in"}</h1>
+          <h1>{mustChange ? "New password" : withKey ? "Sign in with an API key" : "Sign in"}</h1>
           <p className="kz-login-sub">{subtitle}</p>
 
           {mustChange ? (
@@ -241,6 +279,23 @@ export default function LoginPage() {
               <Button type="submit" size="lg" fullWidth loading={loading} disabled={!newPassword}>
                 Set password
               </Button>
+            </form>
+          ) : withKey ? (
+            <form onSubmit={handleKeyLogin} className="kz-login-form">
+              <PasswordField
+                key="api-key"
+                label="API key"
+                autoComplete="off"
+                placeholder="sk-..."
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                autoFocus
+                error={error}
+              />
+              <Button type="submit" size="lg" fullWidth loading={loading} disabled={retryAfter > 0 || !apiKey.trim()}>
+                {retryAfter > 0 ? `Wait ${retryAfter}s` : "Login"}
+              </Button>
+              <button type="button" className="kz-login-switch" onClick={() => switchLogin(false)}>Sign in as the owner</button>
             </form>
           ) : (
             <div className="kz-login-form">
@@ -291,10 +346,13 @@ export default function LoginPage() {
               ) : (
                 error && <p role="alert" className="kz-login-bad">{error}</p>
               )}
+              {keyLogin && (
+                <button type="button" className="kz-login-switch" onClick={() => switchLogin(true)}>Sign in with an API key</button>
+              )}
             </div>
           )}
 
-          {usingDefault && passwordAvailable && !mustChange && (
+          {usingDefault && passwordAvailable && !mustChange && !withKey && (
             <p className="kz-login-foot">
               <span>Default password is</span> <code>123456</code>
               <span>Change it in Settings to sign in from other devices.</span>

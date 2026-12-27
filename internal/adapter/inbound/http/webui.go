@@ -208,8 +208,18 @@ func (s *Server) serveWebUI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if needsLogin(p) && !s.authorized(r) {
-		http.Redirect(w, r, "/login/", http.StatusFound)
+		to := "/login/"
+		if _, ok := s.portalKey(r); ok { // signed in with an API key
+			to = "/portal/"
+		}
+		http.Redirect(w, r, to, http.StatusFound)
 		return
+	}
+	if isPortalPage(p) {
+		if _, ok := s.portalKey(r); !ok {
+			http.Redirect(w, r, "/login/?with=key", http.StatusFound)
+			return
+		}
 	}
 	if s.serveProviderImage(w, r) {
 		return

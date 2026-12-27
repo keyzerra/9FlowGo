@@ -13,7 +13,7 @@ import (
 // (open-sse/providers/registry/*.js): every provider's embeddingConfig,
 // imageConfig, ttsConfig, sttConfig, videoConfig, searchConfig, fetchConfig
 // and searchViaChat. Browser-cookie, subscription-piggyback and
-// client-impersonating providers are left out (see docs/port selanjutnya.md).
+// client-impersonating providers are left out.
 //
 //go:embed media.json
 var mediaJSON []byte

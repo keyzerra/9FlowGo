@@ -174,6 +174,9 @@ func (im *Importer) Run(ctx context.Context) (*Report, error) {
 		}
 	}
 	for _, k := range snap.Keys {
+		if have, err := im.Keys.Get(ctx, k.ID); err == nil {
+			k.Dashboard = have.Dashboard // unknown to 9router
+		}
 		if err := im.Keys.Save(ctx, k); err != nil {
 			if errors.Is(err, shared.ErrConflict) {
 				skip("api key %s: already exists", k.Name)

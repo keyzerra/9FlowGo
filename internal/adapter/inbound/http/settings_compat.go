@@ -267,7 +267,7 @@ func authSettingsFields(c dashauth.PublicConfig) map[string]any {
 	oidcConfigured := c.OIDC.IssuerURL != "" && c.OIDC.ClientID != "" && c.HasClientSecret
 	samlConfigured := c.SAML.EntryPoint != "" && c.SAML.IdPCert != ""
 	return map[string]any{
-		"authMode": string(c.Mode), "ssoType": c.SSOType, "hasPassword": c.HasPassword,
+		"authMode": string(c.Mode), "ssoType": c.SSOType, "hasPassword": c.HasPassword, "apiKeyLogin": c.KeyLogin,
 		"oidcIssuerUrl": c.OIDC.IssuerURL, "oidcClientId": c.OIDC.ClientID,
 		"oidcScopes":         firstNonEmptyStr(c.OIDC.Scopes, "openid profile email"),
 		"oidcLoginLabel":     firstNonEmptyStr(c.OIDC.LoginLabel, "Sign in with OIDC"),
@@ -340,6 +340,11 @@ func authInputFrom(body map[string]json.RawMessage) (dashauth.ConfigInput, bool,
 		delete(body, "requireLogin")
 		off := string(v) == "false"
 		in.LoginOff, found = &off, true
+	}
+	if v, ok := body["apiKeyLogin"]; ok {
+		delete(body, "apiKeyLogin")
+		on := string(v) == "true"
+		in.KeyLogin, found = &on, true
 	}
 	if mode != nil {
 		m := auth.Mode(*mode)

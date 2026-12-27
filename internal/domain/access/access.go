@@ -77,6 +77,8 @@ type APIKey struct {
 	CreatedAt time.Time
 	Note      string
 	Limit     *Limit // nil = no spending cap
+	// Dashboard lets the holder sign in with the key, to the portal only.
+	Dashboard bool
 }
 
 // Target is the resolved destination of a request, used for authorization.

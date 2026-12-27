@@ -196,8 +196,19 @@ func TestImportFrom9router(t *testing.T) {
 	}
 
 	// Idempotent: a second run upserts without errors or duplicates.
+	kept, err := keys.Get(ctx, "a1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept.Dashboard = true
+	if err := keys.Save(ctx, kept); err != nil {
+		t.Fatal(err)
+	}
 	if rep, err = im.Run(ctx); err != nil || rep.Usage != 0 {
 		t.Fatalf("second run: %v, %d usage records added again", err, rep.Usage)
+	}
+	if k, _ := keys.Get(ctx, "a1"); k == nil || !k.Dashboard {
+		t.Fatal("importing again takes the sign-in permission away")
 	}
 	if p2, _ = pools.Get(ctx, "p2"); p2.RelaySecret == "" {
 		t.Fatal("a second import removed the relay secret")

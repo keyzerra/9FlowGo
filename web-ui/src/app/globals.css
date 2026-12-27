@@ -2156,6 +2156,8 @@ html.lg-sidebar-open .lg-scroll-region {
 .kz-login-foot { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--kz-line); color: var(--color-text-muted); }
 .kz-login-foot span:last-child { display: block; }
 .kz-login :is(.kz-login-hint, .kz-login-foot) code { color: var(--color-text-main); }
+.kz-login-switch { align-self: center; padding: 0.25rem 0.5rem; font-size: 0.8125rem; color: var(--color-text-muted); cursor: pointer; }
+.kz-login-switch:is(:hover, :focus-visible) { color: var(--color-text-main); text-decoration: underline; text-underline-offset: 3px; }
 .kz-login-or { display: flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
 .kz-login-or::before, .kz-login-or::after { content: ""; flex: 1; height: 1px; background-color: var(--kz-line); }
 @media (max-width: 639px) {

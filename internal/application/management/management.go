@@ -543,6 +543,7 @@ type KeyInput struct {
 	ExpiresAt  *time.Time
 	Note       string
 	Limit      *access.Limit
+	Dashboard  bool
 }
 
 func (s *KeyService) Create(ctx context.Context, in KeyInput) (*access.APIKey, error) {
@@ -553,7 +554,7 @@ func (s *KeyService) Create(ctx context.Context, in KeyInput) (*access.APIKey, e
 	k := &access.APIKey{
 		ID: NewID(), Key: key, Name: strings.TrimSpace(in.Name), MachineID: s.MachineID, Active: true,
 		Restricted: in.Restricted, Allow: in.Allow, ExpiresAt: in.ExpiresAt, CreatedAt: s.Clock.Now(),
-		Note: in.Note, Limit: in.Limit,
+		Note: in.Note, Limit: in.Limit, Dashboard: in.Dashboard,
 	}
 	return k, s.Repo.Save(ctx, k)
 }
@@ -570,8 +571,9 @@ type KeyUpdate struct {
 	ExpiresAt *time.Time
 	Note      *string
 	// SetLimit applies Limit (nil clears it).
-	SetLimit bool
-	Limit    *access.Limit
+	SetLimit  bool
+	Limit     *access.Limit
+	Dashboard *bool
 }
 
 func (s *KeyService) Update(ctx context.Context, id string, in KeyUpdate) (*access.APIKey, error) {
@@ -599,6 +601,9 @@ func (s *KeyService) Update(ctx context.Context, id string, in KeyUpdate) (*acce
 	}
 	if in.SetLimit {
 		k.Limit = in.Limit
+	}
+	if in.Dashboard != nil {
+		k.Dashboard = *in.Dashboard
 	}
 	return k, s.Repo.Save(ctx, k)
 }

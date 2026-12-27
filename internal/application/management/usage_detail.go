@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
+	"github.com/keyzerra/9FlowGo/internal/domain/usage"
 )
 
 // Usage detail views of the dashboard, from 9router src/app/api/usage/*
@@ -75,6 +76,12 @@ func (s *UsageService) Chart(ctx context.Context, period string) ([]ChartBucket,
 	if err != nil {
 		return nil, err
 	}
+	return chartOf(recs, period, now), nil
+}
+
+// chartOf sorts records (newest first) into the buckets of a period.
+func chartOf(recs []usage.Record, period string, now time.Time) []ChartBucket {
+	start := periodStart(period, now)
 	hourly := period == "today" || period == "24h"
 	var n int
 	var step func(i int) time.Time
@@ -87,7 +94,7 @@ func (s *UsageService) Chart(ctx context.Context, period string) ([]ChartBucket,
 		step = func(i int) time.Time { return start.Add(time.Duration(i) * time.Hour) }
 	case period == "all":
 		if len(recs) == 0 {
-			return []ChartBucket{}, nil
+			return []ChartBucket{}
 		}
 		first := recs[len(recs)-1].Timestamp.In(now.Location())
 		start = time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, now.Location())
@@ -129,7 +136,7 @@ func (s *UsageService) Chart(ctx context.Context, period string) ([]ChartBucket,
 		out[i].CachedTokens += r.Tokens.CacheRead
 		out[i].CompletionTokens += r.Tokens.Completion
 	}
-	return out, nil
+	return out
 }
 
 // KeyUsage is usage per API key (keys without traffic included).

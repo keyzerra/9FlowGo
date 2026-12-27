@@ -77,7 +77,9 @@ type Config struct {
 	// the other one are only kept.
 	SSOType string `json:"ssoType,omitempty"`
 	// LoginOff opens the dashboard without signing in (requireLogin false).
-	LoginOff     bool       `json:"loginOff,omitempty"`
+	LoginOff bool `json:"loginOff,omitempty"`
+	// KeyLogin lets holders of an API key that allows it into the portal.
+	KeyLogin     bool       `json:"keyLogin,omitempty"`
 	PasswordHash string     `json:"passwordHash,omitempty"`
 	OIDC         OIDCConfig `json:"oidc"`
 	SAML         SAMLConfig `json:"saml"`

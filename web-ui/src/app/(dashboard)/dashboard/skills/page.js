@@ -74,7 +74,7 @@ export default function SkillsPage() {
   const entry = SKILLS.find((s) => s.isEntry);
   const rest = SKILLS.filter((s) => !s.isEntry);
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       {entry && <EntryPanel skill={entry} />}
 
       <section className="flex flex-col gap-4">

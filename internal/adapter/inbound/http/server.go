@@ -132,6 +132,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /oauth/callback", s.oauthCallback)
 	if s.Auth != nil {
 		s.registerAuth(mux)
+		s.registerPortal(mux)
 	}
 	s.registerDashboard(mux)
 	s.registerShutdown(mux)

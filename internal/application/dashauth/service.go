@@ -83,8 +83,9 @@ type Service struct {
 	InitialPassword string // INITIAL_PASSWORD env
 	Clock           port.Clock
 	Limiter         *auth.Limiter
-	OIDC            OIDC // optional
-	SAML            SAML // optional
+	OIDC            OIDC                  // optional
+	SAML            SAML                  // optional
+	Keys            port.APIKeyRepository // optional; for sign-in with an API key
 
 	mu      sync.Mutex
 	pending map[string]oidcPending
@@ -123,8 +124,8 @@ func generation(cfg auth.Config) string {
 	return b64.EncodeToString(sum[:8])
 }
 
-// Verify checks a session token and returns its claims.
-func (s *Service) Verify(ctx context.Context, token string) (*Claims, bool) {
+// parse checks the signature and the lifetime of a token, not whose it is.
+func (s *Service) parse(token string) (*Claims, bool) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 || len(token) > 8192 {
 		return nil, false
@@ -150,6 +151,15 @@ func (s *Service) Verify(ctx context.Context, token string) (*Claims, bool) {
 	if now >= c.ExpiresAt || c.IssuedAt > now+60 {
 		return nil, false
 	}
+	return &c, true
+}
+
+// Verify checks a dashboard session token and returns its claims.
+func (s *Service) Verify(ctx context.Context, token string) (*Claims, bool) {
+	c, ok := s.parse(token)
+	if !ok {
+		return nil, false
+	}
 	cfg, err := s.Repo.Get(ctx)
 	if err != nil {
 		return nil, false
@@ -165,7 +175,7 @@ func (s *Service) Verify(ctx context.Context, token string) (*Claims, bool) {
 	default:
 		return nil, false
 	}
-	return &c, true
+	return c, true
 }
 
 func (s *Service) issue(c Claims) (string, error) {
@@ -322,6 +332,7 @@ type PublicConfig struct {
 	Mode            auth.Mode       `json:"mode"`
 	SSOType         string          `json:"ssoType"`
 	LoginOff        bool            `json:"loginOff"`
+	KeyLogin        bool            `json:"keyLogin"`
 	OIDC            auth.OIDCConfig `json:"oidc"`
 	SAML            auth.SAMLConfig `json:"saml"`
 	HasClientSecret bool            `json:"hasClientSecret"`
@@ -329,7 +340,7 @@ type PublicConfig struct {
 }
 
 func public(c auth.Config) PublicConfig {
-	p := PublicConfig{Mode: c.Mode, SSOType: c.SSOKind(), LoginOff: c.LoginOff, OIDC: c.OIDC, SAML: c.SAML, HasClientSecret: c.OIDC.ClientSecret != "", HasPassword: c.PasswordHash != ""}
+	p := PublicConfig{Mode: c.Mode, SSOType: c.SSOKind(), LoginOff: c.LoginOff, KeyLogin: c.KeyLogin, OIDC: c.OIDC, SAML: c.SAML, HasClientSecret: c.OIDC.ClientSecret != "", HasPassword: c.PasswordHash != ""}
 	p.OIDC.ClientSecret = ""
 	return p
 }
@@ -345,6 +356,7 @@ type ConfigInput struct {
 	Mode         *auth.Mode `json:"mode"`
 	SSOType      *string    `json:"ssoType"`
 	LoginOff     *bool      `json:"loginOff"`
+	KeyLogin     *bool      `json:"keyLogin"`
 	IssuerURL    *string    `json:"issuerUrl"`
 	ClientID     *string    `json:"clientId"`
 	ClientSecret *string    `json:"clientSecret"`
@@ -386,6 +398,9 @@ func (s *Service) UpdateConfig(ctx context.Context, in ConfigInput) (PublicConfi
 	}
 	if in.LoginOff != nil {
 		c.LoginOff = *in.LoginOff
+	}
+	if in.KeyLogin != nil {
+		c.KeyLogin = *in.KeyLogin
 	}
 	set(&c.OIDC.IssuerURL, in.IssuerURL)
 	set(&c.OIDC.ClientID, in.ClientID)

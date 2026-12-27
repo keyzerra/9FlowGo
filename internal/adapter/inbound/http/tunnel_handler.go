@@ -108,7 +108,7 @@ func (s *Server) localOnly(next http.HandlerFunc) http.HandlerFunc {
 func (s *Server) tunnelGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
-		page := p == "/" || needsLogin(p)
+		page := p == "/" || needsLogin(p) || isPortalPage(p)
 		api := strings.HasPrefix(p, "/api/") && !isInferencePath(p) && !publicAPI(p)
 		if (page || api) && s.isTunnelRequest(r) {
 			st, err := s.Settings.Get(r.Context())

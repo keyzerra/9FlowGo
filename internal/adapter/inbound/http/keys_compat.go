@@ -37,6 +37,7 @@ func (s *Server) compatKey(ctx context.Context, k *access.APIKey) map[string]any
 		"isActive": k.Active, "createdAt": k.CreatedAt,
 		"access":    map[string]any{"restricted": k.Restricted, "allow": allow},
 		"limit":     k.Limit,
+		"dashboard": k.Dashboard, // 9FlowGo only: may sign in to the portal
 		"expiresAt": k.ExpiresAt, "limitStatus": s.keyLimitStatus(ctx, k),
 	}
 }
@@ -80,6 +81,7 @@ type keyBody struct {
 	// top-level fields.
 	Restricted *bool     `json:"restricted"`
 	Allow      *[]string `json:"allow"`
+	Dashboard  *bool     `json:"dashboard"`
 }
 
 // optionalJSON tells an absent field from an explicit null.
@@ -291,6 +293,7 @@ func (s *Server) registerKeysCompat(mux *http.ServeMux) {
 		if n := b.note(); n != nil {
 			in.Note = *n
 		}
+		in.Dashboard = b.Dashboard != nil && *b.Dashboard
 		if acc != nil {
 			in.Restricted, in.Allow = acc.Restricted, acc.Allow
 		}
@@ -330,7 +333,7 @@ func (s *Server) registerKeysCompat(mux *http.ServeMux) {
 			return
 		}
 		up := management.KeyUpdate{Name: name, Active: b.IsActive, SetExpiry: setExpiry, ExpiresAt: expiresAt,
-			Note: b.note(), SetLimit: b.Limit.Set, Limit: limit}
+			Note: b.note(), SetLimit: b.Limit.Set, Limit: limit, Dashboard: b.Dashboard}
 		if acc != nil {
 			up.Restricted, up.Allow = &acc.Restricted, &acc.Allow
 		}

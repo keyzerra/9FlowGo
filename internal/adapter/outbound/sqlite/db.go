@@ -261,6 +261,7 @@ var additiveColumns = []struct{ table, column, def string }{
 	{"pricing", "reasoning", "REAL NOT NULL DEFAULT 0"},
 	{"api_keys", "note", "TEXT NOT NULL DEFAULT ''"},
 	{"api_keys", "usage_limit", "TEXT NOT NULL DEFAULT ''"},
+	{"api_keys", "dashboard", "INTEGER NOT NULL DEFAULT 0"},
 	{"usage_history", "import_key", "TEXT NOT NULL DEFAULT ''"},
 }
 

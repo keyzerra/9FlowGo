@@ -532,7 +532,7 @@ export default function ProxyPoolsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-1 sm:gap-6 sm:px-0">
+      <div className="flex w-full flex-col gap-4 sm:gap-6">
         <CardSkeleton />
         <CardSkeleton />
       </div>
@@ -542,7 +542,7 @@ export default function ProxyPoolsPage() {
   const busy = bulkBusy || healthChecking;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       {proxyPools.length === 0 ? (
         <section className="lg-surface kz-pool-panel kz-pool-empty">
           <div>

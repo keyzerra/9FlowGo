@@ -404,6 +404,21 @@ export default function ProfilePage() {
     }
   };
 
+  const updateApiKeyLogin = async (apiKeyLogin) => {
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKeyLogin }),
+      });
+      if (res.ok) {
+        setSettings(prev => ({ ...prev, apiKeyLogin }));
+      }
+    } catch (err) {
+      console.error("Failed to update API key login:", err);
+    }
+  };
+
   const updateOidcForm = (field, value) => {
     setOidcForm((prev) => ({ ...prev, [field]: value }));
   };
@@ -806,7 +821,7 @@ export default function ProfilePage() {
   const shutdown = useFarewellStore((s) => s.shutdown);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="kz-settings">
         <SettingsNav />
         <div className="flex min-w-0 flex-col gap-6">
@@ -942,6 +957,20 @@ export default function ProfilePage() {
               <Toggle
                 checked={settings.requireLogin === true}
                 onChange={() => updateRequireLogin(!settings.requireLogin)}
+                disabled={loading}
+              />
+            </div>
+            {/* 9FlowGo only: the portal for holders of an API key. */}
+            <div className="flex items-start sm:items-center justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm sm:text-base">Sign in with an API key</p>
+                <p className="text-xs sm:text-sm text-text-muted">
+                  Lets holders of an API key see the usage, limits and models of that key, and nothing else. Allow it for each key as well, under Endpoint &amp; Key.
+                </p>
+              </div>
+              <Toggle
+                checked={settings.apiKeyLogin === true}
+                onChange={() => updateApiKeyLogin(!settings.apiKeyLogin)}
                 disabled={loading}
               />
             </div>

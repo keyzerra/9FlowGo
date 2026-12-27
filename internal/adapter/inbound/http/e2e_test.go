@@ -144,7 +144,7 @@ func newHarnessWith(t *testing.T, cat *catalogadapter.Static) *harness {
 		Terminal:    &terminal.Manager{Shell: "sh", Dir: t.TempDir()},
 		Arena:       &arena.Service{Repo: &sqlite.BattleRepo{DB: db}, Bench: &sqlite.BattleRepo{DB: db}, Clock: clk, NewID: management.NewID, Canonical: resolver.CanonicalName},
 		Auth: &dashauth.Service{Repo: &sqlite.AuthConfigRepo{DB: db}, Secret: []byte("test-secret-0123456789abcdef"),
-			Clock: clk, Limiter: auth.NewLimiter(), OIDC: &oidc.Client{}, SAML: &samlsp.SP{}},
+			Clock: clk, Limiter: auth.NewLimiter(), OIDC: &oidc.Client{}, SAML: &samlsp.SP{}, Keys: keys},
 		CLITools: &clitools.Service{Env: clitools.Env{Home: t.TempDir()}, Files: configfs.Files{}},
 		ProxyPools: &management.ProxyPoolService{Deployer: &relaydeploy.Deployer{}, Repo: pools, Connections: conns, Settings: st,
 			Tester: upstream.ProxyTester{}, Clock: clk},

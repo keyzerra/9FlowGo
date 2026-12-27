@@ -536,7 +536,7 @@ export default function TokenSaverClient() {
       : "bg-warning/15 text-warning";
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <SaverGroup id="rtk" title="Input" description="Shrinks what is sent to the model">
         <SaverRow
           icon="terminal"

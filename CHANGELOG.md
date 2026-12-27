@@ -1,3 +1,15 @@
+# v0.1.2 (2026-12-27)
+
+## Features
+- **Sign in with an API key.** Holders of a key can open a small page with its limit, usage, models and setup examples, and nothing else of the dashboard. It is off until you allow it in Settings and for each key, under Endpoint & Key.
+
+## Improvements
+- **CLI tools** are set up under the name 9FlowGo (key `9flowgo`) instead of 9Router. Settings made before are still recognised, and move to the new name on the next Apply. Commands that name the provider change with it, such as `jcode --provider-profile 9flowgo`. 9Router itself does not know the new name.
+- **CLI Tools, Settings, Token Saver, Proxy Pools, Skills and Pricing** are as wide as the header on large screens.
+
+## Fixes
+- **Windows**: uninstalling and updating wait for a program file that is still in use, for example by a virus scanner. Uninstalling could leave the program behind.
+
 # v0.1.1 (2026-12-27)
 
 ## Features

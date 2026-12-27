@@ -61,6 +61,12 @@ export default function KeyRow({ apiKey, visible, copied, onShow, onCopy, onTogg
         </span>
         <KeyAccessSummary access={apiKey.access} onEdit={onEdit} />
         <KeyLimitMeter status={apiKey.limitStatus} />
+        {apiKey.dashboard && (
+          <span className="kz-key-fact" title="The holder can sign in with this key">
+            <span className="material-symbols-outlined" aria-hidden="true">login</span>
+            <span>Sign-in allowed</span>
+          </span>
+        )}
         <div className="kz-key-actions">
           <button type="button" onClick={onEdit} aria-label={`Edit API key ${apiKey.name}`}>
             <span className="material-symbols-outlined" aria-hidden="true">edit</span>

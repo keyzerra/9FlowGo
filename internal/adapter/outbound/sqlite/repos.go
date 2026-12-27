@@ -289,17 +289,17 @@ type APIKeyRepo struct{ DB *sql.DB }
 
 var _ port.APIKeyRepository = (*APIKeyRepo)(nil)
 
-const keyCols = `id, key, name, machine_id, active, restricted, allow, expires_at, created_at, note, usage_limit`
+const keyCols = `id, key, name, machine_id, active, restricted, allow, expires_at, created_at, note, usage_limit, dashboard`
 
 func (r *APIKeyRepo) scan(row interface{ Scan(...any) error }) (*access.APIKey, error) {
 	var k access.APIKey
-	var active, restricted int
+	var active, restricted, dashboard int
 	var allow, created, limit string
 	var expires sql.NullString
-	if err := row.Scan(&k.ID, &k.Key, &k.Name, &k.MachineID, &active, &restricted, &allow, &expires, &created, &k.Note, &limit); err != nil {
+	if err := row.Scan(&k.ID, &k.Key, &k.Name, &k.MachineID, &active, &restricted, &allow, &expires, &created, &k.Note, &limit, &dashboard); err != nil {
 		return nil, err
 	}
-	k.Active, k.Restricted = active == 1, restricted == 1
+	k.Active, k.Restricted, k.Dashboard = active == 1, restricted == 1, dashboard == 1
 	_ = json.Unmarshal([]byte(allow), &k.Allow)
 	if limit != "" {
 		_ = json.Unmarshal([]byte(limit), &k.Limit)
@@ -350,11 +350,11 @@ func (r *APIKeyRepo) Save(ctx context.Context, k *access.APIKey) error {
 		b, _ := json.Marshal(k.Limit)
 		limit = string(b)
 	}
-	_, err := r.DB.ExecContext(ctx, `INSERT INTO api_keys (`+keyCols+`) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+	_, err := r.DB.ExecContext(ctx, `INSERT INTO api_keys (`+keyCols+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
 ON CONFLICT(id) DO UPDATE SET name=excluded.name, active=excluded.active, restricted=excluded.restricted,
- allow=excluded.allow, expires_at=excluded.expires_at, note=excluded.note, usage_limit=excluded.usage_limit`,
+ allow=excluded.allow, expires_at=excluded.expires_at, note=excluded.note, usage_limit=excluded.usage_limit, dashboard=excluded.dashboard`,
 		k.ID, k.Key, k.Name, k.MachineID, boolInt(k.Active), boolInt(k.Restricted), string(allow),
-		fmtTimePtr(k.ExpiresAt), fmtTime(k.CreatedAt), k.Note, limit)
+		fmtTimePtr(k.ExpiresAt), fmtTime(k.CreatedAt), k.Note, limit, boolInt(k.Dashboard))
 	return mapConstraint(err)
 }
 

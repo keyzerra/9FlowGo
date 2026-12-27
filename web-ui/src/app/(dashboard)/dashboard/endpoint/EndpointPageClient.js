@@ -22,6 +22,7 @@ import KeyAccessControls from "./components/KeyAccessControls";
 import { keyEditPatch } from "./components/keyAccessDraft";
 import styles from "./components/KeyEditor.module.css";
 import KeyLimitFields, { limitFormFromKey, limitFormError, limitPayloadFromForm } from "./components/KeyLimitFields";
+import KeySignInField from "./components/KeySignInField";
 import KeyRow from "./components/KeyRow";
 import { API_KEY_NAME_MAX_LENGTH, API_KEY_NOTE_MAX_LENGTH } from "@/shared/constants/apiKeys.js";
 export default function APIPageClient() {
@@ -29,6 +30,8 @@ export default function APIPageClient() {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
+  const [newKeySignIn, setNewKeySignIn] = useState(false);
+  const [editSignIn, setEditSignIn] = useState(false);
   const [newKeyLimits, setNewKeyLimits] = useState(() => limitFormFromKey(null));
   const [createError, setCreateError] = useState("");
   const [createdKey, setCreatedKey] = useState(null);
@@ -634,6 +637,7 @@ export default function APIPageClient() {
   const closeAddModal = () => {
     setShowAddModal(false);
     setNewKeyName("");
+    setNewKeySignIn(false);
     setNewKeyLimits(limitFormFromKey(null));
     setCreateError("");
   };
@@ -648,7 +652,7 @@ export default function APIPageClient() {
       const res = await fetch("/api/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newKeyName.trim(), ...limitPayloadFromForm(newKeyLimits) }),
+        body: JSON.stringify({ name: newKeyName.trim(), dashboard: newKeySignIn, ...limitPayloadFromForm(newKeyLimits) }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -710,6 +714,7 @@ export default function APIPageClient() {
     setEditName(key.name || "");
     setEditNote(key.note || "");
     setEditLimits(limitFormFromKey(key));
+    setEditSignIn(key.dashboard === true);
     setEditAccess(key.access || KEY_ACCESS_UNRESTRICTED);
     setEditError("");
   };
@@ -723,6 +728,7 @@ export default function APIPageClient() {
       name: editName,
       note: editNote,
       access: editAccess,
+      dashboard: editSignIn,
       ...limitPayloadFromForm(editLimits),
     });
     if (!Object.keys(patch).length) return setEditKey(null);
@@ -1137,6 +1143,7 @@ export default function APIPageClient() {
           />
           <div className={styles.group}>
             <KeyLimitFields idPrefix="new-key" value={newKeyLimits} onChange={(v) => { setNewKeyLimits(v); setCreateError(""); }} />
+            <KeySignInField checked={newKeySignIn} onChange={setNewKeySignIn} />
           </div>
           <p className="text-xs text-text-muted">
             New keys allow all models. To limit access, edit the key before sharing it.
@@ -1180,6 +1187,7 @@ export default function APIPageClient() {
               pickerOpen={pickerOpen}
               setPickerOpen={setPickerOpen}
             />
+            <KeySignInField checked={editSignIn} onChange={setEditSignIn} />
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">

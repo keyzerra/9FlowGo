@@ -144,7 +144,7 @@ func (s *Server) registerAuth(mux *http.ServeMux) {
 		out["requireLogin"] = !s.loginOff(r)
 		if cfg, err := s.Auth.Config(r.Context()); err == nil {
 			f := authSettingsFields(cfg)
-			for _, k := range []string{"authMode", "ssoType", "hasPassword", "oidcConfigured", "samlConfigured"} {
+			for _, k := range []string{"authMode", "ssoType", "hasPassword", "oidcConfigured", "samlConfigured", "apiKeyLogin"} {
 				out[k] = f[k]
 			}
 			out["oidcLoginLabel"], out["samlLoginLabel"] = f["oidcLoginLabel"], f["samlLoginLabel"]
@@ -190,32 +190,7 @@ func (s *Server) registerAuth(mux *http.ServeMux) {
 		}
 		token, err := s.Auth.Login(r.Context(), ClientIP(r), s.isLocal(r), in.Password)
 		if err != nil {
-			var le *dashauth.LoginError
-			if errors.As(err, &le) {
-				body := map[string]any{"error": le.Message}
-				if le.RetryAfter > 0 {
-					body["resetHint"] = dashauth.ResetHint
-					secs := int(le.RetryAfter.Round(time.Second).Seconds())
-					w.Header().Set("Retry-After", strconv.Itoa(secs))
-					body["retryAfter"] = secs
-				}
-				if le.Remaining > 0 {
-					body["remainingBeforeLock"] = le.Remaining
-				}
-				if le.MustChange {
-					body["success"], body["mustChangePassword"] = false, true
-				}
-				status := http.StatusUnauthorized
-				switch {
-				case le.RetryAfter > 0:
-					status = http.StatusTooManyRequests
-				case errors.Is(err, shared.ErrForbidden):
-					status = http.StatusForbidden
-				}
-				writeJSON(w, status, body)
-				return
-			}
-			writeDomainError(w, err)
+			writeSignInError(w, err)
 			return
 		}
 		s.setSession(w, r, token)
@@ -398,6 +373,36 @@ func (s *Server) registerAuth(mux *http.ServeMux) {
 		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write(b)
 	})
+}
+
+// writeSignInError answers a refused sign-in.
+func writeSignInError(w http.ResponseWriter, err error) {
+	var le *dashauth.LoginError
+	if errors.As(err, &le) {
+		body := map[string]any{"error": le.Message}
+		if le.RetryAfter > 0 {
+			body["resetHint"] = dashauth.ResetHint
+			secs := int(le.RetryAfter.Round(time.Second).Seconds())
+			w.Header().Set("Retry-After", strconv.Itoa(secs))
+			body["retryAfter"] = secs
+		}
+		if le.Remaining > 0 {
+			body["remainingBeforeLock"] = le.Remaining
+		}
+		if le.MustChange {
+			body["success"], body["mustChangePassword"] = false, true
+		}
+		status := http.StatusUnauthorized
+		switch {
+		case le.RetryAfter > 0:
+			status = http.StatusTooManyRequests
+		case errors.Is(err, shared.ErrForbidden):
+			status = http.StatusForbidden
+		}
+		writeJSON(w, status, body)
+		return
+	}
+	writeDomainError(w, err)
 }
 
 func isLoopbackName(host string) bool {
