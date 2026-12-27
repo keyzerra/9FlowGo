@@ -1,4 +1,4 @@
-# v0.1.1 (Unreleased)
+# v0.1.1 (2026-12-27)
 
 ## Features
 - **Prompt Injection** adds your own instructions to one model, which then appears in the model picker under a name of its own, or to every request. A test shows the answer without and with them, side by side.
