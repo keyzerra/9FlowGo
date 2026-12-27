@@ -57,13 +57,33 @@
     $null = New-Item -ItemType Directory -Force $dir
     $part = Join-Path $dir "9flow-go.$PID.part.exe"
     $sums = Join-Path $dir "9flow-go.$PID.sums"
+    $gz = Join-Path $dir "9flow-go.$PID.gz"
     try {
         Write-Host "Downloading 9FlowGo for Windows $arch..."
         try { Invoke-WebRequest -UseBasicParsing "$from/SHA256SUMS" -OutFile $sums }
         catch { throw "Cannot get $from/SHA256SUMS. Is there a release yet, and are you online? ($($_.Exception.Message))" }
-        $want = Get-Content $sums | ForEach-Object { , ($_ -split '\s+') } | Where-Object { $_[1] -eq $file } | ForEach-Object { $_[0] }
+        $listed = @{}
+        Get-Content $sums | ForEach-Object { $sum, $name = $_ -split '\s+'; if ($name) { $listed[$name] = $sum } }
+        $want = $listed[$file]
         if (-not $want) { throw "This release has no build for Windows $arch." }
-        Invoke-WebRequest -UseBasicParsing "$from/$file" -OutFile $part
+        # The compressed copy is a third of the size. Older releases have none.
+        $unpacked = $false
+        if ($listed["$file.gz"]) {
+            try {
+                Invoke-WebRequest -UseBasicParsing "$from/$file.gz" -OutFile $gz
+                $full = (Resolve-Path -LiteralPath $dir).ProviderPath # .NET has a current folder of its own
+                $in = [IO.File]::OpenRead((Join-Path $full (Split-Path $gz -Leaf)))
+                try {
+                    $out = [IO.File]::Create((Join-Path $full (Split-Path $part -Leaf)))
+                    try {
+                        $unzip = New-Object IO.Compression.GZipStream $in, ([IO.Compression.CompressionMode]::Decompress)
+                        $unzip.CopyTo($out)
+                    } finally { $out.Close() }
+                } finally { $in.Close() }
+                $unpacked = $true
+            } catch { Write-Host "The compressed download did not work ($($_.Exception.Message)). Getting the full one..." }
+        }
+        if (-not $unpacked) { Invoke-WebRequest -UseBasicParsing "$from/$file" -OutFile $part }
         if ((Get-FileHash $part -Algorithm SHA256).Hash -ne $want) {
             throw 'The download is damaged: its checksum is wrong. Nothing was installed. Please try again.'
         }
@@ -80,7 +100,7 @@
         }
         Move-Item $part $exe -Force
         Remove-Item "$exe.old*" -Force -ErrorAction SilentlyContinue
-    } finally { Remove-Item $part, $sums -Force -ErrorAction SilentlyContinue }
+    } finally { Remove-Item $part, $sums, $gz -Force -ErrorAction SilentlyContinue }
     Write-Host "Installed 9FlowGo $version in $dir"
 
     $added = Update-UserPath { param($entries) if (@($entries | Where-Object { $_.TrimEnd('\') -eq $dir.TrimEnd('\') }).Count) { $entries } else { $entries + $dir } }

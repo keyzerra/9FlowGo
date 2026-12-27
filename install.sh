@@ -98,7 +98,11 @@ install() {
     fail "this release has no build for macOS yet. Until then you can build it from source: https://github.com/keyzerra/9FlowGo#1-install"
   fi
   [ -n "$want" ] || fail "this release has no build for $os $arch"
-  fetch "$from/$file" "$tmp/9flow-go" || fail "cannot download $from/$file"
+  # The compressed copy is a third of the size. Older releases have none.
+  if ! { have gzip && grep -q " $file.gz\$" "$tmp/sums" && fetch "$from/$file.gz" "$tmp/gz" &&
+         gzip -dc < "$tmp/gz" > "$tmp/9flow-go" 2>/dev/null; }; then
+    fetch "$from/$file" "$tmp/9flow-go" || fail "cannot download $from/$file"
+  fi
   [ "$(checksum "$tmp/9flow-go")" = "$want" ] || fail "the download is damaged: its checksum is wrong. Nothing was installed. Please try again"
 
   chmod 755 "$tmp/9flow-go"

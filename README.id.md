@@ -100,7 +100,7 @@ Skrip ini memilih file yang cocok untuk komputer Anda, memeriksa checksum-nya, d
 <details>
 <summary>Unduh sendiri, bangun dari kode sumber, atau hapus</summary>
 
-**Unduh sendiri:** halaman [rilis](https://github.com/keyzerra/9FlowGo/releases/latest) berisi satu file untuk tiap sistem. Di Linux, beri izin dengan `chmod +x`. File-nya belum ditandatangani, jadi Windows bisa menampilkan peringatan.
+**Unduh sendiri:** halaman [rilis](https://github.com/keyzerra/9FlowGo/releases/latest) berisi satu program untuk tiap sistem, dan salinan `.gz` yang lebih kecil untuk dibuka dulu. Di Linux, beri izin dengan `chmod +x`. File-nya belum ditandatangani, jadi Windows bisa menampilkan peringatan.
 
 **Dari kode sumber**, dengan [Go](https://go.dev/dl/) 1.27+, [Node.js](https://nodejs.org/) 22+, dan `make`:
 

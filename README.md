@@ -100,7 +100,7 @@ The installer picks the file for your computer, compares its checksum, and makes
 <details>
 <summary>Download by hand, build from source, or uninstall</summary>
 
-**By hand:** the [releases](https://github.com/keyzerra/9FlowGo/releases/latest) hold one file per system. On Linux, make it executable with `chmod +x`. The files are not signed yet, so Windows may warn you.
+**By hand:** the [releases](https://github.com/keyzerra/9FlowGo/releases/latest) hold one program per system, and the same as a smaller `.gz` to unpack first. On Linux, make it executable with `chmod +x`. The files are not signed yet, so Windows may warn you.
 
 **From source**, with [Go](https://go.dev/dl/) 1.27+, [Node.js](https://nodejs.org/) 22+ and `make`:
 

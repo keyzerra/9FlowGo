@@ -44,6 +44,16 @@ if not (WINDOWS or MAC): env["SSL_CERT_FILE"] = os.path.join(ROOT, "tls.crt")
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
+fetched = []
+class Releases(Quiet):
+    def do_GET(self): fetched.append(self.path); super().do_GET()
+
+def small_download():
+    """The program came as its compressed copy, and only so."""
+    got = [p.rsplit("/", 1)[1] for p in fetched if "/9flow-go-" in p]
+    fetched.clear()
+    assert len(got) == 1 and got[0].endswith(".gz"), got
+
 class Provider(Quiet):
     """An AI service that speaks OpenAI's format."""
     def do_GET(self): self.answer({"data": [{"id": "m1"}]})
@@ -131,6 +141,7 @@ def step(name, optional=False):
 def _():
     out = install(FLOWGO_VERSION="0.0.1")
     assert version() == "0.0.1", (version(), out)
+    small_download()
 
 @step("The command is found in a new terminal")
 def _():
@@ -198,6 +209,7 @@ def _():
     assert '"success":true' in said.replace(" ", ""), said
     until("the new version to answer", lambda: call("GET", "/api/version")["currentVersion"] == info["latestVersion"], 60)
     assert version() == info["latestVersion"]
+    small_download()
     chat()
 
 @step("Use the dashboard in a browser")
@@ -288,7 +300,7 @@ def _():
     until("the data to be removed", lambda: not os.path.exists(DATA))
 
 def main():
-    serve(FILES, functools.partial(Quiet, directory=ROOT)); serve(SECURE, functools.partial(Quiet, directory=ROOT), tls=True); serve(MOCK, Provider)
+    serve(FILES, functools.partial(Releases, directory=ROOT)); serve(SECURE, functools.partial(Releases, directory=ROOT), tls=True); serve(MOCK, Provider)
     print(f"9FlowGo on {platform.platform()} ({platform.machine()})\n", flush=True)
     rows, failed = [], False
     for name, optional, f in steps:

@@ -75,7 +75,7 @@ menggantinya di *Settings → Security*, dan **hanya diterima dari mesin lokal**
 | `CLOUDFLARE_TUNNEL_TOKEN`, `CLOUDFLARE_TUNNEL_URL` | | Named tunnel cloudflared (tanpa ini: quick tunnel `trycloudflare.com`) |
 | `FLOWGO_NO_ANIMATION` | | Bila diisi, semua animasi di terminal mati |
 | `UPDATE_CHECK_URL` | rilis GitHub | URL JSON https (`version` atau `tag_name`) untuk cek versi, paling sering sekali per jam. `off` mematikan cek versi dan self-update. Build tanpa nomor versi (`dev`) tidak mengecek |
-| `UPDATE_MANIFEST_URL` | `update.json` di rilis GitHub terbaru | Manifest https untuk self-update: `{"version":"1.2.3","assets":{"linux-amd64":{"url":"https://…","sha256":"…","signature":"base64 ed25519"}}}` |
+| `UPDATE_MANIFEST_URL` | `update.json` di rilis GitHub terbaru | Manifest https untuk self-update: `{"version":"1.2.3","assets":{"linux-amd64":{"url":"https://…","gzip":"https://…","sha256":"…","signature":"base64 ed25519"}}}`. `gzip` (opsional) adalah file yang sama dalam bentuk terkompres; `sha256` dan `signature` selalu dari program aslinya |
 | `UPDATE_PUBLIC_KEY` | | Kunci publik ed25519 (base64/hex). Bila diset, setiap update wajib bertanda tangan |
 | `TUNNEL_WORKER_URL` | | Opt-in: worker registry (https) yang memetakan shortId tetap ke URL quick tunnel (`https://r{shortId}.{host}`) |
 | `MITM_LISTEN_HOST` | `127.0.0.1` | Alamat listen MITM proxy (port 443) |

@@ -1,8 +1,10 @@
 // Package selfupdate installs a newer 9FlowGo binary from a release
 // manifest:
 //
-//	{"version":"1.4.0","assets":{"linux-amd64":{"url":"https://…","sha256":"…","signature":"base64 ed25519"}}}
+//	{"version":"1.4.0","assets":{"linux-amd64":{"url":"https://…","gzip":"https://…","sha256":"…","signature":"base64 ed25519"}}}
 //
+// "gzip" is optional: the same binary compressed, fetched instead of "url" when
+// it works. The checksum and the signature are always those of the binary.
 // The binary is downloaded over https, its SHA-256 must match the manifest
 // and, when PublicKey is set, the ed25519 signature over the binary must
 // verify (the manifest URL alone is then not enough to push code). The new
@@ -10,6 +12,8 @@
 package selfupdate
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -84,6 +88,7 @@ func (u *Updater) target() (string, error) {
 
 type asset struct {
 	URL       string `json:"url"`
+	Gzip      string `json:"gzip"`
 	SHA256    string `json:"sha256"`
 	Signature string `json:"signature"`
 }
@@ -213,13 +218,27 @@ func (u *Updater) Apply(ctx context.Context, current string, progress func(strin
 	if max <= 0 {
 		max = 256 << 20
 	}
-	bin, err := u.get(ctx, a.URL, max, func(n int) { progress(fmt.Sprintf("Downloading %s… %d%%", m.Version, n)) })
-	if err != nil {
-		return "", fmt.Errorf("download: %w", err)
+	percent := func(n int) { progress(fmt.Sprintf("Downloading %s… %d%%", m.Version, n)) }
+	matches := func(bin []byte) bool {
+		sum := sha256.Sum256(bin)
+		return hex.EncodeToString(sum[:]) == want
 	}
-	sum := sha256.Sum256(bin)
-	if hex.EncodeToString(sum[:]) != want {
-		return "", errors.New("checksum mismatch: the download was discarded")
+	var bin []byte
+	if a.Gzip != "" {
+		if packed, err := u.get(ctx, a.Gzip, max, percent); err == nil {
+			bin, _ = unpack(packed, max)
+		}
+	}
+	if !matches(bin) {
+		if a.Gzip != "" {
+			progress("The compressed download did not work, getting the full one…")
+		}
+		if bin, err = u.get(ctx, a.URL, max, percent); err != nil {
+			return "", fmt.Errorf("download: %w", err)
+		}
+		if !matches(bin) {
+			return "", errors.New("checksum mismatch: the download was discarded")
+		}
 	}
 	if u.Signed() && !ed25519.Verify(u.PublicKey, bin, sig) {
 		return "", errors.New("signature does not verify: the download was discarded")
@@ -230,6 +249,22 @@ func (u *Updater) Apply(ctx context.Context, current string, progress func(strin
 	}
 	progress("Installed " + m.Version + ".")
 	return m.Version, nil
+}
+
+// unpack undoes gzip, up to limit bytes.
+func unpack(packed []byte, limit int64) ([]byte, error) {
+	r, err := gzip.NewReader(bytes.NewReader(packed))
+	if err != nil {
+		return nil, err
+	}
+	b, err := io.ReadAll(io.LimitReader(r, limit+1))
+	if err == nil && int64(len(b)) > limit {
+		err = errors.New("file too large")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 // replace writes bin next to the executable and renames it into place. On

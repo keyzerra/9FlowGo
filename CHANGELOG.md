@@ -1,3 +1,12 @@
+# v0.1.3 (unreleased)
+
+## Improvements
+- **Faster under load.** 9FlowGo handles about 80% more short chat requests per second than v0.1.2 on the same computer, with 64 at a time or on a single CPU core.
+- **Smaller downloads.** Installing fetches a compressed program of about 14 MB instead of 38 MB, and so does every update after this one.
+
+## Fixes
+- **Devin CLI**: tools of the client work. Their calls never reached it, and finished Devin processes were left behind.
+
 # v0.1.2 (2026-12-27)
 
 ## Features
