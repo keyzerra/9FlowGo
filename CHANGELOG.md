@@ -8,7 +8,7 @@
 - **CLI Tools, Settings, Token Saver, Proxy Pools, Skills and Pricing** are as wide as the header on large screens.
 
 ## Fixes
-- **Windows**: uninstalling and updating wait for a program file that is still in use, for example by a virus scanner. Uninstalling could leave the program behind.
+- **Windows**: uninstalling and updating wait for a program file that is still in use, for example by a virus scanner. They also cope with an older version that is still running. Uninstalling could leave the program behind.
 
 # v0.1.1 (2026-12-27)
 

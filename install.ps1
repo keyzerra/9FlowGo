@@ -72,11 +72,14 @@
 
         # A program that is running can be renamed, but not replaced.
         if (Test-Path $exe) {
-            Remove-Item "$exe.old" -Force -ErrorAction SilentlyContinue
-            Move-Item $exe "$exe.old" -Force
+            # An older one may still run under that name: then take another.
+            $old = "$exe.old"
+            Remove-Item "$exe.old*" -Force -ErrorAction SilentlyContinue
+            if (Test-Path $old) { $old = "$exe.old-$PID" }
+            Move-Item $exe $old -Force
         }
         Move-Item $part $exe -Force
-        Remove-Item "$exe.old" -Force -ErrorAction SilentlyContinue
+        Remove-Item "$exe.old*" -Force -ErrorAction SilentlyContinue
     } finally { Remove-Item $part, $sums -Force -ErrorAction SilentlyContinue }
     Write-Host "Installed 9FlowGo $version in $dir"
 

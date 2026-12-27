@@ -63,13 +63,13 @@ func cleanPath(dir string) error {
 // removeProgram: Windows does not delete a program while it runs, so a shell
 // does it a moment later, again if something else still has it open.
 func removeProgram(exe string) error {
-	old, err := selfupdate.MoveAside(exe)
-	if err != nil {
+	if _, err := selfupdate.MoveAside(exe); err != nil {
 		return err
 	}
+	left := exe + ".old*" // this one, and what an update left
 	c := exec.Command("cmd.exe")
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW,
-		CmdLine: `cmd.exe /d /c "for /l %i in (1,1,10) do @if exist "` + old + `" (ping -n 4 127.0.0.1 >nul & del /f /q "` + old + `")"`}
+		CmdLine: `cmd.exe /d /c "for /l %i in (1,1,10) do @if exist "` + left + `" (ping -n 4 127.0.0.1 >nul & del /f /q "` + left + `")"`}
 	return c.Start()
 }
 
