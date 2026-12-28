@@ -1750,7 +1750,7 @@
   "Seen. Freepi has been told.": "Sudah terlihat dan dilaporkan ke Freepi.",
   "No ad is available right now.": "Belum ada iklan saat ini.",
   "Ad": "Iklan",
-  "Freepi pauses free models until the account has seen an ad. While this page is in view, paused requests wait for the ad here and continue by themselves.": "Freepi menjeda model gratis sampai akun melihat iklan. Selama halaman ini terlihat, permintaan yang dijeda menunggu iklannya di sini lalu lanjut sendiri.",
+  "Freepi can hold up free models until an ad is seen. The gateway reports an ad automatically and retries; if an ad appears here, keeping it in view for a second reports it as seen, which clears the requirement.": "Freepi dapat menahan model gratis sampai sebuah iklan dilihat. Gateway melaporkan iklan secara otomatis lalu mencoba lagi; jika muncul iklan di sini, membiarkannya terlihat selama satu detik akan melaporkannya sebagai sudah dilihat, sehingga syaratnya terhapus.",
   "Basic Chat": "Chat Dasar",
   "Chat with any model from your connected providers": "Mengobrol dengan model mana pun dari provider yang tersambung",
   "Requests sent as images to save tokens": "Permintaan yang dikirim sebagai gambar untuk menghemat token",

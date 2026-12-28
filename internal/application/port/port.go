@@ -462,6 +462,18 @@ var (
 	ErrSlowDown             = errors.New("slow_down")
 )
 
+// SlowDownError is a slow_down that also carries the polling interval asked
+// for by the provider (Freepi forwards GitHub's backoff in retry_after).
+// It still satisfies errors.Is(err, ErrSlowDown), so a provider that omits the
+// interval keeps the older +5s behavior.
+type SlowDownError struct {
+	RetryAfter time.Duration
+}
+
+func (e SlowDownError) Error() string { return ErrSlowDown.Error() }
+
+func (e SlowDownError) Is(target error) bool { return target == ErrSlowDown }
+
 // OAuthClient talks to a provider's OAuth 2.0 endpoints.
 type OAuthClient interface {
 	TokenRefresher

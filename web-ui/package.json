@@ -10,6 +10,7 @@
     "dev": "next dev --webpack --port 20127",
     "build": "next build --webpack",
     "lint": "eslint",
+    "test": "node --test",
     "icons:subset": "node scripts/build-icon-font.mjs"
   },
   "dependencies": {

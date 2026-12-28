@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
+import { DEVICE_LOGIN_CHANNEL, shouldApplyDeviceMessage } from "@/shared/utils/deviceLoginSync.mjs";
 
 // Providers using the dynamic-port local callback proxy.
 // Browser OAuth: popup → auto callback → auto exchange → poll-status.
@@ -51,6 +52,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const needsConsent = Boolean(providerInfo?.notice?.consent) && !reconnectConnectionId;
   const popupRef = useRef(null);
   const pollingAbortRef = useRef(false);
+  // A generation counter makes an old polling loop inert when a retry (or a
+  // second modal instance) starts a new device code. The shared abort flag
+  // alone could be reset by the new loop and revive the stale one.
+  const devicePollRef = useRef({ run: 0, deviceCode: null, startedAt: 0 });
+  const deviceChannelRef = useRef(null);
   const openedRef = useRef(false);
   // Proxy-flow session ledger: which provider's proxy THIS modal session
   // started, and whether its stop was already sent. Every stop-proxy call is
@@ -137,10 +143,34 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
     }
   }, [authData]);
 
+  // Notify other dashboard tabs which device login is now active, or that one
+  // completed. BroadcastChannel never echoes to its own sender, so no tab id
+  // is needed to avoid reacting to our own notice.
+  const announceDeviceLogin = useCallback((type, deviceCode, extra) => {
+    try {
+      deviceChannelRef.current?.postMessage({
+        type,
+        provider,
+        deviceCode,
+        sentAt: Date.now(),
+        ...extra,
+      });
+    } catch {
+      // Best effort: polling still works when BroadcastChannel is unavailable.
+    }
+  }, [provider]);
+
   // Poll for device code token
   const startPolling = useCallback(async (deviceCode, codeVerifier, interval, extraData, deadlineMs) => {
+    // Retire any loop started by an earlier attempt in this component.
+    const run = ++devicePollRef.current.run;
+    devicePollRef.current.deviceCode = deviceCode;
+    devicePollRef.current.startedAt = Date.now();
+    announceDeviceLogin("start", deviceCode);
     pollingAbortRef.current = false;
     setPolling(true);
+    // A stale loop must not touch the UI: the new attempt owns it now.
+    const isCurrent = () => devicePollRef.current.run === run;
     // Honor the upstream's expires_in when supplied (qoder sets 300s) so we
     // don't time out earlier than the device code itself. Default 120s
     // matches the prior behavior for providers that don't surface a value.
@@ -148,18 +178,16 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
     const deadline = startedAt + (Number.isFinite(deadlineMs) && deadlineMs > 0 ? deadlineMs : 120_000);
 
     while (Date.now() < deadline) {
-      // Check if polling should be aborted
+      if (!isCurrent()) return;
       if (pollingAbortRef.current) {
-        console.log("[OAuthModal] Polling aborted");
         setPolling(false);
         return;
       }
 
       await new Promise((r) => setTimeout(r, interval * 1000));
 
-      // Check again after sleep
+      if (!isCurrent()) return;
       if (pollingAbortRef.current) {
-        console.log("[OAuthModal] Polling aborted after sleep");
         setPolling(false);
         return;
       }
@@ -173,8 +201,24 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
 
         const data = await res.json();
 
+        // A newer attempt (possibly in another tab) won while this request
+        // was in flight; its state must win, not this stale answer.
+        if (!isCurrent()) return;
+
+        // The server paces device-code polls (Freepi forwards GitHub's
+        // slow_down backoff). Match it, otherwise the code stays "pending"
+        // even after GitHub shows that authorization succeeded.
+        if (Number.isFinite(data.interval) && data.interval >= 1 && data.interval <= 60) {
+          interval = data.interval;
+        }
+
         if (data.success) {
-          pollingAbortRef.current = true; // Stop polling immediately
+          // Stop every loop in this tab and make other tabs stop too: the
+          // account is connected, so no remaining code can be authorized.
+          devicePollRef.current.run++;
+          devicePollRef.current.deviceCode = null;
+          pollingAbortRef.current = true;
+          announceDeviceLogin("success", deviceCode, { connection: data.connection });
           setStep("success");
           setPolling(false);
           onSuccessRef.current?.();
@@ -189,6 +233,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
           interval = Math.min(interval + 5, 30);
         }
       } catch (err) {
+        if (!isCurrent()) return;
         setError(err.message);
         setStep("error");
         setPolling(false);
@@ -196,10 +241,46 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
       }
     }
 
+    if (!isCurrent()) return;
     setError("Authorization timeout");
     setStep("error");
     setPolling(false);
-  }, [provider, reconnectConnectionId]);
+  }, [provider, reconnectConnectionId, announceDeviceLogin]);
+
+  // A login in another tab makes this tab's device code obsolete. Stop the
+  // local loop so the spinner cannot outlive the successful sign-in, and show
+  // the real outcome instead of "Waiting for authorization..." forever.
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    let channel;
+    try {
+      channel = new BroadcastChannel(DEVICE_LOGIN_CHANNEL);
+    } catch {
+      return;
+    }
+    deviceChannelRef.current = channel;
+    channel.onmessage = (event) => {
+      const msg = event.data;
+      const poll = devicePollRef.current;
+      if (!shouldApplyDeviceMessage(msg, provider, poll)) return;
+
+      poll.run++;
+      poll.deviceCode = null;
+      pollingAbortRef.current = true;
+      setPolling(false);
+      if (msg.type === "success") {
+        setStep("success");
+        onSuccessRef.current?.();
+      } else {
+        setError("Sign-in was started in another tab. Use the code shown there, or close this window.");
+        setStep("error");
+      }
+    };
+    return () => {
+      channel.close();
+      if (deviceChannelRef.current === channel) deviceChannelRef.current = null;
+    };
+  }, [provider]);
 
   // Stop the proxy owned by THIS modal session, at most once. Re-renders,
   // repeated closes, and post-completion calls are all no-ops by construction.
@@ -563,6 +644,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
     setPasteToken("");
     setIdeStatus(null);
     pollingAbortRef.current = false;
+    devicePollRef.current.run++;
+    devicePollRef.current.deviceCode = null;
     flowRef.current = { proxyStarted: false, proxyProvider: null, stopSent: false };
     // Best-effort IDE detection for paste-token providers (Trae/Windsurf)
     if (PASTE_TOKEN_PROVIDERS[provider]) {
@@ -586,6 +669,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   useEffect(() => {
     if (isOpen) return;
     pollingAbortRef.current = true;
+    devicePollRef.current.run++;
+    devicePollRef.current.deviceCode = null;
     openedRef.current = false;
     stopOwnedProxy();
     flowRef.current = { proxyStarted: false, proxyProvider: null, stopSent: false };
