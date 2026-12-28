@@ -1,9 +1,16 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Card, Button, Badge, Input, Modal } from "@/shared/components";
+import { Card, Button, Input, Modal } from "@/shared/components";
+import { ToolMessage, ToolSectionHeader } from "./ToolPage";
 
 const DEFAULT_MITM_ROUTER_BASE = "http://localhost:20128";
+const HOW = [
+  "The app sends a request to its own maker.",
+  "DNS on this computer leads it to the MITM server instead.",
+  "The MITM server hands it to 9FlowGo, which asks the model you chose.",
+  "The answer goes back to the app as if it came from its maker.",
+];
 
 /**
  * Shared MITM infrastructure card — manages SSL cert + server start/stop.
@@ -133,70 +140,48 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
 
   return (
     <>
-      <Card padding="sm" className="border-primary/20 bg-primary/5">
-        <div className="flex flex-col gap-3">
-          {/* Header */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[20px]">security</span>
-              <span className="font-semibold text-sm text-text-main">MITM Server</span>
-              {isRunning ? (
-                <Badge variant="success" size="sm">Running</Badge>
-              ) : (
-                <Badge variant="default" size="sm">Stopped</Badge>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-1 text-xs text-text-muted" data-i18n-skip="true">
-              {[
-                { label: "Cert", ok: status?.certExists },
-                { label: "Trusted", ok: status?.certTrusted },
-                { label: "Server", ok: isRunning },
-              ].map(({ label, ok }) => (
-                <span key={label} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded ${ok ? "text-green-700" : "text-text-muted"}`}>
-                  <span className="material-symbols-outlined text-[12px]">
-                    {ok ? "check_circle" : "cancel"}
-                  </span>
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
+      <Card padding="sm" className="kz-tool-card">
+        <ToolSectionHeader title="MITM Server">
+          <span className={`kz-tag text-[11px] ${isRunning ? "kz-tag-success" : "kz-tag-neutral"}`}>{isRunning ? "Running" : "Stopped"}</span>
+        </ToolSectionHeader>
 
-          {/* Purpose & How it works */}
-          <div className="px-2 py-2 rounded-lg bg-surface/50 border border-border/50 flex flex-col gap-2">
-            <p className="text-[11px] text-text-muted leading-relaxed">
-              <span className="font-medium text-text-main">Purpose:</span> Use Antigravity IDE & GitHub Copilot → with ANY provider/model from 9FlowGo
-            </p>
-            <p className="text-[11px] text-text-muted leading-relaxed">
-              <span className="font-medium text-text-main">How it works:</span> Antigravity/Copilot IDE request → DNS redirect to localhost:443 → MITM proxy intercepts → 9FlowGo → response to Antigravity/Copilot
-            </p>
-          </div>
+        <div className="flex flex-col gap-4">
+          <ul className="kz-checks">
+            {[
+              { label: "Certificate made", ok: status?.certExists },
+              { label: "Certificate trusted", ok: status?.certTrusted },
+              { label: "Server running", ok: isRunning },
+            ].map(({ label, ok }) => (
+              <li key={label} className={ok ? "is-ok" : ""}>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{ok ? "check_circle" : "radio_button_unchecked"}</span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
 
-          {/* Base URL + API Key — same row pattern as Claude Code / cli-tools */}
-          <div className="flex flex-col gap-2">
-            <div className="grid gap-1 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-              <span className="text-xs font-medium text-text-muted sm:text-right">9FlowGo Base URL</span>
-              <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+          <div className="kz-fields">
+            <label className="kz-field is-endpoint">
+              <span className="kz-field-label">9FlowGo Base URL</span>
               <input
                 type="text"
                 value={mitmRouterBaseUrl}
                 onChange={(e) => setMitmRouterBaseUrl(e.target.value)}
                 placeholder={DEFAULT_MITM_ROUTER_BASE}
                 disabled={isRunning}
-                className="h-9 flex-1 min-w-0 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:opacity-50"
+                className="h-10 w-full min-w-0 rounded-[14px] px-3 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:opacity-50"
               />
-            </div>
+            </label>
             {!isRunning && (
-              <div className="grid gap-1 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+              <div className="kz-field is-key">
+                <label htmlFor="mitm-api-key" className="kz-field-label">API Key</label>
                 <input
+                  id="mitm-api-key"
                   type="text"
                   list="mitm-api-keys"
                   value={selectedApiKey}
                   onChange={(e) => setSelectedApiKey(e.target.value)}
                   placeholder={cloudEnabled ? "Enter or pick API key" : "sk_9flowgo (default)"}
-                  className="h-9 flex-1 min-w-0 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+                  className="col-span-full h-10 w-full min-w-0 rounded-[14px] px-3 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                 />
                 {apiKeys?.length > 0 && (
                   <datalist id="mitm-api-keys">
@@ -209,58 +194,47 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
             )}
           </div>
 
-          {/* Action buttons */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center" data-i18n-skip="true">
-            {status?.certExists && !status?.certTrusted && (
-              <button
-                onClick={() => handleAction("trust-cert")}
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-xs font-medium text-yellow-700 transition-colors hover:bg-yellow-500/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
-              >
-                <span className="material-symbols-outlined text-[16px]">verified_user</span>
-                Trust Cert
-              </button>
-            )}
+          <details className="kz-tool-more">
+            <summary>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+              <span>How it works</span>
+              <span className="material-symbols-outlined kz-tool-more-arrow text-[18px]" aria-hidden="true">expand_more</span>
+            </summary>
+            <ol className="kz-steps is-small">
+              {HOW.map((text, index) => (
+                <li key={text}>
+                  <span className="kz-step-number" aria-hidden="true">{index + 1}</span>
+                  <p className="min-w-0 flex-1 text-sm text-text-muted">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
+
+          {actionError && <ToolMessage message={{ type: "error", text: actionError }} />}
+          {serverIsWindows && !isAdmin && (
+            <ToolMessage message={{ type: "error", text: "Administrator required — restart 9FlowGo as Administrator to use MITM" }} />
+          )}
+
+          <div className="kz-actions">
             {isRunning ? (
-              <button
-                onClick={() => handleAction("stop")}
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-medium text-red-500 transition-colors hover:bg-red-500/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
-              >
-                <span className="material-symbols-outlined text-[16px]">stop_circle</span>
-                Stop Server
-              </button>
+              <Button variant="danger" size="md" icon="stop_circle" onClick={() => handleAction("stop")} disabled={loading}>Stop Server</Button>
             ) : (
-              <button
+              <Button
+                variant="primary"
+                size="md"
+                icon="play_circle"
                 onClick={() => handleAction("start")}
                 disabled={loading || !status || (serverIsWindows && !isAdmin)}
                 title={serverIsWindows && !isAdmin ? "Administrator required" : undefined}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">play_circle</span>
                 Start Server
-              </button>
+              </Button>
             )}
-            {isRunning && (
-              <p className="text-xs text-text-muted">Enable DNS per tool below to activate interception</p>
+            {status?.certExists && !status?.certTrusted && (
+              <Button variant="secondary" size="md" icon="verified_user" onClick={() => handleAction("trust-cert")} disabled={loading}>Trust Cert</Button>
             )}
+            {isRunning && <span className="kz-actions-hint">Now turn on DNS for an app below.</span>}
           </div>
-
-          {/* Action error */}
-          {actionError && (
-            <div className="flex items-start gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-              <span className="material-symbols-outlined text-[14px] mt-0.5 shrink-0">error</span>
-              <span>{actionError}</span>
-            </div>
-          )}
-
-          {/* Windows admin warning */}
-          {serverIsWindows && !isAdmin && (
-            <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600 border border-red-500/20">
-              <span className="material-symbols-outlined text-[14px]">shield_lock</span>
-              <span>Administrator required — restart 9FlowGo as Administrator to use MITM</span>
-            </div>
-          )}
         </div>
       </Card>
 

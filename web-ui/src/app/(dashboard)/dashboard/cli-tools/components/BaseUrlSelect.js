@@ -114,7 +114,7 @@ export default function BaseUrlSelect({
         aria-haspopup="dialog"
         aria-expanded={pickerOpen}
         aria-label={`Endpoint: ${displayValue}`}
-        className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-full px-3 text-left text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+        className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] px-3 text-left text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
       >
         <span className={`min-w-0 truncate font-mono ${value ? "" : "text-text-muted"}`}>{displayValue}</span>
         <span className="material-symbols-outlined shrink-0 text-text-muted" style={{ fontSize: "14px" }}>expand_more</span>

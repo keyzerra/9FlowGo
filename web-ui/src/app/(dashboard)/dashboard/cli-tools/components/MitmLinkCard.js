@@ -16,7 +16,7 @@ export default function MitmLinkCard({ tool }) {
             <div className="size-8 flex items-center justify-center shrink-0">
               <Image
                 src={tool.image}
-                alt={tool.name}
+                alt=""
                 width={32}
                 height={32}
                 className="size-8 object-contain rounded-lg"
@@ -28,7 +28,7 @@ export default function MitmLinkCard({ tool }) {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-medium text-sm">{tool.name}</h3>
+                <h3 translate="no" className="font-medium text-sm">{tool.name}</h3>
                 <span className="kz-tag kz-tag-neutral text-[10px]">MITM</span>
               </div>
               <p className="text-xs text-text-muted truncate">{tool.description}</p>

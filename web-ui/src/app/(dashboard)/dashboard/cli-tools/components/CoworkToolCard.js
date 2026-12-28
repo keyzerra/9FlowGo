@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, Button, Input, Modal, ManualConfigModal, ComboFormModal, McpMarketplaceModal, ModelSelectModal } from "@/shared/components";
-import Image from "next/image";
+import { Card, Button, Input, Modal, ManualConfigModal, ComboFormModal, McpMarketplaceModal, ModelSelectModal, Toggle } from "@/shared/components";
+import { Advanced, Checking, NotInstalled, Option, Options, RemoveButton, ToolMessage, ToolSectionHeader } from "./ToolPage";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
@@ -19,7 +19,6 @@ const ensureV1 = (url) => {
 export default function CoworkToolCard({
   tool,
   isExpanded,
-  onToggle,
   baseUrl,
   apiKeys,
   activeProviders,
@@ -173,17 +172,17 @@ export default function CoworkToolCard({
         body: JSON.stringify({ name, models }),
       });
       if (!res.ok) {
-        const err = await res.json();
-        setMessage({ type: "error", text: err.error || "Failed to create combo" });
-        return;
+        const err = await res.json().catch(() => ({}));
+        return err.error || "Failed to create combo";
       }
       if (!selectedModels.includes(name)) {
         setSelectedModels([...selectedModels, name]);
       }
       setComboModalOpen(false);
       setMessage({ type: "success", text: `Combo "${name}" created and added.` });
+      return "";
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      return error.message;
     }
   };
 
@@ -249,59 +248,42 @@ export default function CoworkToolCard({
     }];
   };
 
+  const servers = plugins.filter((p) => p.name !== "exa");
+  const exaEnabled = plugins.some((p) => p.name === "exa");
+  const setExa = (on) => {
+    const exa = (status?.defaultPlugins || []).find((d) => d.name === "exa");
+    setPlugins(on && exa ? [...servers, exa] : servers);
+  };
+  const localDefs = Array.isArray(status?.localStdioPlugins) ? status.localStdioPlugins : [];
+  const browserDef = localDefs.find((p) => p.name === "browsermcp");
+  const otherLocal = localDefs.filter((p) => p.name !== "browsermcp");
+  const setLocal = (name, on) => setLocalPlugins(on ? [...localPlugins, name] : localPlugins.filter((n) => n !== name));
+
   return (
-    <Card padding="xs" className="overflow-hidden">
-      <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-8 flex items-center justify-center shrink-0">
-            <Image src={tool.image} alt={tool.name} width={32} height={32} className="size-8 object-contain rounded-lg" sizes="32px" onError={(e) => { e.target.style.display = "none"; }} loading="lazy" decoding="async" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h3 className="font-medium text-sm">{tool.name}</h3>
-              {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[10px]">Connected</span>}
-              {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[10px]">Not configured</span>}
-              {configStatus === "other" && <span className="kz-tag kz-tag-info text-[10px]">Other</span>}
-            </div>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
-        </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
-      </div>
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader>
+        {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
+        {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[11px]">Not configured</span>}
+        {configStatus === "other" && <span className="kz-tag kz-tag-info text-[11px]">Other</span>}
+      </ToolSectionHeader>
 
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {checking && (
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="material-symbols-outlined animate-spin">progress_activity</span>
-              <span>Checking Claude Cowork...</span>
-            </div>
+            <Checking />
           )}
 
           {!checking && status && !status.installed && (
-            <div className="flex flex-col gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-yellow-500">warning</span>
-                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  <p className="font-medium text-yellow-700 dark:text-yellow-400">Claude Desktop (Cowork mode) not detected</p>
-                  <p className="text-sm text-text-muted">Open Claude Desktop → Help → Troubleshooting → Enable Developer mode → Configure third-party inference, then return here.</p>
-                </div>
-              </div>
-              <div className="pl-9">
-                <Button variant="secondary" size="sm" onClick={() => setShowManualConfigModal(true)} className="!bg-yellow-500/20 !border-yellow-500/40 !text-yellow-700 dark:!text-yellow-300 hover:!bg-yellow-500/30">
-                  <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
-                  Manual Config
-                </Button>
-              </div>
-            </div>
+            <NotInstalled onManualConfig={() => setShowManualConfigModal(true)}>
+              <p className="text-sm text-text-muted">Open Claude Desktop → Help → Troubleshooting → Enable Developer mode → Configure third-party inference, then return here.</p>
+            </NotInstalled>
           )}
 
           {!checking && status?.installed && (
             <>
-              <div className="flex flex-col gap-2">
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+              <div className="kz-fields">
+                <div className="kz-field is-endpoint">
+                  <span className="kz-field-label">Address</span>
                   <BaseUrlSelect
                     value={getEffectiveBaseUrl()}
                     onChange={(url) => setCustomBaseUrl(stripV1(url))}
@@ -316,24 +298,21 @@ export default function CoworkToolCard({
                 </div>
 
                 {status?.cowork?.baseUrl && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">Current</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <span className="flex h-9 min-w-0 items-center truncate rounded-[10px] px-3 text-xs text-text-muted lg-inset">
+                  <div className="kz-field is-current">
+                    <span>The tool uses now</span>
+                    <span translate="no" className="truncate font-mono">
                       {status.cowork.baseUrl}
                     </span>
                   </div>
                 )}
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-key">
+                  <span className="kz-field-label">API Key</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Models</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field">
+                  <span className="kz-field-label">Models</span>
                   <div className="flex-1 flex items-center gap-2">
                     <div className="flex-1 flex flex-wrap items-center gap-1.5 min-h-9 px-3 py-1.5 lg-inset rounded-[18px]">
                       {selectedModels.length === 0 ? (
@@ -342,171 +321,114 @@ export default function CoworkToolCard({
                         selectedModels.map((m) => (
                           <span key={m} className="kz-tag kz-tag-neutral text-xs">
                             {m}
-                            <button onClick={() => handleRemoveModel(m)} className="ml-0.5 hover:text-red-500">
+                            <button aria-label="Remove" title="Remove" onClick={() => handleRemoveModel(m)} className="ml-0.5 hover:text-red-500">
                               <span className="material-symbols-outlined text-[12px]">close</span>
                             </button>
                           </span>
                         ))
                       )}
                     </div>
-                    <button onClick={() => setComboModalOpen(true)} disabled={!hasActiveProviders} className={`shrink-0 px-2 py-1.5 rounded border text-xs whitespace-nowrap transition-colors ${hasActiveProviders ? "bg-primary/10 border-primary/40 text-primary hover:bg-primary/20 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>+ Combo</button>
+                    <button onClick={() => setComboModalOpen(true)} disabled={!hasActiveProviders} className="kz-pick">+ Combo</button>
                   </div>
                 </div>
-
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-start sm:gap-2">
-                  <span className="shrink-0 text-sm font-semibold text-text-main sm:w-32 sm:text-right sm:pt-2">MCP</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:mt-2 sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                  <div className="flex-1 flex flex-col gap-1">
-                    {/* Preset plugins */}
-                    {plugins.filter((p) => p.name !== "exa").map((p) => (
-                      <div key={p.name} className="flex items-center gap-2 px-2 py-1 bg-surface rounded border border-border">
-                        <span className="text-xs font-medium min-w-0 truncate flex-shrink-0">{p.title || p.name}</span>
-                        {p.oauth && <span className="text-[8px] text-amber-700 shrink-0">OAuth</span>}
-                        <div className="flex-1 flex flex-wrap gap-1 overflow-hidden" style={{ maxHeight: "1.5rem" }}>
-                          {Array.isArray(p.toolNames) && p.toolNames.slice(0, 6).map((t) => (
-                            <span key={t} className="text-[9px] px-1 py-0.5 rounded bg-black/5 dark:bg-white/5 text-text-muted whitespace-nowrap">{t}</span>
-                          ))}
-                          {Array.isArray(p.toolNames) && p.toolNames.length > 6 && (
-                            <span className="text-[9px] px-1 py-0.5 rounded bg-black/5 dark:bg-white/5 text-text-muted whitespace-nowrap">+{p.toolNames.length - 6}</span>
-                          )}
-                        </div>
-                        <button onClick={() => removePlugin(p.name)} className="shrink-0 hover:text-red-500 ml-auto">
-                          <span className="material-symbols-outlined text-[12px]">close</span>
-                        </button>
-                      </div>
-                    ))}
-                    {/* Custom plugins */}
-                    {customPlugins.map((p) => (
-                      <div key={p.name} className="flex items-center gap-2 px-2 py-1 bg-surface rounded border border-border">
-                        <span className="text-xs font-medium min-w-0 truncate flex-shrink-0">{p.name}</span>
-                        <span className="text-[8px] px-1 py-0.5 rounded bg-blue-500/10 text-blue-500 shrink-0">custom</span>
-                        <span className="flex-1 text-[9px] text-text-muted truncate">{p.url}</span>
-                        <button onClick={() => setCustomPlugins(customPlugins.filter((x) => x.name !== p.name))} className="shrink-0 hover:text-red-500 ml-auto">
-                          <span className="material-symbols-outlined text-[12px]">close</span>
-                        </button>
-                      </div>
-                    ))}
-                    {plugins.filter((p) => p.name !== "exa").length === 0 && customPlugins.length === 0 && (
-                      <div className="h-9 rounded-full px-3 text-xs text-text-muted lg-inset">No MCPs added</div>
-                    )}
-                    {/* Actions row */}
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <button onClick={() => setMarketplaceOpen(true)} className="h-9 rounded-full px-3 border text-xs bg-primary/10 border-primary/40 text-primary hover:bg-primary/20 cursor-pointer whitespace-nowrap">
-                        + Browse
-                      </button>
-                      <button onClick={() => { setAddMcpForm({ name: "", url: "" }); setAddMcpOpen(true); }} className="h-9 rounded-full px-3 border text-xs lg-inset text-text-muted hover:border-primary hover:text-primary cursor-pointer whitespace-nowrap">
-                        + Custom
-                      </button>
-                      <a href="https://mcp.so" target="_blank" rel="noopener noreferrer" className="text-[10px] text-text-muted hover:text-primary underline ml-auto">Find MCPs →</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-start sm:gap-2">
-                  <span className="shrink-0 text-sm font-semibold text-text-main sm:w-32 sm:text-right sm:pt-1">Tools</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:mt-1.5 sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                  <div className="flex-1 flex flex-col gap-1.5">
-                    {(() => {
-                      const exaEnabled = plugins.some((p) => p.name === "exa");
-                      const exaDef = (status?.defaultPlugins || []).find((d) => d.name === "exa");
-                      return (
-                        <label className="flex items-start gap-2 cursor-pointer px-2 py-1.5 bg-surface rounded border border-border">
-                          <input
-                            type="checkbox"
-                            checked={exaEnabled}
-                            onChange={(e) => {
-                              if (e.target.checked && exaDef) setPlugins([...plugins.filter((p) => p.name !== "exa"), exaDef]);
-                              else setPlugins(plugins.filter((p) => p.name !== "exa"));
-                            }}
-                            className="mt-0.5"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium">Web Search & Fetch (Exa)</div>
-                            <p className="text-[10px] text-text-muted leading-snug">Replaces built-in WebSearch/WebFetch. Auto-strips duplicates from tool list.</p>
-                          </div>
-                        </label>
-                      );
-                    })()}
-                    {(() => {
-                      const browserDef = (status?.localStdioPlugins || []).find((p) => p.name === "browsermcp");
-                      if (!browserDef) return null;
-                      const browserEnabled = localPlugins.includes("browsermcp");
-                      return (
-                        <label className="flex items-start gap-2 cursor-pointer px-2 py-1.5 bg-surface rounded border border-border">
-                          <input
-                            type="checkbox"
-                            checked={browserEnabled}
-                            onChange={(e) => setLocalPlugins(e.target.checked ? [...localPlugins, "browsermcp"] : localPlugins.filter((n) => n !== "browsermcp"))}
-                            className="mt-0.5"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium">Browser Control (Browser MCP)</div>
-                            <p className="text-[10px] text-text-muted leading-snug">
-                              Controls your running Chrome. Auto-strips Cowork&apos;s built-in browser tools.{" "}
-                              <a href={browserDef.extensionUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">Install Chrome extension</a>
-                            </p>
-                          </div>
-                        </label>
-                      );
-                    })()}
-                  </div>
-                </div>
-
-                {Array.isArray(status?.localStdioPlugins) && status.localStdioPlugins.filter((p) => p.name !== "browsermcp").length > 0 && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-start sm:gap-2">
-                    <span className="shrink-0 text-sm font-semibold text-text-main sm:w-32 sm:text-right sm:pt-1">Local Plugins</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:mt-1.5 sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <div className="flex-1 flex flex-col gap-2">
-                      <div className="flex flex-col gap-1.5 px-2 py-1.5 bg-surface rounded border border-border">
-                        {status.localStdioPlugins.filter((p) => p.name !== "browsermcp").map((p) => {
-                          const enabled = localPlugins.includes(p.name);
-                          return (
-                            <label key={p.name} className="flex items-start gap-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={enabled}
-                                onChange={(e) => setLocalPlugins(e.target.checked ? [...localPlugins, p.name] : localPlugins.filter((n) => n !== p.name))}
-                                className="mt-0.5"
-                              />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-xs font-medium">{p.title}</span>
-                                  <span className="text-[8px] text-amber-700">stdio</span>
-                                </div>
-                                <p className="text-[10px] text-text-muted leading-snug">{p.description}</p>
-                                {p.extensionUrl && (
-                                  <a href={p.extensionUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-primary underline">Install Chrome extension</a>
-                                )}
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                      <p className="text-[10px] text-text-muted leading-snug">
-                        ⚠️ Local plugins run as subprocess via <code className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/5">npx</code>. Requires Node.js installed.
-                      </p>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-700" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
+              <Advanced title="MCP and tools" used={customPlugins.length + localPlugins.length > 0}>
+                <section className="flex flex-col gap-2">
+                  <h3 className="kz-field-label">MCP</h3>
+                  {servers.length === 0 && customPlugins.length === 0 ? (
+                    <p className="text-xs text-text-muted">No MCPs added</p>
+                  ) : (
+                    <Options>
+                      {servers.map((p) => (
+                        <Option
+                          key={p.name}
+                          icon="extension"
+                          title={<span translate="no">{p.title || p.name}</span>}
+                          tag={p.oauth && <span className="kz-tag kz-tag-neutral text-[11px]">OAuth</span>}
+                          control={<RemoveButton onClick={() => removePlugin(p.name)} />}
+                        >
+                          {p.toolNames?.length > 0 && <span translate="no">{p.toolNames.slice(0, 6).join(", ")}{p.toolNames.length > 6 && ` +${p.toolNames.length - 6}`}</span>}
+                        </Option>
+                      ))}
+                      {customPlugins.map((p) => (
+                        <Option
+                          key={p.name}
+                          icon="link"
+                          title={<span translate="no">{p.name}</span>}
+                          tag={<span className="kz-tag kz-tag-neutral text-[11px]">custom</span>}
+                          control={<RemoveButton onClick={() => setCustomPlugins(customPlugins.filter((x) => x.name !== p.name))} />}
+                        >
+                          <span translate="no">{p.url}</span>
+                        </Option>
+                      ))}
+                    </Options>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" size="sm" onClick={() => setMarketplaceOpen(true)}>+ Browse</Button>
+                    <Button variant="secondary" size="sm" onClick={() => { setAddMcpForm({ name: "", url: "" }); setAddMcpOpen(true); }}>+ Custom</Button>
+                    <a href="https://mcp.so" target="_blank" rel="noopener noreferrer" className="px-1 text-xs text-text-muted underline underline-offset-2 hover:text-text-main">Find MCPs →</a>
+                  </div>
+                </section>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <Button variant="primary" size="md" onClick={handleApply} disabled={selectedModels.length === 0} loading={applying} className="w-full sm:w-auto">
+                <section className="flex flex-col gap-2">
+                  <h3 className="kz-field-label">Tools</h3>
+                  <Options>
+                    <Option
+                      icon="travel_explore"
+                      title="Web Search & Fetch (Exa)"
+                      control={<Toggle checked={exaEnabled} title="Web Search & Fetch (Exa)" onChange={setExa} />}
+                    >
+                      Replaces built-in WebSearch/WebFetch. Auto-strips duplicates from tool list.
+                    </Option>
+                    {browserDef && (
+                      <Option
+                        icon="web"
+                        title="Browser Control (Browser MCP)"
+                        control={<Toggle checked={localPlugins.includes("browsermcp")} title="Browser Control (Browser MCP)" onChange={(on) => setLocal("browsermcp", on)} />}
+                      >
+                        <span>Works in the Chrome you have open, in place of Cowork&apos;s own browser tools.</span>{" "}
+                        <a href={browserDef.extensionUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text-main">Install Chrome extension</a>
+                      </Option>
+                    )}
+                  </Options>
+                </section>
+
+                {otherLocal.length > 0 && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="kz-field-label">Local Plugins</h3>
+                    <Options>
+                      {otherLocal.map((p) => (
+                        <Option
+                          key={p.name}
+                          icon="terminal"
+                          title={<span translate="no">{p.title}</span>}
+                          tag={<span className="kz-tag kz-tag-neutral text-[11px]">stdio</span>}
+                          control={<Toggle checked={localPlugins.includes(p.name)} title={p.title} onChange={(on) => setLocal(p.name, on)} />}
+                        >
+                          <span>{p.description}</span>{" "}
+                          {p.extensionUrl && <a href={p.extensionUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text-main">Install Chrome extension</a>}
+                        </Option>
+                      ))}
+                    </Options>
+                    <p className="text-xs text-text-muted">These run on this computer with npx, so Node.js has to be installed.</p>
+                  </section>
+                )}
+              </Advanced>
+
+              <ToolMessage message={message} />
+
+              <div className="kz-actions">
+                <Button variant="primary" size="md" onClick={handleApply} disabled={selectedModels.length === 0} loading={applying}>
                   <span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply
                 </Button>
-                <Button variant="secondary" size="md" onClick={handleReset} disabled={!status.has9Router} loading={restoring} className="w-full sm:w-auto">
+                <Button variant="secondary" size="md" onClick={handleReset} disabled={!status.has9Router} loading={restoring}>
                   <span className="material-symbols-outlined text-[14px] mr-1">restore</span>Reset
                 </Button>
-                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)} className="w-full sm:w-auto">
+                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)}>
                   <span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config
                 </Button>
+                {selectedModels.length === 0 && <span className="kz-actions-hint">Choose a model first.</span>}
               </div>
             </>
           )}
@@ -528,7 +450,9 @@ export default function CoworkToolCard({
           onSave={handleCreateCombo}
           activeProviders={activeProviders}
           forcePrefix="claude-"
-          title="Create Cowork Combo"
+          title="Combo for Cowork"
+          added={selectedModels}
+          onToggle={(name) => (selectedModels.includes(name) ? handleRemoveModel(name) : handleAddModel(name))}
         />
       )}
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
-import Image from "next/image";
+import { Advanced, Checking, NotInstalled, ToolMessage, ToolSectionHeader } from "./ToolPage";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint, readPresets } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
@@ -15,7 +15,6 @@ const HERMES_ROLES = CLI_TOOLS.hermes?.roles || [];
 export default function HermesToolCard({
   tool,
   isExpanded,
-  onToggle,
   baseUrl,
   hasActiveProviders,
   apiKeys,
@@ -369,56 +368,23 @@ export default function HermesToolCard({
   };
 
   return (
-    <Card padding="xs" className="overflow-hidden">
-      <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-8 flex items-center justify-center shrink-0">
-            <Image src="/providers/hermes.png" alt={tool.name} width={32} height={32} className="size-8 object-contain rounded-lg" sizes="32px" onError={(e) => { e.target.style.display = "none"; }} loading="lazy" decoding="async" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h3 className="font-medium text-sm">{tool.name}</h3>
-              {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[10px]">Connected</span>}
-              {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[10px]">Not configured</span>}
-              {configStatus === "other" && <span className="kz-tag kz-tag-info text-[10px]">Other</span>}
-              {activeProfile !== "default" && (
-                <span className="kz-tag kz-tag-primary text-[10px] font-mono" title="Hermes profile shown below">{activeProfile}</span>
-              )}
-            </div>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
-        </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
-      </div>
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader>
+        {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
+        {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[11px]">Not configured</span>}
+        {configStatus === "other" && <span className="kz-tag kz-tag-info text-[11px]">Other</span>}
+        {activeProfile !== "default" && (
+          <span className="kz-tag kz-tag-primary text-[11px] font-mono" title="Hermes profile shown below">{activeProfile}</span>
+        )}
+      </ToolSectionHeader>
 
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {checking && (
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="material-symbols-outlined animate-spin">progress_activity</span>
-              <span>Checking Hermes Agent...</span>
-            </div>
+            <Checking />
           )}
 
-          {!checking && hermesStatus && !hermesStatus.installed && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-yellow-500">warning</span>
-                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <p className="font-medium text-yellow-600 dark:text-yellow-400">Hermes Agent not detected locally</p>
-                    <p className="text-sm text-text-muted">Install: curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash</p>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 pl-0 sm:pl-9">
-                  <Button variant="secondary" size="sm" onClick={() => setShowManualConfigModal(true)} className="w-full sm:w-auto !bg-yellow-500/20 !border-yellow-500/40 !text-yellow-700 dark:!text-yellow-300 hover:!bg-yellow-500/30">
-                    <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
-                    Manual Config
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
+          {!checking && hermesStatus && !hermesStatus.installed && <NotInstalled onManualConfig={() => setShowManualConfigModal(true)} />}
 
           {!checking && hermesStatus?.installed && (
             <>
@@ -470,10 +436,9 @@ export default function HermesToolCard({
                 </div>
               )}
 
-              <div className="flex flex-col gap-2">
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+              <div className="kz-fields">
+                <div className="kz-field is-endpoint">
+                  <span className="kz-field-label">Address</span>
                   <BaseUrlSelect
                     value={customBaseUrl || getEffectiveBaseUrl()}
                     onChange={setCustomBaseUrl}
@@ -487,70 +452,61 @@ export default function HermesToolCard({
                 </div>
 
                 {hermesStatus?.settings?.model?.base_url && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">Current</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <span className="flex h-9 min-w-0 items-center truncate rounded-[10px] px-3 text-xs text-text-muted lg-inset">
+                  <div className="kz-field is-current">
+                    <span>The tool uses now</span>
+                    <span translate="no" className="truncate font-mono">
                       {hermesStatus.settings.model.base_url}
                     </span>
                   </div>
                 )}
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-key">
+                  <span className="kz-field-label">API Key</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Default Model</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field">
+                  <span className="kz-field-label">Default Model</span>
                   <div className="relative w-full min-w-0">
-                    <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                    <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-8 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
                     {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500" title="Clear"><span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span></button>}
                   </div>
-                  <button onClick={() => openModelModal("default")} disabled={!hasActiveProviders} className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${hasActiveProviders ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
+                  <button onClick={() => openModelModal("default")} disabled={!hasActiveProviders} className="kz-pick">Select</button>
                 </div>
+              </div>
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Audio STT</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+              <Advanced used={audioEnabled || Object.values(roleModels).some(Boolean)}>
+                <div className="kz-field">
+                  <span className="kz-field-label">Audio STT</span>
                   <label className="flex items-center gap-2 text-xs text-text-muted cursor-pointer" title="Route Hermes voice & audio transcription through 9FlowGo's /v1/audio/transcriptions — usage is tracked on this instance">
                     <input type="checkbox" checked={audioEnabled} onChange={(e) => setAudioEnabled(e.target.checked)} className="w-3.5 h-3.5 accent-primary cursor-pointer shrink-0" />
                     <span>Transcribe voice &amp; audio via 9FlowGo (per-profile)</span>
                   </label>
-                  <span />
                 </div>
 
                 {audioEnabled && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">STT Model</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                  <div className="kz-field">
+                    <span className="kz-field-label">STT Model</span>
                     <div className="relative w-full min-w-0">
-                      <input type="text" value={sttModel} onChange={(e) => setSttModel(e.target.value)} placeholder="provider/whisper-model-id" className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                      <input type="text" value={sttModel} onChange={(e) => setSttModel(e.target.value)} placeholder="provider/whisper-model-id" className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-8 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
                       {sttModel && <button onClick={() => setSttModel("")} className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500" title="Clear"><span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span></button>}
                     </div>
-                    <button onClick={() => openModelModal("stt")} disabled={!hasActiveProviders} className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${hasActiveProviders ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
+                    <button onClick={() => openModelModal("stt")} disabled={!hasActiveProviders} className="kz-pick">Select</button>
                   </div>
                 )}
 
-                <details className="group">
-                  <summary className="cursor-pointer select-none text-xs font-semibold text-text-main hover:text-primary transition-colors">
-                    <span className="material-symbols-outlined align-middle text-[16px] text-text-muted group-open:rotate-90 transition-transform">chevron_right</span>
-                    Model Roles (optional)
-                  </summary>
-                  <div className="mt-2 flex flex-col gap-1.5">
+                <h3 className="kz-fields-title">Model Roles (optional)</h3>
+                <p className="kz-field text-sm text-text-muted">Empty roles inherit the default model.</p>
                     {HERMES_ROLES.map((role) => (
-                      <div key={role.id} className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                        <span className="truncate text-xs font-medium text-text-muted sm:text-right" title={role.label}>{role.label}</span>
-                        <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                      <div key={role.id} className="kz-field is-half">
+                        <span className="kz-field-label" title={role.label}>{role.label}</span>
                         <div className="relative w-full min-w-0">
                           <input
                             type="text"
                             value={roleModels[role.id] || ""}
                             onChange={(e) => setRoleModels((prev) => ({ ...prev, [role.id]: e.target.value }))}
                             placeholder="inherit default"
-                            className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+                            className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-8 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                           />
                           {roleModels[role.id] && (
                             <button
@@ -565,26 +521,18 @@ export default function HermesToolCard({
                         <button
                           onClick={() => openModelModal(role.id)}
                           disabled={!hasActiveProviders}
-                          className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${hasActiveProviders ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}
+                          className="kz-pick"
                         >
                           Select
                         </button>
                       </div>
                     ))}
-                    <p className="text-xs text-text-muted">Empty roles inherit the default model.</p>
-                  </div>
-                </details>
-              </div>
+              </Advanced>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
+              <ToolMessage message={message} />
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel || (audioEnabled && !sttModel.trim())} title={audioEnabled && !sttModel.trim() ? "Select an STT model first" : undefined} loading={applying} className="w-full sm:w-auto">
+              <div className="kz-actions">
+                <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel || (audioEnabled && !sttModel.trim())} title={audioEnabled && !sttModel.trim() ? "Select an STT model first" : undefined} loading={applying}>
                   <span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply
                 </Button>
                 {profiles.length > 1 && (
@@ -594,17 +542,18 @@ export default function HermesToolCard({
                     onClick={handleApplyAll}
                     loading={applyingAll}
                     title="Set the endpoint and API key on every profile that routes through 9FlowGo. Each profile keeps its own model."
-                    className="w-full sm:w-auto"
+                   
                   >
                     <span className="material-symbols-outlined text-[14px] mr-1">groups</span>Apply to All Profiles
                   </Button>
                 )}
-                <Button variant="secondary" size="md" onClick={handleReset} disabled={!hermesStatus?.has9Router && !hermesStatus?.has9RouterStt} loading={restoring} className="w-full sm:w-auto">
+                <Button variant="secondary" size="md" onClick={handleReset} disabled={!hermesStatus?.has9Router && !hermesStatus?.has9RouterStt} loading={restoring}>
                   <span className="material-symbols-outlined text-[14px] mr-1">restore</span>Reset
                 </Button>
-                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)} className="w-full sm:w-auto">
+                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)}>
                   <span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config
                 </Button>
+                {!selectedModel && <span className="kz-actions-hint">Choose a model first.</span>}
               </div>
             </>
           )}

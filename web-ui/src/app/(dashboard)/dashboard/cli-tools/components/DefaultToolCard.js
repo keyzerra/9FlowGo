@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { Card, ModelSelectModal } from "@/shared/components";
-import { getProviderIconSrc, markProviderIconMissing } from "@/shared/utils/providerIcon";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
-import Image from "next/image";
+import { ToolNotes, ToolSectionHeader } from "./ToolPage";
 import ApiKeySelect from "./ApiKeySelect";
 
-export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, baseUrl, apiKeys, activeProviders = [], cloudEnabled = false, tunnelEnabled = false }) {
+export default function DefaultToolCard({ toolId, tool, isExpanded, baseUrl, apiKeys, activeProviders = [], cloudEnabled = false, tunnelEnabled = false }) {
   const [copiedField, setCopiedField] = useState(null);
   const [showModelModal, setShowModelModal] = useState(false);
   const [modelValue, setModelValue] = useState("");
@@ -49,29 +48,26 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
   const hasActiveProviders = activeProviders.length > 0;
 
   const renderApiKeySelector = () => (
-    <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+    <div className="mt-2 flex items-center gap-2">
       <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} className="flex-1" />
     </div>
   );
 
   const renderModelSelector = () => {
     return (
-      <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+      <div className="mt-2 flex items-center gap-2">
         <input
           type="text"
           value={modelValue}
           onChange={(e) => setModelValue(e.target.value)}
           placeholder="provider/model-id"
-          className="w-full sm:w-auto flex-1 px-3 py-2 bg-bg-secondary rounded-lg text-sm border border-border focus:outline-none focus:ring-1 focus:ring-primary/50"
+          aria-label="Model"
+          className="h-10 w-full min-w-0 flex-1 rounded-[14px] px-3 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 sm:w-auto"
         />
         <button
           onClick={() => setShowModelModal(true)}
           disabled={!hasActiveProviders}
-          className={`shrink-0 px-3 py-2 rounded-lg border text-sm transition-colors ${
-            hasActiveProviders
-              ? "bg-bg-secondary border-border text-text-main hover:border-brand-500 cursor-pointer"
-              : "opacity-50 cursor-not-allowed border-border"
-          }`}
+          className="kz-pick"
         >
           Select Model
         </button>
@@ -79,9 +75,10 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
           <>
             <button
               onClick={() => handleCopy(modelValue, "model")}
-              className="shrink-0 px-3 py-2 bg-bg-secondary hover:bg-bg-tertiary rounded-lg border border-border transition-colors"
+              aria-label="Copy"
+              className="kz-pick"
             >
-              <span className="material-symbols-outlined text-lg">
+              <span className="material-symbols-outlined text-[16px]">
                 {copiedField === "model" ? "check" : "content_copy"}
               </span>
             </button>
@@ -90,50 +87,10 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
               className="p-2 text-text-muted hover:text-red-500 rounded transition-colors"
               title="Clear"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span className="material-symbols-outlined text-[16px]">close</span>
             </button>
           </>
         )}
-      </div>
-    );
-  };
-
-  const renderNotes = () => {
-    if (!tool.notes || tool.notes.length === 0) return null;
-    
-    return (
-      <div className="flex flex-col gap-2 mb-4">
-        {tool.notes.map((note, index) => {
-          // Skip cloudCheck note if tunnel or cloud is enabled
-          if (note.type === "cloudCheck" && (cloudEnabled || tunnelEnabled)) return null;
-          
-          const isWarning = note.type === "warning";
-          const isError = note.type === "cloudCheck" && !cloudEnabled && !tunnelEnabled;
-          
-          let bgClass = "bg-blue-500/10 border-blue-500/30";
-          let textClass = "text-blue-600 dark:text-blue-400";
-          let iconClass = "text-blue-500";
-          let icon = "info";
-          
-          if (isWarning) {
-            bgClass = "bg-yellow-500/10 border-yellow-500/30";
-            textClass = "text-yellow-600 dark:text-yellow-400";
-            iconClass = "text-yellow-500";
-            icon = "warning";
-          } else if (isError) {
-            bgClass = "bg-red-500/10 border-red-500/30";
-            textClass = "text-red-600 dark:text-red-400";
-            iconClass = "text-red-500";
-            icon = "error";
-          }
-          
-          return (
-            <div key={index} className={`flex items-start gap-3 p-3 rounded-lg border ${bgClass}`}>
-              <span className={`material-symbols-outlined text-lg ${iconClass}`}>{icon}</span>
-              <p className={`text-sm ${textClass}`}>{note.text}</p>
-            </div>
-          );
-        })}
       </div>
     );
   };
@@ -149,31 +106,26 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
 
     return (
       <div className="flex flex-col gap-4">
-        {renderNotes()}
-        {canShowGuide() && tool.guideSteps.map((item) => (
-          <div key={item.step} className="flex items-start gap-4">
-            <div 
-              className="size-8 rounded-full flex items-center justify-center shrink-0 text-sm font-semibold text-white"
-              style={{ backgroundColor: tool.color }}
-            >
-              {item.step}
-            </div>
-            <div className="flex-1 min-w-0">
+        {canShowGuide() && <ol className="kz-steps">{tool.guideSteps.map((item, index) => (
+          <li key={item.step}>
+            <span className="kz-step-number" aria-hidden="true">{index + 1}</span>
+            <div className="min-w-0 flex-1">
               <p className="font-medium text-text-main">{item.title}</p>
               {item.desc && <p className="text-sm text-text-muted mt-0.5">{item.desc}</p>}
               {item.type === "apiKeySelector" && renderApiKeySelector()}
               {item.type === "modelSelector" && renderModelSelector()}
               {item.value && (
-                <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <code className="w-full sm:w-auto flex-1 px-3 py-2 bg-bg-secondary rounded-lg text-sm font-mono border border-border truncate">
+                <div className="mt-2 flex items-center gap-2">
+                  <code translate="no" className="kz-code flex-1">
                     {replaceVars(item.value)}
                   </code>
                   {item.copyable && (
                     <button
                       onClick={() => handleCopy(item.value, `${item.step}-${item.title}`)}
-                      className="shrink-0 px-3 py-2 bg-bg-secondary hover:bg-bg-tertiary rounded-lg border border-border transition-colors"
+                      aria-label="Copy"
+              className="kz-pick"
                     >
-                      <span className="material-symbols-outlined text-lg">
+                      <span className="material-symbols-outlined text-[16px]">
                         {copiedField === `${item.step}-${item.title}` ? "check" : "content_copy"}
                       </span>
                     </button>
@@ -181,16 +133,16 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
                 </div>
               )}
             </div>
-          </div>
-        ))}
+          </li>
+        ))}</ol>}
 
         {canShowGuide() && tool.codeBlock && (
           <div className="mt-2">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-text-muted uppercase tracking-wide">{tool.codeBlock.language}</span>
+              <span className="text-xs text-text-muted ">{tool.codeBlock.language}</span>
               <button
                 onClick={() => handleCopy(tool.codeBlock.code, "codeblock")}
-                className="flex items-center gap-1 px-2 py-1 text-xs bg-bg-secondary hover:bg-bg-tertiary rounded border border-border transition-colors"
+                className="kz-pick"
               >
                 <span className="material-symbols-outlined text-sm">
                   {copiedField === "codeblock" ? "check" : "content_copy"}
@@ -198,7 +150,7 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
                 {copiedField === "codeblock" ? "Copied!" : "Copy"}
               </button>
             </div>
-            <pre className="p-4 bg-bg-secondary rounded-lg border border-border overflow-x-auto">
+            <pre translate="no" className="overflow-x-auto rounded-[14px] p-4 lg-inset">
               <code className="text-sm font-mono whitespace-pre">{replaceVars(tool.codeBlock.code)}</code>
             </pre>
           </div>
@@ -207,67 +159,13 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
     );
   };
 
-  const renderIcon = () => {
-    if (tool.image) {
-      return (
-        <Image
-          src={tool.image}
-          alt={tool.name}
-          width={32}
-          height={32}
-          className="size-8 object-contain rounded-lg"
-          sizes="32px"
-          onError={(e) => { e.target.style.display = "none"; }}
-        loading="lazy"
-        decoding="async"
-        />
-      );
-    }
-    if (tool.icon) {
-      return <span className="material-symbols-outlined text-xl" style={{ color: tool.color }}>{tool.icon}</span>;
-    }
-    const iconSrc = getProviderIconSrc(toolId);
-    if (!iconSrc) {
-      return <span className="text-xs font-bold" style={{ color: tool.color }}>{(toolId || "?").slice(0, 2).toUpperCase()}</span>;
-    }
-    return (
-      <Image
-        src={iconSrc}
-        alt={tool.name}
-        width={32}
-        height={32}
-        className="size-8 object-contain rounded-lg"
-        sizes="32px"
-        onError={(e) => {
-          markProviderIconMissing(toolId);
-          e.target.style.display = "none";
-        }}
-      loading="lazy"
-      decoding="async"
-      />
-    );
-  };
-
   return (
-    <Card padding="xs" className="overflow-hidden overflow-x-hidden">
-      <div className="flex items-center justify-between hover:cursor-pointer" onClick={onToggle}>
-        <div className="flex items-center gap-3">
-          <div className="size-8 rounded-lg flex items-center justify-center shrink-0">
-            {renderIcon()}
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-medium text-sm">{tool.name}</h3>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
-        </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader title="How to set it up" />
+      <div className="flex flex-col gap-4">
+        {isExpanded && renderGuideSteps()}
+        <ToolNotes notes={tool.notes?.filter((note) => note.type !== "cloudCheck" || !(cloudEnabled || tunnelEnabled))} open={!canShowGuide() || !tool.guideSteps?.some((step) => step.type)} />
       </div>
-
-      {isExpanded && (
-        <div className="mt-6 pt-6 border-t border-border">
-          {renderGuideSteps()}
-        </div>
-      )}
 
       {showModelModal && (
         <ModelSelectModal

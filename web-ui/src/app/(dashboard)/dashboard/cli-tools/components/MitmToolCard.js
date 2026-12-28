@@ -1,9 +1,29 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Card, Button, Badge, Input, ModelSelectModal, Modal } from "@/shared/components";
+import { Card, Button, Input, ModelSelectModal, Modal } from "@/shared/components";
+import { Option, Options, ToolMessage } from "./ToolPage";
 import { TOOL_HOSTS } from "@/shared/constants/mitmToolHosts";
 import Image from "next/image";
+
+// "Gemini 4 Neon (High)" and its siblings become one group with a field per
+// level. A model without siblings goes under the others.
+function groupModels(models = []) {
+  const groups = new Map();
+  for (const model of models) {
+    const [, family, level, rest] = model.name.match(/^(.*?) \((.+?)\)(.*)$/) || [null, model.name, "", ""];
+    if (!groups.has(family)) groups.set(family, []);
+    groups.get(family).push({ alias: model.alias, name: model.name, label: `${level}${rest}` });
+  }
+  const families = [];
+  const single = [];
+  for (const [name, members] of groups) {
+    if (members.length > 1) families.push({ name, models: members });
+    else single.push({ ...members[0], label: members[0].name });
+  }
+  if (single.length > 0) families.push({ name: "Other models", other: true, models: single });
+  return families;
+}
 
 /**
  * Per-tool MITM card — shows DNS status + model mappings.
@@ -129,144 +149,115 @@ export default function MitmToolCard({
     doDnsAction(pendingDnsAction, sudoPassword);
   };
 
+  const groups = groupModels(tool.defaultModels);
+  const chosen = Object.values(modelMappings).filter(Boolean).length;
+  const renderModel = ({ alias, label }) => (
+    <div key={alias} className="kz-field is-half">
+      <label htmlFor={`${tool.id}-${alias}`} translate="no" data-i18n-skip="true" className="kz-field-label">{label}</label>
+      <div className="relative min-w-0">
+        <input
+          id={`${tool.id}-${alias}`}
+          type="text"
+          value={modelMappings[alias] || ""}
+          onChange={(e) => handleModelMappingChange(alias, e.target.value)}
+          onBlur={(e) => handleMappingBlur(alias, e.target.value)}
+          placeholder="provider/model-id"
+          disabled={!dnsActive}
+          className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-9 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+        />
+        {modelMappings[alias] && dnsActive && (
+          <button
+            type="button"
+            onClick={() => {
+              handleModelMappingChange(alias, "");
+              saveMappings({ ...modelMappings, [alias]: "" });
+            }}
+            className="absolute right-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center text-text-muted hover:text-red-500"
+            aria-label="Clear"
+            title="Clear"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={() => openModelSelector(alias)} disabled={!hasActiveProviders || !dnsActive} className="kz-pick">Select</button>
+    </div>
+  );
+
   return (
     <>
-      <Card padding="xs" className="overflow-hidden">
-        <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="size-8 flex items-center justify-center shrink-0">
-              <Image
-                src={tool.image}
-                alt={tool.name}
-                width={32}
-                height={32}
-                className="size-8 object-contain rounded-lg"
-                sizes="32px"
-                onError={(e) => { e.target.style.display = "none"; }}
-              loading="lazy"
-              decoding="async"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-medium text-sm">{tool.name}</h3>
-                {!serverRunning ? (
-                  <Badge variant="default" size="sm">Server off</Badge>
-                ) : dnsActive ? (
-                  <Badge variant="success" size="sm">Active</Badge>
-                ) : (
-                  <Badge variant="warning" size="sm">DNS off</Badge>
-                )}
-              </div>
-              <p className="text-xs text-text-muted sm:truncate">Intercept {tool.name} requests via MITM proxy</p>
-            </div>
-          </div>
-          <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>
-            expand_more
+      <Card padding="sm" className="kz-tool-card">
+        <button type="button" className="kz-app-head" aria-expanded={isExpanded} onClick={onToggle}>
+          <Image
+            src={tool.image}
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-[11px] object-contain"
+            sizes="40px"
+            onError={(e) => { e.target.style.display = "none"; }}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-2">
+              <span translate="no" className="text-[0.9375rem] font-medium">{tool.name}</span>
+              <span className={`kz-tag text-[11px] ${!serverRunning ? "kz-tag-neutral" : dnsActive ? "kz-tag-success" : "kz-tag-warning"}`}>{!serverRunning ? "Server off" : dnsActive ? "Active" : "DNS off"}</span>
+            </span>
+            <span className="block text-[0.8125rem] text-text-muted">{chosen > 0 ? <><span translate="no">{chosen}</span> <span>models replaced</span></> : "Use this app with your own models"}</span>
           </span>
-        </div>
+          <span className={`material-symbols-outlined text-[20px] text-text-muted transition-transform ${isExpanded ? "rotate-180" : ""}`} aria-hidden="true">expand_more</span>
+        </button>
 
         {isExpanded && (
-          <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
-            {/* Hosts */}
+          <div className="mt-4 flex flex-col gap-4">
+            <Options>
+              <Option
+                icon="alt_route"
+                title="Send its requests to 9FlowGo"
+                control={(
+                  <Button variant={dnsActive ? "danger" : "primary"} size="sm" onClick={handleDnsToggle} disabled={!serverRunning || loading} loading={loading}>
+                    {dnsActive ? "Stop DNS" : "Start DNS"}
+                  </Button>
+                )}
+              >
+                {!serverRunning ? "Start the MITM server above first." : dnsActive ? "Its requests go through 9FlowGo now." : "Turn on DNS, then choose the models below."}
+              </Option>
+            </Options>
+            {warning && <ToolMessage message={{ type: "info", text: warning }} />}
+
+            {groups.length > 0 ? (
+              <section className="flex flex-col gap-2">
+                <h3 className="kz-field-label">Models</h3>
+                {groups.length === 1 ? <div className="kz-fields">{groups[0].models.map(renderModel)}</div> : groups.map((group) => {
+                  const set = group.models.filter((model) => modelMappings[model.alias]).length;
+                  return (
+                    <details key={group.name} className="kz-tool-more">
+                      <summary>
+                        {group.other ? <span>{group.name}</span> : <span translate="no" data-i18n-skip="true">{group.name}</span>}
+                        <span translate="no" className={`kz-tag text-[11px] ${set ? "kz-tag-info" : "kz-tag-neutral"}`}>{set}/{group.models.length}</span>
+                        <span className="material-symbols-outlined kz-tool-more-arrow text-[18px]" aria-hidden="true">expand_more</span>
+                      </summary>
+                      <div className="kz-fields">{group.models.map(renderModel)}</div>
+                    </details>
+                  );
+                })}
+              </section>
+            ) : (
+              <p className="text-sm text-text-muted">Model mappings will be available soon.</p>
+            )}
+
             {mitmHosts.length > 0 && (
-              <div className="mt-2 rounded-md border border-border bg-surface/50 px-2 py-1.5">
-                <p className="text-[10px] font-medium tracking-wide text-text-main/80 mb-1">
-                  Edit hosts file manually to add the following entries:
-                </p>
-                <ul className="list-none space-y-0.5 font-mono text-[10px] text-text-muted break-all">
-                  {mitmHosts.map((h) => (
-                    <li key={h}>127.0.0.1 {h}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {/* Info */}
-            <div className="flex flex-col gap-0.5 text-[11px] text-text-muted px-1">
-              <p>Toggle DNS to redirect {tool.name} traffic through 9FlowGo via MITM.</p>
-              {!dnsActive && (
-                <p className="text-amber-700 text-[10px] mt-1">
-                  ⚠️ Enable DNS to edit model mappings
-                </p>
-              )}
-            </div>
-
-            {/* Model Mappings */}
-            {tool.defaultModels?.length > 0 && (
-              <div className="flex flex-col gap-2">
-                {tool.defaultModels.map((model) => (
-                  <div key={model.alias} className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[9rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">{model.name}</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <div className="relative w-full min-w-0">
-                      <input
-                        type="text"
-                        value={modelMappings[model.alias] || ""}
-                        onChange={(e) => handleModelMappingChange(model.alias, e.target.value)}
-                        onBlur={(e) => handleMappingBlur(model.alias, e.target.value)}
-                        placeholder="provider/model-id"
-                        disabled={!dnsActive}
-                        className={`h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 ${!dnsActive ? "opacity-50 cursor-not-allowed" : ""}`}
-                      />
-                      {modelMappings[model.alias] && (
-                        <button
-                          onClick={() => {
-                            handleModelMappingChange(model.alias, "");
-                            saveMappings({ ...modelMappings, [model.alias]: "" });
-                          }}
-                          className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
-                          title="Clear"
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
-                        </button>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => openModelSelector(model.alias)}
-                      disabled={!hasActiveProviders || !dnsActive}
-                      className={`h-9 rounded-full px-3 text-xs transition-colors ${hasActiveProviders && dnsActive ? "lg-inset hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}
-                    >
-                      Select
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {tool.defaultModels?.length === 0 && (
-              <p className="text-xs text-text-muted px-1">Model mappings will be available soon.</p>
-            )}
-
-            {/* Start / Stop DNS button */}
-            <div className="flex flex-col gap-2 sm:items-start">
-              {dnsActive ? (
-                <button
-                  onClick={handleDnsToggle}
-                  disabled={!serverRunning || loading}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-medium text-red-500 transition-colors hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-1.5"
-                >
-                  <span className="material-symbols-outlined text-[16px]">stop_circle</span>
-                  Stop DNS
-                </button>
-              ) : (
-                <button
-                  onClick={handleDnsToggle}
-                  disabled={!serverRunning || loading}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-1.5"
-                >
-                  <span className="material-symbols-outlined text-[16px]">play_circle</span>
-                  Start DNS
-                </button>
-              )}
-
-              {/* Warning below button */}
-              {warning && (
-                <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs text-amber-500">
-                  <span className="material-symbols-outlined text-[14px]">warning</span>
-                  <span>{warning}</span>
+              <details className="kz-tool-more">
+                <summary>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+                  <span>Set the hosts file by hand</span>
+                  <span className="material-symbols-outlined kz-tool-more-arrow text-[18px]" aria-hidden="true">expand_more</span>
+                </summary>
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm text-text-muted">Only needed if Start DNS does not work. Add these lines:</p>
+                  <pre translate="no" className="kz-code !whitespace-pre">{mitmHosts.map((h) => `127.0.0.1 ${h}`).join("\n")}</pre>
                 </div>
-              )}
-            </div>
+              </details>
+            )}
           </div>
         )}
       </Card>

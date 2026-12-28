@@ -3741,6 +3741,122 @@ button.kz-pill:hover { border-color: rgb(var(--brand-rgb) / 0.35); background-co
 .dark .kz-tag-info { --kz-tag-color: #9cc5df; }
 
 /* ============================================================
+   Tool pages (CLI Tools): name, what is missing, installation, then the
+   settings with the label above each field.
+   ============================================================ */
+.kz-tool-page { width: 100%; gap: 1rem; } /* as wide as the header */
+
+/* One thing to do first: the words and, right behind them, the way there. */
+.kz-notice { --kz-notice: #9a6b12; display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.625rem 0.875rem; border-radius: 14px; background: color-mix(in srgb, var(--kz-notice) 11%, transparent); font-size: 0.875rem; line-height: 1.5; color: var(--color-text-main); }
+.dark .kz-notice { --kz-notice: #e3c77a; }
+.kz-notice > .material-symbols-outlined { flex: none; margin-top: 0.09375rem; color: var(--kz-notice); }
+.kz-notice-link { font-weight: 500; white-space: nowrap; color: var(--kz-notice); }
+.kz-notice-link > .material-symbols-outlined { margin-left: 0.125rem; vertical-align: -0.1875rem; }
+.kz-notice-link > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Whether the tool is here: what it says, its buttons, then the short facts. */
+.kz-status { display: flex; align-items: center; gap: 0.875rem; }
+.kz-status > .kz-icon-tile { width: 2.5rem; height: 2.5rem; border-radius: 11px; }
+.kz-status > .kz-icon-tile .material-symbols-outlined { font-size: 21px !important; }
+.kz-status > .kz-icon-tile.is-good { border-color: transparent; background: color-mix(in srgb, #2f7a57 16%, transparent); color: #2f7a57; }
+.dark .kz-status > .kz-icon-tile.is-good { background: color-mix(in srgb, #8fd1ae 15%, transparent); color: #8fd1ae; }
+.kz-status-text { min-width: 0; flex: 1; }
+.kz-status-actions { display: flex; flex: none; flex-wrap: wrap; gap: 0.5rem; }
+.kz-status-actions:empty { display: none; }
+.kz-facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+.kz-fact { display: flex; min-width: 0; max-width: 100%; align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem; border-radius: 10px; background: color-mix(in srgb, var(--color-text-main) 5%, transparent); font-size: 0.75rem; }
+.kz-fact dt { flex: none; color: var(--color-text-muted); }
+.kz-fact dd { min-width: 0; overflow: hidden; font-family: var(--font-mono, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.kz-fact button { display: grid; flex: none; place-items: center; color: var(--color-text-muted); cursor: pointer; }
+.kz-fact button:hover { color: var(--color-text-main); }
+
+/* Rows with a switch or a button at the end. */
+.kz-options { border-radius: 14px; background: color-mix(in srgb, var(--color-text-main) 5%, transparent); }
+.kz-option { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; }
+.kz-option + .kz-option { border-top: 1px solid var(--kz-line); }
+
+/* Above the list of tools: they can be installed from here. */
+.kz-install-hint { margin-bottom: -0.5rem; border-radius: 14px; }
+.kz-install-hint .kz-option { padding: 0.75rem 0.75rem 0.75rem 1rem; }
+.kz-install-hint .text-xs { font-size: 0.8125rem; }
+
+/* A field inside of a frame that already looks like one. */
+input.kz-bare, input.kz-bare:focus { padding: 0; border: 0; outline: none; background: transparent; box-shadow: none; }
+
+/* Numbered steps, joined by a line. */
+.kz-steps > li { position: relative; display: flex; gap: 1rem; padding-bottom: 1.25rem; }
+.kz-steps > li:last-child { padding-bottom: 0; }
+.kz-steps > li:not(:last-child)::before { content: ""; position: absolute; top: 2.25rem; bottom: 0.25rem; left: 1rem; width: 2px; margin-left: -1px; border-radius: 1px; background: color-mix(in srgb, var(--color-text-main) 22%, transparent); }
+.kz-step-number { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--color-text-main) 12%, transparent); font-size: 0.875rem; font-weight: 600; }
+.kz-steps.is-small > li { gap: 0.75rem; padding-bottom: 0.875rem; }
+.kz-steps.is-small > li:last-child { padding-bottom: 0; }
+.kz-steps.is-small > li::before { top: 1.625rem; bottom: 0.125rem; left: 0.75rem; }
+.kz-steps.is-small .kz-step-number { width: 1.5rem; height: 1.5rem; font-size: 0.75rem; }
+
+/* MITM: how far it is, and the head of an app. */
+.kz-checks { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+.kz-checks > li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.kz-checks > .is-ok { color: var(--color-text-main); }
+.kz-checks > .is-ok .material-symbols-outlined { color: #2f7a57; }
+.dark .kz-checks > .is-ok .material-symbols-outlined { color: #8fd1ae; }
+.kz-app-head { display: flex; width: 100%; align-items: center; gap: 0.875rem; border-radius: 10px; text-align: left; cursor: pointer; }
+.kz-app-head:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+
+/* Address and key first and side by side, then what the tool uses now. */
+.kz-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.kz-fields > * { order: 3; grid-column: 1 / -1; }
+.kz-fields > .is-half { grid-column: auto; }
+.kz-fields > .is-endpoint { order: 0; grid-column: auto; }
+.kz-fields > .is-key { order: 1; grid-column: auto; }
+.kz-fields > .is-current { order: 2; }
+.kz-fields-title { margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+
+/* A field: its label, then the control with its buttons on one line. */
+.kz-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; }
+.kz-field:has(> button + button) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.kz-field-label { font-size: 0.8125rem; font-weight: 500; color: var(--color-text-main); }
+.kz-field > .kz-field-label { grid-column: 1 / -1; min-width: 0; overflow: hidden; font-size: 0.8125rem; font-weight: 500; color: var(--color-text-main); text-overflow: ellipsis; }
+.kz-field-help { display: block; font-size: 0.75rem; font-weight: 400; color: var(--color-text-muted); }
+.kz-field > .kz-field-label + :last-child { grid-column: 1 / -1; }
+.kz-field.is-current { display: flex; flex-wrap: wrap; gap: 0.125rem 0.5rem; margin-top: -0.375rem; font-size: 0.75rem; color: var(--color-text-muted); }
+p.kz-field { display: block; }
+/* A switch: what it is, and the box beside it. */
+.kz-field.is-inline { grid-template-columns: minmax(0, 1fr) auto; }
+.kz-field.is-inline > .kz-field-label, .kz-field.is-inline > .kz-field-label + :last-child { grid-column: auto; }
+
+/* The button beside a field. */
+.kz-pick { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; height: 2.5rem; padding-inline: 0.875rem; border: 1px solid var(--color-border); border-radius: 14px; background: color-mix(in srgb, var(--color-text-main) 6%, transparent); font-size: 0.8125rem; font-weight: 500; color: var(--color-text-main); white-space: nowrap; cursor: pointer; transition: background-color 0.15s ease; }
+.kz-pick:hover:not(:disabled) { background: color-mix(in srgb, var(--color-text-main) 12%, transparent); }
+.kz-pick:focus-visible, .kz-tool-more > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.kz-pick:disabled { opacity: 0.45; cursor: not-allowed; }
+.kz-code { display: block; min-width: 0; overflow-x: auto; padding: 0.625rem 0.75rem; border-radius: 14px; background: color-mix(in srgb, var(--color-text-main) 6%, transparent); font-family: var(--font-mono, monospace); font-size: 0.75rem; white-space: nowrap; }
+
+/* What can stay closed: further settings and notes. */
+.kz-tool-more { border-radius: 14px; background: color-mix(in srgb, var(--color-text-main) 4%, transparent); }
+.kz-tool-more > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.875rem; border-radius: 14px; font-size: 0.875rem; font-weight: 500; list-style: none; cursor: pointer; user-select: none; }
+.kz-tool-more > summary::-webkit-details-marker { display: none; }
+.kz-tool-more > summary > .material-symbols-outlined { color: var(--color-text-muted); }
+.kz-tool-more-arrow { margin-left: auto; transition: transform 0.15s ease; }
+.kz-tool-more[open] > summary > .kz-tool-more-arrow { transform: rotate(180deg); }
+.kz-tool-more > :not(summary) { padding: 0.25rem 0.875rem 0.875rem; }
+
+/* Apply stays in reach while the settings scroll. */
+.kz-tool-card .kz-actions { position: sticky; z-index: 5; bottom: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 -0.5rem -0.5rem; padding: 0.5rem; border-radius: 14px; background: color-mix(in srgb, var(--color-text-main) 9%, var(--color-bg)); }
+.kz-actions-hint { padding-inline: 0.25rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .kz-tool-more-arrow, .kz-pick { transition: none; } }
+
+/* A newer version of a tool: the colour of what asks for attention. */
+.kz-newer, .kz-newer-text { --kz-newer-color: #9a6b12; }
+.dark .kz-newer, .dark .kz-newer-text { --kz-newer-color: #e3c77a; }
+.kz-newer-text { color: var(--kz-newer-color); }
+.lg-btn.kz-newer {
+  color: var(--kz-newer-color);
+  background: color-mix(in srgb, var(--kz-newer-color) 18%, transparent);
+  border-color: color-mix(in srgb, var(--kz-newer-color) 45%, transparent);
+}
+.lg-btn.kz-newer:hover:not(:disabled) { background: color-mix(in srgb, var(--kz-newer-color) 28%, transparent); }
+
+/* ============================================================
    Endpoint page — endpoint rows as a ruled list with a labelled
    left column; keys as bordered tiles with an inset key field.
    ============================================================ */
@@ -4104,7 +4220,7 @@ button.kz-key-fact:hover { color: var(--color-text-main); }
   padding: 0.625rem 0.75rem;
   border-radius: 18px;
 }
-.kz-header-menu { flex: none; }
+.kz-header-menu, .kz-header-back { flex: none; }
 /* Reserve the scrollbar so the header and the content share both edges. */
 @media (min-width: 1024px) {
   .kz-header-wrap { padding: 0 1rem; }
@@ -4202,6 +4318,8 @@ button.kz-key-fact:hover { color: var(--color-text-main); }
   .kz-header h1 { font-size: 1rem; }
   .kz-header-filter { flex: 0 1 8rem; }
   .kz-header-search { flex: 1 1 9rem; }
+  .kz-header.has-back .kz-header-menu { display: none; }
+  .kz-header.has-back h1 { display: -webkit-box; font-size: 0.9375rem; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .kz-header-title { flex: 1 1 0; }
   .kz-header-actions { gap: 0; }
 
@@ -4401,10 +4519,7 @@ html:not(.dark) .lg-mobile-sidebar .kz-sidebar-label { color: var(--color-text-m
   .kz-account-tools button:has(> .material-symbols-outlined + span) { position: relative; width: auto; padding: 0.3125rem; }
   .kz-account-tools button > .material-symbols-outlined + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* CLI tool settings as one ruled list: label above, plain value below. */
-  .kz-tool-page { gap: 0.625rem; }
-  .kz-tool-title { display: none; } /* the card says the same */
-  .kz-tool-page :has(> .kz-tool-row) { gap: 0; }
+  /* The settings on the MITM page: label above, plain value below. */
   .kz-tool-row { gap: 0; padding: 0.5rem 0; border-top: 1px solid var(--kz-line); }
   .kz-tool-row:first-child { border-top: 0; padding-top: 0; }
   .kz-tool-row > span:first-child, .kz-tool-row > label:first-child { font-size: 0.6875rem; }
@@ -4412,8 +4527,18 @@ html:not(.dark) .lg-mobile-sidebar .kz-sidebar-label { color: var(--color-text-m
   .kz-tool-row.is-inline > span:first-child { font-size: 0.8125rem; color: var(--color-text-main); }
   .kz-tool-row :is(input:not([type="checkbox"]), select, button[aria-haspopup]).lg-inset { height: 1.875rem; min-height: 1.875rem; padding-left: 0; border-color: transparent; border-radius: 0; background-color: transparent; box-shadow: none; font-size: 0.8125rem; }
   .kz-tool-row button.lg-inset:not([aria-haspopup]) { height: 1.75rem; padding-inline: 0.625rem; }
-  .kz-tool-page :is(.flex-wrap, .grid-cols-1):has(> .lg-btn.bg-primary) { display: flex; flex-wrap: nowrap; gap: 0.5rem; }
-  .kz-tool-page :is(.flex-wrap, .grid-cols-1):has(> .lg-btn.bg-primary) > .lg-btn { width: auto; min-width: 0; flex: 1 1 auto; gap: 0.25rem; padding-inline: 0.5rem; border: 1px solid var(--kz-line); font-size: 0.75rem; }
+
+  /* Tool pages: one column, the buttons share a line. */
+  .kz-tool-page { gap: 0.75rem; }
+  .kz-status { flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; }
+  .kz-status-text { flex: 1 1 calc(100% - 3.5rem); }
+  .kz-status-actions { margin-left: 3.25rem; }
+  .kz-facts { flex-direction: column; margin-top: 0.75rem; }
+  .kz-steps > li { gap: 0.75rem; }
+  .kz-fields { grid-template-columns: minmax(0, 1fr); gap: 0.875rem; }
+  .kz-tool-card .kz-actions-hint { order: -1; flex: 1 0 100%; }
+  .kz-tool-card .kz-actions .lg-btn { flex: 1 1 auto; padding-inline: 0.625rem; font-size: 0.8125rem; }
+  .kz-tool-card .kz-actions .lg-btn > .material-symbols-outlined:not(.animate-spin) { display: none; }
 
   /* Media providers: a connection is one line. */
   .kz-media div:has(> .kz-acct) { overflow-x: hidden; }
