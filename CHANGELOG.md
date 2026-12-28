@@ -1,6 +1,24 @@
 # Unreleased
 
+## Features
+- **Odysseus** in CLI Tools: 9FlowGo installs [Odysseus](https://github.com/odysseus-dev/odysseus) with a username and password you choose, and starts, stops, opens, updates and uninstalls it. An update keeps your chats and account, and the former version comes back if the new one does not start. It needs Python 3.11 or later. Already have one? Sign in to it once. Then choose a model and press Apply. It then has all models of 9FlowGo, and new chats start with the chosen one. Reset takes 9FlowGo out again. The password is not stored.
+
+- **Install, update and uninstall in CLI Tools.** Claude Code, Codex, OpenCode, OpenClaw, Factory Droid, Cline, Kilo Code, Amp, Qwen Code, Grok Build, Pi, Oh My Pi, Crush, ForgeCode, Smelt, CodeWhale, jcode, Hermes and Devin, with one button and without administrator rights. What they need, such as Node.js, comes along. The VS Code extensions of Copilot and Continue too, where VS Code is installed. Desktop apps link to their download page. Installing asks first, and Update looks for a newer version before it downloads anything. A newer version is marked in gold on the page of the tool. A tool you installed yourself is never touched. Uninstalling asks whether to remove only the program, or its settings, sign-ins and conversations too, and shows which folders those are.
+- **New pages for each tool in CLI Tools.** Every tool has the same order: install, connect, apply. The header shows its logo, name and a way back. Rarely used settings are folded away, the Apply button stays in view, and the page says what is still missing before you can apply.
+- **CLI Tools** says above its list that the tools can be installed from there. The card can be closed.
+- **Claude Cowork** can use combos you already have. One whose name does not begin with `claude-`, which Claude Desktop asks for, can be copied under such a name.
+- **Coding tools from the terminal**: `9flow-go tools` opens a menu to install, update and remove them, also while 9FlowGo is not running. For scripts: `tools list`, `tools install claude`, `tools update`, `tools remove claude`. The start menu and the terminal menus offer it too.
+- **Where a tool goes** is said before it is installed, and on its page afterwards: the program in 9FlowGo's folder, its settings where its makers keep them.
+- **MITM page** redesigned: the models of Antigravity are grouped by family instead of one long list, and there is a way back.
+- **New logos** for jcode, Crush, OpenClaw and Oh My Pi, as their makers use them now.
+
 ## Fixes
+- **Names are no longer translated**: the tool Continue was called "Lanjutkan" in Indonesian.
+- **Installation hints in CLI Tools** for Oh My Pi, Smelt, CodeWhale and DeepSeek TUI named other projects or packages that no longer exist.
+- **A provider that refuses a request inside its stream**, as TagFlow does for blocked content, is reported with its reason, and the next account or combo member is tried. It counted as an empty success, and the tool kept asking.
+- **Grok Build** no longer ends with "serialization error" with providers that send `null` for token counts.
+- **Reset in CLI Tools** no longer leaves the API key behind in a `.9flow-go.bak` file next to settings that 9FlowGo had made itself.
+- **Amp**: its card said it could use 9FlowGo. It only works with an Amp account.
 - **CLI Tools that did not change after Apply.** The settings went to a file, or in a form, that the tool does not read. Press Apply once more for these:
   - **Hermes Agent on Windows**: its folder is `%LOCALAPPDATA%\hermes`, or the one in `HERMES_HOME`.
   - **Kilo Code**, **ForgeCode**, **Smelt** and **CodeWhale**, on every system.

@@ -35,6 +35,7 @@ Agen koding dan aplikasi AI masing-masing meminta provider, format, dan key send
 - **Berpindah otomatis.** Pakai beberapa akun per provider, dengan jeda terpisah untuk tiap model.
 - **Combo.** Gabungkan beberapa model dalam satu nama: dicoba berurutan, bergiliran, dipilihkan oleh model kecil, atau digabung jawabannya.
 - **Siap untuk 28 alat koding.** Diatur dari dashboard, atau lewat panduan. [Lihat daftarnya](#bisa-dipakai-dengan).
+- **Sekaligus memasangnya.** 19 alat koding dan [Odysseus](https://github.com/odysseus-dev/odysseus) bisa dipasang dengan satu klik atau satu perintah, tanpa menyiapkan Node.js dan tanpa hak administrator. Memperbarui dan menghapusnya juga di tempat yang sama.
 - **Pemakaian dan kuota.** Permintaan, token, perkiraan biaya, peta provider langsung, dan sisa kuota tiap akun.
 - **Token Saver.** Meringkas keluaran alat dan prompt sebelum dikirim.
 - **Prompt Injection.** Beri sebuah model instruksi Anda sendiri dan pakai dengan nama baru, atau tambahkan ke semua permintaan.
@@ -63,9 +64,29 @@ Belum ada di daftar? Tambahkan endpoint apa pun yang kompatibel dengan OpenAI at
 
 ## Bisa dipakai dengan
 
-Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Amp CLI, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, dan Oh My Pi.
+Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Odysseus, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, dan Oh My Pi.
 
-Aplikasi lain yang alamat OpenAI, Anthropic, atau Gemini-nya bisa diatur juga bisa dipakai.
+Aplikasi lain yang alamat OpenAI, Anthropic, atau Gemini-nya bisa diatur juga bisa dipakai. Amp CLI bisa dipasang dari 9FlowGo, tetapi hanya bekerja dengan akun Amp.
+
+<details>
+<summary>Memasang alat dari 9FlowGo</summary>
+
+Buka alatnya di **CLI Tools** lalu tekan **Install**, atau pakai terminal, juga saat 9FlowGo tidak menyala:
+
+```bash
+9flow-go tools                  # memilih dari menu
+9flow-go tools install claude
+9flow-go tools update           # semua yang dipasang 9FlowGo
+9flow-go tools remove claude    # tambahkan --data untuk ikut menghapus pengaturan dan percakapannya
+```
+
+- Programnya diambil dari pembuatnya: npm, rilis GitHub, atau pemasang resmi proyeknya.
+- Programnya disimpan di `~/.9flow-go/tools`, dan perintahnya bisa dipakai di setiap terminal baru. Hermes Agent dan Odysseus punya folder sendiri. Odysseus dipasang dari dashboard dan membutuhkan Python 3.11 atau yang lebih baru.
+- Pengaturan dan percakapan tetap di tempat yang ditentukan tiap alat. Kalau 9FlowGo dihapus beserta datanya, program di foldernya ikut terhapus.
+- Alat yang Anda pasang sendiri tidak pernah disentuh.
+- Berlaku di komputer tempat 9FlowGo berjalan, bukan dari perangkat lain dan bukan di dalam container.
+
+</details>
 
 ## Benchmark
 
@@ -137,6 +158,7 @@ Tidak ada yang perlu diatur lebih dulu. Database dan secret dibuat di `~/.9flow-
 |---|---|
 | Open the dashboard | Membuka dashboard di browser |
 | Terminal menu | Mengatur provider, API key, combo, alat koding, dan setelan tanpa browser |
+| Coding tools | Memasang, memperbarui, atau menghapus Claude Code, Codex, dan lainnya |
 | Hide to the system tray | 9FlowGo tetap berjalan setelah terminal ditutup |
 | Exit | Menghentikan 9FlowGo |
 
@@ -147,7 +169,7 @@ Di server atau sebagai layanan, pakai `9flow-go serve`. Menunya tidak muncul dan
 1. Pilih **Open the dashboard**, atau buka <http://127.0.0.1:20128>, dan masuk dengan kata sandi `123456`. Kata sandi ini hanya diterima dari komputer ini. Gantilah di **Settings**.
 2. Hubungkan provider di **Providers**.
 3. Buat key di **Endpoint & Key**.
-4. Atur alat Anda di **CLI Tools**, atau pakai alamatnya langsung:
+4. Atur alat Anda di **CLI Tools**, yang juga bisa memasangnya, atau pakai alamatnya langsung:
 
 ```bash
 curl http://127.0.0.1:20128/v1/chat/completions \
@@ -212,6 +234,7 @@ Selebihnya diatur di dashboard. Semua variabel dan rute API ada di [referensi te
 | `9flow-go connect <url>` | Mengarahkan alat koding di komputer ini ke server 9FlowGo |
 | `9flow-go reset-password` | Kembali ke kata sandi dashboard pertama |
 | `9flow-go import-9router` | Memindahkan data dari 9Router |
+| `9flow-go tools` | Memasang, memperbarui, atau menghapus alat koding lewat menu, atau dengan `tools install claude`, `tools update`, `tools remove claude` |
 | `9flow-go uninstall` | Menghapus 9FlowGo dari komputer ini |
 | `9flow-go --help` | Semua perintah |
 
