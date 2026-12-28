@@ -391,15 +391,20 @@ func (m *Manager) swap(next, dir string) error {
 	if err := os.RemoveAll(old); err != nil {
 		return inUse(err)
 	}
-	if err := os.Rename(dir, old); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	// Longer for the new one: scanning thousands of files takes its time.
+	if err := rename(dir, old, 5*time.Second); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return inUse(err)
 	}
-	if err := os.Rename(next, dir); err != nil {
+	if err := rename(next, dir, time.Minute); err != nil {
 		_ = os.Rename(old, dir)
 		return err
 	}
 	_ = os.RemoveAll(old)
 	return nil
+}
+
+func rename(from, to string, limit time.Duration) error {
+	return proc.Patiently(limit, func() error { return os.Rename(from, to) })
 }
 
 func inUse(err error) error {
@@ -420,7 +425,7 @@ func (m *Manager) uninstall(ctx context.Context, id string, s spec) error {
 	// Moved first: on Windows a running tool is found out before anything is gone.
 	dir, old := m.app(id), m.app(id)+".old"
 	_ = os.RemoveAll(old)
-	if err := os.Rename(dir, old); err != nil {
+	if err := rename(dir, old, 5*time.Second); err != nil {
 		return inUse(err)
 	}
 	for _, b := range s.bins {
@@ -430,7 +435,7 @@ func (m *Manager) uninstall(ctx context.Context, id string, s spec) error {
 			}
 		}
 	}
-	if err := os.RemoveAll(old); err != nil {
+	if err := proc.Patiently(10*time.Second, func() error { return os.RemoveAll(old) }); err != nil {
 		return err
 	}
 	_ = os.Remove(m.logFile(id))

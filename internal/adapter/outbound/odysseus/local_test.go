@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -369,4 +370,27 @@ func (onlyLocal) RoundTrip(r *http.Request) (*http.Response, error) {
 		return nil, io.EOF
 	}
 	return http.DefaultTransport.RoundTrip(r)
+}
+
+// A Python that is too new is only taken when there is no other.
+func TestPythonThatFits(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a shell script")
+	}
+	real, err := findPythonBelow(context.Background(), tooNew)
+	if err != nil {
+		t.Skip("no other Python here")
+	}
+	dir := t.TempDir()
+	script := "#!/bin/sh\ncase \"$2\" in *'< (3, 15)'*) exit 1 ;; esac\necho " + dir + "/python3\n"
+	if err := os.WriteFile(filepath.Join(dir, "python3"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+":"+filepath.Dir(real))
+	if got, err := findPython(context.Background()); err != nil || strings.HasPrefix(got, dir) {
+		t.Errorf("took %q, %v", got, err)
+	}
+	if got, err := findPythonBelow(context.Background(), 100); err != nil || got != dir+"/python3" {
+		t.Errorf("the newer one was not found: %q, %v", got, err)
+	}
 }

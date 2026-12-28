@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -53,19 +52,15 @@ func (l *Local) UserData() []app.Folder {
 	return out
 }
 
-// patiently repeats what Windows refuses while a program that has just ended,
-// or a virus scanner, still holds a file.
-func patiently(do func() error) error {
-	err := do()
-	for i := 0; i < 50 && err != nil && runtime.GOOS == "windows" && !errors.Is(err, fs.ErrNotExist); i++ {
-		time.Sleep(200 * time.Millisecond)
-		err = do()
-	}
-	return err
-}
+// What Windows still holds for a moment is tried again.
+const patience = 10 * time.Second
 
-func rename(from, to string) error { return patiently(func() error { return os.Rename(from, to) }) }
-func removeAll(path string) error  { return patiently(func() error { return os.RemoveAll(path) }) }
+func rename(from, to string) error {
+	return proc.Patiently(patience, func() error { return os.Rename(from, to) })
+}
+func removeAll(path string) error {
+	return proc.Patiently(patience, func() error { return os.RemoveAll(path) })
+}
 
 func (l *Local) former() string { return l.Dir() + ".old" }
 

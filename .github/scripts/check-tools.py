@@ -72,7 +72,10 @@ def odysseus():
     while out["local"]["job"]["running"]:
         time.sleep(2); out = call("GET", "/api/cli-tools/odysseus-settings")[1]
         if time.time() - t0 > 1500: raise AssertionError("the installation takes too long")
-    if out["local"]["job"].get("error") or not out["connected"]: raise AssertionError(out)
+    if out["local"]["job"].get("error") or not out["connected"]:
+        log = os.path.join(env["DATA_DIR"], "odysseus", "install.log")
+        tail = open(log, encoding="utf-8", errors="replace").read()[-3000:] if os.path.exists(log) else ""
+        raise AssertionError(f"{out['local']['job']}\n{tail}")
     took = time.time() - t0
     assert not do(action="stop")["running"], "it still runs"
     assert do(action="start")["connected"], "the sign-in is lost"

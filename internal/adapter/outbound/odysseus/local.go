@@ -155,7 +155,13 @@ func (l *Local) packages(ctx context.Context, py string, logf *os.File) error {
 	if err := l.run(ctx, logf, "preparing Python", nil, py, "-m", "venv", "venv"); err != nil {
 		return err
 	}
-	return l.run(ctx, logf, "installing the packages", nil, l.python(), "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "--progress-bar", "off", "-r", "requirements.txt")
+	err := l.run(ctx, logf, "installing the packages", nil, l.python(), "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "--progress-bar", "off", "-r", "requirements.txt")
+	if err != nil {
+		if hint := pythonHint(ctx, py); hint != "" {
+			return fmt.Errorf("%s%w", hint, err)
+		}
+	}
+	return err
 }
 
 // setup makes the folders, the database and, once, the admin account.
@@ -241,9 +247,35 @@ func (l *Local) download(ctx context.Context, dir string) error {
 
 // findPython returns a Python 3.11 or later that can make a virtual environment.
 func findPython(ctx context.Context) (string, error) {
+	path, err := findPythonBelow(ctx, tooNew)
+	if err == nil {
+		return path, nil
+	}
+	if newer, err := findPythonBelow(ctx, 100); err == nil {
+		return newer, nil // it may work by now; pythonHint tells if not
+	}
+	return "", err
+}
+
+// tooNew is the first Python 3 for which not all packages of Odysseus were
+// there: with 3.15 pip found no set that fits (tried 29 December 2026).
+const tooNew = 15
+
+// pythonHint explains why the packages may have failed.
+func pythonHint(ctx context.Context, py string) string {
+	cmd := exec.CommandContext(ctx, py, "-c", "import sys; print(sys.version_info.minor)")
+	proc.Hide(cmd)
+	out, _ := cmd.Output()
+	if minor, _ := strconv.Atoi(strings.TrimSpace(string(out))); minor >= tooNew {
+		return fmt.Sprintf("Odysseus may not support Python 3.%d yet. Install Python 3.%d beside it, then try again. ", minor, tooNew-1)
+	}
+	return ""
+}
+
+func findPythonBelow(ctx context.Context, minor int) (string, error) {
 	cands := [][]string{}
 	if runtime.GOOS == "windows" {
-		cands = append(cands, []string{"py", "-3"})
+		cands = append(cands, []string{"py", "-3"}, []string{"py", "-3.14"}, []string{"py", "-3.13"}, []string{"py", "-3.12"}, []string{"py", "-3.11"})
 	}
 	dirs := []string{"", "/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"} // "" is PATH
 	for _, n := range []string{"python3", "python", "python3.14", "python3.13", "python3.12", "python3.11"} {
@@ -267,7 +299,7 @@ func findPython(ctx context.Context) (string, error) {
 			out, err := cmd.Output()
 			return strings.TrimSpace(string(out)), err
 		}
-		path, err := ask("import sys; assert sys.version_info >= (3, 11, 5); print(sys.executable)")
+		path, err := ask(fmt.Sprintf("import sys; assert (3, 11, 5) <= sys.version_info < (3, %d); print(sys.executable)", minor))
 		if err != nil || path == "" {
 			continue
 		}
