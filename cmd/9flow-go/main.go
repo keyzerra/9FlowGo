@@ -41,6 +41,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/mitm"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/modelcatalog"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/oauth"
+	odysseusadapter "github.com/keyzerra/9FlowGo/internal/adapter/outbound/odysseus"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/oidc"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/pxrender"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/quota"
@@ -52,6 +53,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/selfupdate"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/sqlite"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/terminal"
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/toolbox"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/translator"
 	tunneladapter "github.com/keyzerra/9FlowGo/internal/adapter/outbound/tunnel"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/upstream"
@@ -65,6 +67,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/application/migration"
 	"github.com/keyzerra/9FlowGo/internal/application/oauthflow"
+	"github.com/keyzerra/9FlowGo/internal/application/odysseus"
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/application/tokensaver"
 	"github.com/keyzerra/9FlowGo/internal/application/tunnel"
@@ -304,6 +307,7 @@ const helpText = "9FlowGo - High Performance AI Routing Infrastructure\n\n" +
 	"       9flow-go reset-password                 clear the dashboard password (login falls back to INITIAL_PASSWORD / default, sessions revoked)\n" +
 	"       9flow-go connect <server-url> [...]     point local CLI tools at a 9FlowGo server (--help for options)\n" +
 	"       9flow-go show [tool...] [--json]        show the router settings in local CLI tool configs\n" +
+	"       9flow-go tools [install|update|remove TOOL]  install, update or remove coding tools (--help for more)\n" +
 	"       9flow-go menu [--server URL]            the terminal menus of a running 9FlowGo\n" +
 	"       9flow-go xai video --prompt \"...\"       generate a video through the local gateway\n" +
 	"       9flow-go tray                           run the gateway with a system tray icon\n" +
@@ -345,7 +349,7 @@ func main() {
 		case mitm.ServerCommand: // started elevated by the MITM manager
 			os.Exit(mitm.RunServer(cfg.DataDir))
 		case "serve":
-		case "connect", "show", "menu", "xai", "tray", "autostart", "uninstall":
+		case "connect", "show", "menu", "xai", "tray", "autostart", "tools", "uninstall":
 			if err := runCLI(cfg, log, args[0], args[1:]); err != nil && !errors.Is(err, flag.ErrHelp) {
 				fmt.Fprintln(os.Stderr, "error:", err)
 				os.Exit(1)
@@ -614,6 +618,7 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 	defer mcpBridge.Close()
 
 	terminals := &terminal.Manager{}
+	tools := localTools(cfg.DataDir)
 	srv := &httpadapter.Server{
 		Shutdown:     stop,
 		Chat:         chat,
@@ -645,6 +650,9 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 				}
 				return 0
 			}},
+		Toolbox: tools,
+		Odysseus: &odysseus.Service{Local: localOdysseus(cfg.DataDir), Remote: odysseusadapter.New(), Clock: clk, DefaultKey: firstActiveKey(a.keys, clk),
+			Store: odysseusadapter.FileStore{Path: filepath.Join(cfg.DataDir, "odysseus-session"), Secret: jwtSecret}},
 		ProxyPools: &management.ProxyPoolService{Deployer: &relaydeploy.Deployer{}, Repo: a.pools, Connections: a.conns, Settings: a.settings,
 			Tester: upstream.ProxyTester{}, Clock: clk},
 		Combos: &management.ComboService{Repo: a.combos, Planner: planner, Sticky: chat.Sticky(), Clock: clk,
@@ -742,6 +750,39 @@ func homeRelative(p string) string {
 		}
 	}
 	return p
+}
+
+func inContainer() bool {
+	_, err := os.Stat("/.dockerenv")
+	return err == nil
+}
+
+// localTools installs the coding tools. Their folder joins our PATH, last, so
+// that the status, Devin's provider and the Terminal page find them at once.
+func localTools(dataDir string) httpadapter.Toolbox {
+	home, err := os.UserHomeDir()
+	if err != nil || inContainer() {
+		return nil
+	}
+	m := toolbox.New(home, filepath.Join(dataDir, "tools"))
+	if dirs := filepath.SplitList(os.Getenv("PATH")); !slices.Contains(dirs, m.BinDir) {
+		_ = os.Setenv("PATH", strings.Join(append(dirs, m.BinDir), string(os.PathListSeparator)))
+	}
+	return m
+}
+
+// localOdysseus installs and runs Odysseus next to 9FlowGo. In a container it
+// would be gone with the container, so there it is left to its own image.
+func localOdysseus(dataDir string) odysseus.Local {
+	home, err := os.UserHomeDir()
+	if err != nil || inContainer() {
+		return nil
+	}
+	l := &odysseusadapter.Local{Home: home, Data: filepath.Join(dataDir, "odysseus")}
+	if err := l.Recover(); err != nil {
+		slog.Warn("an update of Odysseus was cut off and could not be undone", "error", err)
+	}
+	return l
 }
 
 // cliEnv resolves where CLI tools keep their configs (the server user's home).

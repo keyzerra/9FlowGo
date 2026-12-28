@@ -14,6 +14,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/adapter/inbound/tray"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/configfs"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/sqlite"
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/toolbox"
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 )
 
@@ -66,12 +67,30 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 				return u.gone, err
 			}
 		}
-		err = cli.Menu(ui, c, svc, "exit", tray.OpenBrowser, uninstall)
+		err = cli.Menu(ui, c, svc, terminalTools(cfg.DataDir), "exit", tray.OpenBrowser, uninstall)
 		var gone *cli.Gone
 		if errors.As(err, &gone) {
 			return gone.Err
 		}
 		return err
+	case "tools":
+		box := terminalTools(cfg.DataDir)
+		if box == nil {
+			return errors.New("tools cannot be installed in a container: they would be gone with it")
+		}
+		if len(args) > 0 || !cli.Interactive() {
+			return cli.Tools(args, box, svc, os.Stdin, os.Stdout, cli.Interactive())
+		}
+		ui := cli.NewUI()
+		stop := make(chan os.Signal, 1) // Ctrl+C during an installation
+		signal.Notify(stop, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+		go func() {
+			<-stop
+			ui.Restore()
+			fmt.Println()
+			os.Exit(130)
+		}()
+		return cli.ToolsMenu(ui, box, svc, "exit")
 	case "uninstall":
 		return runUninstall(cfg, svc, args)
 	case "":
@@ -109,4 +128,11 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 		}
 	}
 	return nil
+}
+
+// terminalTools installs the coding tools from the terminal, into the same
+// place as the dashboard does.
+func terminalTools(dataDir string) *toolbox.Manager {
+	m, _ := localTools(dataDir).(*toolbox.Manager)
+	return m
 }

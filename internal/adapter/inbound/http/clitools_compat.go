@@ -139,6 +139,12 @@ func (s *Server) registerCLIToolsCompat(mux *http.ServeMux) {
 			}
 			out[name] = st
 		}
+		if s.Odysseus != nil {
+			if st, err := s.Odysseus.Status(r.Context()); err == nil {
+				st.Local = nil // the card asks for it itself
+				out["odysseus"] = st
+			}
+		}
 		writeJSON(w, http.StatusOK, out)
 	})
 }

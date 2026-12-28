@@ -21,6 +21,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/proc"
 )
 
 // Extras are the optional compression extras and the packages that mark them.
@@ -252,7 +254,7 @@ func (m *Manager) readPID() int {
 // ManagedPID returns the recorded PID if that process is alive.
 func (m *Manager) ManagedPID() int {
 	pid := m.readPID()
-	if pid > 0 && pidAlive(pid) {
+	if pid > 0 && proc.Alive(pid) {
 		return pid
 	}
 	return 0
@@ -302,7 +304,7 @@ func (m *Manager) start(port int, codeAware, kompress bool) (map[string]any, err
 	}
 	cmd := exec.Command(bin, args...)
 	cmd.Stdout, cmd.Stderr = logf, logf
-	detach(cmd)
+	proc.Detach(cmd)
 	if err := cmd.Start(); err != nil {
 		logf.Close()
 		return nil, coded("SPAWN_FAILED", "Failed to spawn headroom proxy: %v", err)
@@ -335,14 +337,14 @@ func (m *Manager) stop(wait bool) map[string]any {
 	}
 	p, err := os.FindProcess(pid)
 	if err == nil {
-		_ = terminate(p)
+		_ = proc.Terminate(p)
 		kill := func() {
-			if pidAlive(pid) {
+			if proc.Alive(pid) {
 				_ = p.Kill()
 			}
 		}
 		if wait {
-			for i := 0; i < 30 && pidAlive(pid); i++ {
+			for i := 0; i < 30 && proc.Alive(pid); i++ {
 				time.Sleep(100 * time.Millisecond)
 			}
 			kill()

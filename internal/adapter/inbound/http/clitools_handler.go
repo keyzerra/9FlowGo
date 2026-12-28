@@ -13,6 +13,8 @@ func (s *Server) registerCLITools(mux *http.ServeMux) {
 		writeJSON(w, http.StatusOK, svc.All())
 	})
 	s.registerCLIToolsCompat(mux)
+	s.registerOdysseus(mux)
+	s.registerToolbox(mux)
 	mux.HandleFunc("GET /api/cli-tools/codex-profiles", func(w http.ResponseWriter, r *http.Request) {
 		ps, err := svc.CodexProfiles()
 		respondValue(w, http.StatusOK, ps, err, func(ps []clitools.CodexProfile) any { return map[string]any{"profiles": ps} })

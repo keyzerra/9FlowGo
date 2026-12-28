@@ -467,15 +467,28 @@ func (u *UI) say(color, mark, format string, args ...any) {
 // Busy shows that something takes a moment, until the returned function is
 // called. It stays long enough to be read.
 func (u *UI) Busy(format string, args ...any) (done func()) {
-	text := clean(fmt.Sprintf(format, args...))
+	text := fmt.Sprintf(format, args...)
+	return u.BusyWith(func() string { return text })
+}
+
+// BusyWith is Busy with a text that changes. Without a terminal only the first
+// one is written.
+func (u *UI) BusyWith(now func() string) (done func()) {
 	if !u.tty {
-		fmt.Fprintln(u.out, text)
+		fmt.Fprintln(u.out, clean(now()))
 		return func() {}
 	}
+	text, read := "", time.Time{}
 	u.stage()
 	fmt.Fprint(u.out, "\x1b[?25l")
 	since := time.Now()
 	u.play(u.page(func(age time.Duration) []string {
+		if time.Since(read) > 200*time.Millisecond {
+			text, read = clean(now()), time.Now()
+			if width, _ := u.size(); width > 24 {
+				text = cut(text, width-14)
+			}
+		}
 		l := spinner(age) + " " + sheen(text, "", age, 1800*time.Millisecond)
 		if s := int(time.Since(since).Seconds()); s >= 3 && !calm() {
 			l += dim + fmt.Sprintf("  %d s", s) + reset

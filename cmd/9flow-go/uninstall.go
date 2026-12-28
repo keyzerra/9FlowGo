@@ -14,6 +14,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/adapter/inbound/cli"
 	"github.com/keyzerra/9FlowGo/internal/adapter/inbound/tray"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/mitm"
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/toolbox"
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 )
 
@@ -36,7 +37,8 @@ type uninstaller struct {
 	port                     string
 	tools                    []usedTool
 	auto                     *tray.Autostart
-	other9Router             bool // an installed 9Router may be who the tools use
+	installed                *toolbox.Manager // the coding tools 9FlowGo installed
+	other9Router             bool             // an installed 9Router may be who the tools use
 
 	yes, deleteData bool
 
@@ -82,7 +84,8 @@ func newUninstaller(cfg config, ui *cli.UI, svc *clitools.Service) (*uninstaller
 	if err != nil {
 		return nil, err
 	}
-	u := &uninstaller{ui: ui, exe: exe, dataDir: cfg.DataDir, defaultDir: filepath.Join(home, ".9flow-go")}
+	u := &uninstaller{ui: ui, exe: exe, dataDir: cfg.DataDir, defaultDir: filepath.Join(home, ".9flow-go"),
+		installed: toolbox.New(home, filepath.Join(cfg.DataDir, "tools"))}
 	if r, ok := readRunFile(cfg.DataDir); ok && isOurs(localURL(r.Addr)) {
 		u.running = &r
 		u.stop = func() error { return stopRunning(r) }
@@ -251,6 +254,19 @@ func (u *uninstaller) questionsAndWork() error {
 	if cert {
 		steps = append(steps, step{"Remove the certificate", func() error { return u.removeCert(password) }})
 	}
+	if deleteData && u.toolsStay() {
+		steps = append(steps, step{"Remove the tools it installed", func() error {
+			if err := u.unlessFailed(); err != nil {
+				return err
+			}
+			list := strings.Join(u.installed.Starters(), ", ")
+			if err := u.installed.RemoveAll(); err != nil {
+				return u.fail("The tools 9FlowGo installed: %v", err)
+			}
+			u.ok("Removed the tools 9FlowGo installed: %s", list)
+			return nil
+		}})
+	}
 	if deleteData {
 		steps = append(steps, step{"Delete your data", func() error {
 			if err := u.unlessFailed(); err != nil {
@@ -369,7 +385,11 @@ func (u *uninstaller) removeProgram() error {
 		return err
 	}
 	dir := filepath.Dir(u.exe)
-	if err := cleanPath(dir); err != nil {
+	if u.toolsStay() && sameDir(dir, u.installed.BinDir) {
+		u.said = append(u.said, func() {
+			u.ui.Print("  These tools stay, and need %s and %s: %s", dir, u.installed.Root, strings.Join(u.installed.Starters(), ", "))
+		})
+	} else if err := cleanPath(dir); err != nil {
 		u.said = append(u.said, func() { u.ui.Warn("%s is still in your PATH: %v", dir, err) })
 	}
 	if err := removeProgram(u.exe); err != nil {
@@ -452,4 +472,15 @@ func withoutMark(text, dir string) (_ string, ok bool) {
 		return strings.Join(append(append([]string{}, lines[:from]...), lines[i+2:]...), "\n"), true
 	}
 	return text, false
+}
+
+// toolsStay reports coding tools that 9FlowGo installed and that are still there.
+func (u *uninstaller) toolsStay() bool {
+	return u.installed != nil && len(u.installed.Starters()) > 0
+}
+
+func sameDir(a, b string) bool {
+	x, errX := os.Stat(a)
+	y, errY := os.Stat(b)
+	return errX == nil && errY == nil && os.SameFile(x, y)
 }

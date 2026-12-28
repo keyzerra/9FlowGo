@@ -81,6 +81,20 @@ func ErrorObject(name string) bool {
 // DashboardTool reports whether name has a {name}-settings route.
 func DashboardTool(name string) bool { _, ok := dashTools[name]; return ok }
 
+// TakeOut removes our address and key from the settings of a tool that is
+// about to go, as Reset does.
+func (s *Service) TakeOut(name string) error {
+	if !DashboardTool(name) {
+		return nil
+	}
+	st, err := s.DashboardStatus(name)
+	if err != nil || st["has9Router"] != true {
+		return nil
+	}
+	_, err = s.DashboardReset(name, "")
+	return err
+}
+
 // DashboardTools lists the tools of the batch status, sorted.
 func DashboardTools() []string {
 	out := make([]string, 0, len(dashTools))
