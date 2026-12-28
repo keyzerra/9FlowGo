@@ -2,7 +2,7 @@
 
 ## Otomatis
 
-`.github/workflows/check.yml` membangun 9FlowGo dan memakainya seperti pengguna baru di Linux, macOS, dan Windows, masing-masing
+`.github/workflows/check.yml` membangun 9FlowGo dan memakainya seperti pengguna baru di Linux dan Windows (macOS hanya bila diminta lewat tombol Run workflow, karena sering mengantre), masing-masing
 pada prosesor biasa dan ARM. Rilis sementara hanya mencakup Linux dan Windows (`macos: false` di `release.yml`), karena
 GitHub belum punya Mac yang kosong. Alurnya berjalan setiap ada perubahan di `main`, untuk pull request, dan sebelum setiap rilis.
 Bisa juga dijalankan sendiri dari halaman *Actions → Check → Run workflow*.
