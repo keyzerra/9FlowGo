@@ -6,6 +6,7 @@ import { useNotificationStore } from "@/store/notificationStore";
 import useWelcomeStore from "@/store/welcomeStore";
 import Sidebar from "../Sidebar";
 import Header from "../Header";
+import Tour from "../Tour";
 
 function getToastStyle(type) {
   if (type === "success") {
@@ -121,6 +122,7 @@ export default function DashboardLayout({ children }) {
           <div className={`${isChat ? "flex-1 w-full h-full flex flex-col" : "max-w-7xl mx-auto"}`}>{children}</div>
         </div>
       </main>
+      <Tour />
     </div>
   );
 }
