@@ -16,11 +16,6 @@ import (
 // read and reset here (legacy.go has their names), but edits are scoped: only the keys
 // the router owns change, the rest of the user's file is preserved.
 
-func noV1(base string) string {
-	base = strings.TrimRight(base, "/")
-	return strings.TrimSuffix(base, "/v1")
-}
-
 func firstModel(p Params) (string, error) {
 	ms := models(p)
 	if len(ms) == 0 {
@@ -158,9 +153,11 @@ var clineTool = tool{
 		}
 		o.set("actModeApiProvider", "openai")
 		o.set("planModeApiProvider", "openai")
-		o.set("openAiBaseUrl", noV1(p.BaseURL)) // Cline wants the base without /v1
+		// The original leaves /v1 out; Cline uses the address as it is now.
+		o.set("openAiBaseUrl", withV1(p.BaseURL))
 		o.set("openAiModelId", m)
 		o.set("planModeOpenAiModelId", m)
+		o.set("actModeOpenAiModelId", m)
 		return nil
 	}),
 	reset: jsonEdit(func(o *object) error {
@@ -168,6 +165,7 @@ var clineTool = tool{
 			o.del("openAiBaseUrl")
 			o.del("openAiModelId")
 			o.del("planModeOpenAiModelId")
+			o.del("actModeOpenAiModelId")
 			o.set("actModeApiProvider", "cline")
 			o.set("planModeApiProvider", "cline")
 		}
@@ -187,58 +185,7 @@ var clineTool = tool{
 			return nil
 		}),
 		reset: jsonEdit(func(o *object) error { o.del("openAiApiKey"); return nil }),
-	}},
-}
-
-// ---------------- Kilo Code: ~/.local/share/kilo/auth.json (+ VS Code) ----------------
-
-var kiloTool = tool{
-	id: "kilo", name: "Kilo Code", binary: "kilo",
-	path: func(e Env) string { return filepath.Join(e.Home, ".local", "share", "kilo", "auth.json") },
-	status: jsonStatus(func(o *object, st *Status) {
-		e := o.child("openai-compatible", false)
-		if e == nil {
-			e = o.child(ProviderKey, false)
-		}
-		if e != nil {
-			st.BaseURL = firstNonEmpty(e.str("baseUrl"), e.str("baseURL"))
-			st.Model, st.KeyHint = e.str("model"), mask(e.str("apiKey"))
-			st.Configured = ownURL(st.BaseURL)
-		}
-	}),
-	apply: jsonApply(func(o *object, p Params) error {
-		m, err := firstModel(p)
-		if err != nil {
-			return err
-		}
-		e := newObject()
-		e.set("type", "api-key")
-		e.set("apiKey", p.APIKey)
-		e.set("baseUrl", withV1(p.BaseURL))
-		e.set("model", m)
-		o.set("openai-compatible", e)
-		return nil
-	}),
-	reset: jsonEdit(func(o *object) error { o.del("openai-compatible"); o.del(ProviderKey); return nil }),
-	side: []sideFile{{
-		path:     func(e Env) string { return filepath.Join(e.vscodeUser(), "settings.json") },
-		optional: true, inDir: true,
-		apply: jsonApply(func(o *object, p Params) error {
-			c := newObject()
-			c.set("name", DisplayName)
-			c.set("baseURL", withV1(p.BaseURL))
-			c.set("apiKey", p.APIKey)
-			o.set("kilocode.customProvider", c)
-			m, _ := firstModel(p)
-			o.set("kilocode.defaultModel", m)
-			return nil
-		}),
-		reset: jsonEdit(func(o *object) error {
-			o.del("kilocode.customProvider")
-			o.del("kilocode.defaultModel")
-			return nil
-		}),
-	}},
+	}, clineProviders},
 }
 
 // ---------------- OpenClaw: ~/.openclaw/openclaw.json ----------------
@@ -372,7 +319,7 @@ var openclawTool = tool{
 	}),
 }
 
-// ---------------- Hermes: ~/.hermes/config.yaml + .env ----------------
+// ---------------- Hermes: config.yaml + .env in its home folder ----------------
 
 var (
 	yamlModelBlock = regexp.MustCompile(`(?m)^model:[ \t]*\r?\n((?:[ \t]+.*\r?\n?|[ \t]*\r?\n)*)`)
@@ -425,6 +372,17 @@ func yamlUpsert(doc string, block *regexp.Regexp, scalar *regexp.Regexp, repl st
 // whatever its endpoint (it may be a tunnel).
 func hermesOurs(body string) bool { return yamlField(body, "provider") == "custom" }
 
+func resetHermes(b []byte) ([]byte, error) {
+	doc := string(b)
+	if m := yamlModelBlock.FindStringSubmatch(doc); m != nil && hermesOurs(m[1]) {
+		doc = strings.Replace(doc, m[0], "", 1)
+	}
+	if m := yamlDelegation.FindStringSubmatch(doc); m != nil && hermesOurs(m[1]) {
+		doc = strings.Replace(doc, m[0], "", 1)
+	}
+	return []byte(strings.TrimLeft(resetHermesExtras(doc), "\n")), nil
+}
+
 var hermesTool = tool{
 	id: "hermes", name: "Hermes Agent", binary: "hermes", ownKey: true,
 	path: func(e Env) string { return filepath.Join(e.hermesHome(), "config.yaml") },
@@ -455,16 +413,8 @@ var hermesTool = tool{
 		doc, err = applyHermesExtras(doc, p)
 		return []byte(doc), err
 	},
-	reset: func(b []byte) ([]byte, error) {
-		doc := string(b)
-		if m := yamlModelBlock.FindStringSubmatch(doc); m != nil && hermesOurs(m[1]) {
-			doc = strings.Replace(doc, m[0], "", 1)
-		}
-		if m := yamlDelegation.FindStringSubmatch(doc); m != nil && hermesOurs(m[1]) {
-			doc = strings.Replace(doc, m[0], "", 1)
-		}
-		return []byte(strings.TrimLeft(resetHermesExtras(doc), "\n")), nil
-	},
+	reset: resetHermes,
+	dead:  hermesDead,
 	side: []sideFile{{
 		path:   func(e Env) string { return filepath.Join(e.hermesHome(), ".env") },
 		status: func(b []byte, st *Status) { st.KeyHint = mask(envGet(b, hermesKeyEnv)) },
@@ -600,39 +550,6 @@ func mcpEntries(in []MCPServer) ([]any, error) {
 
 // ---------------- TOML-table tools ----------------
 
-func tomlOpenAITool(id, name, binary, dir, header string) tool {
-	return tool{
-		id: id, name: name, binary: binary, removeEmpty: true,
-		path: func(e Env) string { return filepath.Join(e.Home, dir, "config.toml") },
-		status: func(b []byte, st *Status) error {
-			if kv, ok := tomlTable(b, "openai"); ok {
-				st.BaseURL, st.Model, st.KeyHint = kv["base_url"], kv["model"], mask(kv["api_key"])
-			}
-			st.Configured = strings.Contains(string(b), "managed by "+DisplayName) || strings.Contains(string(b), "localhost:20128")
-			return nil
-		},
-		apply: func(b []byte, p Params) ([]byte, error) {
-			m := firstNonEmpty(strings.TrimSpace(p.Model), "provider/model-id")
-			out := tomlPutTable(b, "openai", [][2]string{{"base_url", withV1(p.BaseURL)}, {"api_key", p.APIKey}, {"model", m}})
-			if header != "" && !strings.Contains(string(out), header) {
-				out = append([]byte(header+"\n\n"), out...)
-			}
-			return out, nil
-		},
-		reset: func(b []byte) ([]byte, error) {
-			out := tomlDropTable(b, "openai", false)
-			if header != "" {
-				out = []byte(strings.Replace(string(out), header+"\n\n", "", 1))
-				out = []byte(strings.Replace(string(out), header+"\n", "", 1))
-			}
-			return out, nil
-		},
-	}
-}
-
-var forgeTool = tomlOpenAITool("forge", "ForgeCode", "forge", ".forge", "# Forge config — managed by "+DisplayName)
-var codewhaleTool = tomlOpenAITool("codewhale", "CodeWhale", "codewhale", ".codewhale", "# CodeWhale config — managed by "+DisplayName)
-
 var deepseekTool = tool{
 	id: "deepseek-tui", name: "DeepSeek TUI", binary: "deepseek",
 	path: func(e Env) string { return filepath.Join(e.Home, ".deepseek", "config.toml") },
@@ -703,7 +620,7 @@ var jcodeTool = tool{
 	},
 	reset: func(b []byte) ([]byte, error) { return tomlDropTable(b, "providers."+ProviderKey, false), nil },
 	side: []sideFile{{
-		path:    func(e Env) string { return filepath.Join(e.config(), "jcode", jcodeEnvFile) },
+		path:    func(e Env) string { return filepath.Join(e.appConfig(), "jcode", jcodeEnvFile) },
 		oldPath: func(e Env) string { return filepath.Join(e.config(), "jcode", jcodeOldFile) },
 		status: func(b []byte, st *Status) {
 			st.KeyHint = mask(firstNonEmpty(envGet(b, jcodeKeyEnv), envGet(b, jcodeOldKeyEnv)))
@@ -713,6 +630,13 @@ var jcodeTool = tool{
 		},
 		reset: func(b []byte) ([]byte, error) { return envDel(envDel(b, jcodeKeyEnv), jcodeOldKeyEnv), nil },
 	}},
+	// Earlier versions wrote it to ~/.config on every system.
+	dead: []deadFile{{path: func(e Env) string {
+		if e.appConfig() == e.config() {
+			return ""
+		}
+		return filepath.Join(e.config(), "jcode", jcodeEnvFile)
+	}, clean: func(b []byte) []byte { return envDel(b, jcodeKeyEnv) }}},
 }
 
 // Grok Build: [model.9flowgo] slot + [models] default, remembering the
@@ -871,33 +795,6 @@ var ompTool = tool{
 	},
 	reset:       func(b []byte) ([]byte, error) { return joinLines(ompStrip(splitLines(b))), nil },
 	removeEmpty: true, empty: "providers:",
-}
-
-// ---------------- Smelt: ~/.smelt/config.json ----------------
-
-var smeltTool = tool{
-	id: "smelt", name: "Smelt", binary: "smelt",
-	path: func(e Env) string { return filepath.Join(e.Home, ".smelt", "config.json") },
-	status: jsonStatus(func(o *object, st *Status) {
-		st.Configured = o.str("_managedBy") == ProviderKey || strings.Contains(o.str("baseUrl"), "20128")
-		if st.Configured {
-			st.BaseURL, st.Model, st.KeyHint = o.str("baseUrl"), o.str("model"), mask(o.str("apiKey"))
-		}
-	}),
-	apply: jsonApply(func(o *object, p Params) error {
-		o.set("baseUrl", withV1(p.BaseURL))
-		o.set("apiKey", p.APIKey)
-		o.set("model", firstNonEmpty(strings.TrimSpace(p.Model), o.str("model"), "provider/model-id"))
-		o.set("_managedBy", ProviderKey)
-		return nil
-	}),
-	reset: jsonEdit(func(o *object) error {
-		for _, k := range []string{"baseUrl", "apiKey", "model", "_managedBy"} {
-			o.del(k)
-		}
-		return nil
-	}),
-	removeEmpty: true, empty: "{}",
 }
 
 // ---------------- GitHub Copilot (VS Code BYOK chatLanguageModels.json) ----------------

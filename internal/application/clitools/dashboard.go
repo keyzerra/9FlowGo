@@ -144,6 +144,10 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	if name == "jcode" {
 		installed = installed || s.dirExists(filepath.Join(s.Env.Home, ".jcode"))
 	}
+	if name == "kilo" {
+		_, ok, _ := s.Files.Read(kiloAuthPath(s.Env))
+		installed = installed || ok
+	}
 	if name == "omp" {
 		_, ok, _ := s.Files.Read(filepath.Join(s.Env.Home, ".omp", "agent", "agent.db"))
 		installed = installed || ok
@@ -238,13 +242,13 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	case "kilo":
 		// Key names only: the file holds other providers' secrets.
 		names := []string{}
-		if m, ok := raw.(map[string]any); ok {
+		if m, ok := at(raw, "provider").(map[string]any); ok {
 			for k := range m {
 				names = append(names, k)
 			}
 			sort.Strings(names)
 		}
-		out["settings"] = map[string]any{"auth": names}
+		out["settings"] = map[string]any{"auth": names, "model": orNull(st.Model)}
 	case "deepseek-tui":
 		out["settings"] = map[string]any{"providers.openai": summary}
 	case "grok-build":
@@ -262,6 +266,8 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 		out["config"] = map[string]any{"providers": provs}
 	case "forge", "codewhale":
 		out["config"] = map[string]any{"openai": summary}
+	case "smelt":
+		out["config"] = map[string]any{"baseUrl": orNull(st.BaseURL), "model": orNull(st.Model)}
 	case "omp":
 		delete(out, "config")
 	case "copilot":

@@ -15,7 +15,8 @@ func responsesUsage(u map[string]any) usage.TokenUsage {
 	if u == nil {
 		return usage.TokenUsage{}
 	}
-	t := usage.TokenUsage{Prompt: asInt(u["input_tokens"]), Completion: asInt(u["output_tokens"])}
+	t := usage.TokenUsage{Prompt: asInt(u["input_tokens"]), Completion: asInt(u["output_tokens"]),
+		Reasoning: asInt(asMap(u["output_tokens_details"])["reasoning_tokens"])}
 	if d := asMap(u["input_tokens_details"]); d != nil {
 		t.CacheRead = asInt(d["cached_tokens"])
 		t.Prompt -= t.CacheRead
@@ -30,7 +31,8 @@ func responsesUsageObject(u usage.TokenUsage) map[string]any {
 	in := u.Prompt + u.CacheRead + u.CacheWrite
 	return map[string]any{
 		"input_tokens": in, "output_tokens": u.Completion, "total_tokens": in + u.Completion,
-		"input_tokens_details": map[string]any{"cached_tokens": u.CacheRead},
+		"input_tokens_details":  map[string]any{"cached_tokens": u.CacheRead},
+		"output_tokens_details": map[string]any{"reasoning_tokens": u.Reasoning},
 	}
 }
 
@@ -69,6 +71,17 @@ func responsesToOpenAIRequest(model string, body map[string]any, stream bool) ma
 		return nil
 	}
 
+	tools := responsesTools(body)
+	// Reasoning goes with the assistant's next words or call: some models
+	// refuse a history without it.
+	thought := ""
+	think := func(m map[string]any) {
+		if thought != "" && m["reasoning_content"] == nil {
+			m["reasoning_content"] = thought
+		}
+		thought = ""
+	}
+
 	switch in := body["input"].(type) {
 	case string:
 		messages = append(messages, map[string]any{"role": "user", "content": in})
@@ -77,15 +90,36 @@ func responsesToOpenAIRequest(model string, body map[string]any, stream bool) ma
 			item := asMap(raw)
 			typ := asString(item["type"])
 			switch {
-			case typ == "function_call":
+			case typ == "reasoning":
+				for _, k := range []string{"summary", "content"} {
+					var texts []string
+					for _, p := range asSlice(item[k]) {
+						if t := asString(asMap(p)["text"]); t != "" {
+							texts = append(texts, t)
+						}
+					}
+					if len(texts) > 0 {
+						thought = strings.TrimPrefix(thought+"\n"+strings.Join(texts, "\n"), "\n")
+						break
+					}
+				}
+			case typ == "function_call" || typ == "custom_tool_call":
+				args := asString(item["arguments"])
+				if typ == "custom_tool_call" {
+					b, _ := json.Marshal(map[string]any{"input": asString(item["input"])})
+					args = string(b)
+				}
 				tc := map[string]any{"id": firstNonEmptyStr(asString(item["call_id"]), asString(item["id"])), "type": "function",
-					"function": map[string]any{"name": asString(item["name"]), "arguments": asString(item["arguments"])}}
-				if a := lastAssistant(); a != nil {
+					"function": map[string]any{"name": tools.alias(asString(item["namespace"]), asString(item["name"])), "arguments": args}}
+				a := lastAssistant()
+				if a != nil {
 					a["tool_calls"] = append(asSlice(a["tool_calls"]), tc)
 				} else {
-					messages = append(messages, map[string]any{"role": "assistant", "content": nil, "tool_calls": []any{tc}})
+					a = map[string]any{"role": "assistant", "content": nil, "tool_calls": []any{tc}}
+					messages = append(messages, a)
 				}
-			case typ == "function_call_output":
+				think(a)
+			case typ == "function_call_output" || typ == "custom_tool_call_output":
 				output := item["output"]
 				s, ok := output.(string)
 				if !ok {
@@ -99,9 +133,14 @@ func responsesToOpenAIRequest(model string, body map[string]any, stream bool) ma
 					role = "system"
 				}
 				content := responsesContentToOpenAI(item["content"], role)
-				messages = append(messages, map[string]any{"role": role, "content": content})
+				m := map[string]any{"role": role, "content": content}
+				if role == "assistant" {
+					think(m)
+				}
+				thought = ""
+				messages = append(messages, m)
 			}
-			// reasoning items and server-side tool results have no Chat equivalent.
+			// Server-side tool results have no Chat equivalent.
 		}
 	}
 	if messages == nil {
@@ -109,32 +148,15 @@ func responsesToOpenAIRequest(model string, body map[string]any, stream bool) ma
 	}
 	out["messages"] = messages
 
-	if tools := asSlice(body["tools"]); len(tools) > 0 {
-		var ot []any
-		for _, tRaw := range tools {
-			t := asMap(tRaw)
-			if asString(t["type"]) != "function" {
-				continue
-			}
-			fn := map[string]any{"name": asString(t["name"]), "parameters": t["parameters"]}
-			if d := asString(t["description"]); d != "" {
-				fn["description"] = d
-			}
-			if t["strict"] != nil {
-				fn["strict"] = t["strict"]
-			}
-			ot = append(ot, map[string]any{"type": "function", "function": fn})
-		}
-		if len(ot) > 0 {
-			out["tools"] = ot
-		}
+	if fns := tools.functions(); len(fns) > 0 {
+		out["tools"] = fns
 	}
 	switch tc := body["tool_choice"].(type) {
 	case string:
 		out["tool_choice"] = tc
 	case map[string]any:
 		if name := asString(tc["name"]); name != "" {
-			out["tool_choice"] = map[string]any{"type": "function", "function": map[string]any{"name": name}}
+			out["tool_choice"] = map[string]any{"type": "function", "function": map[string]any{"name": tools.alias(asString(tc["namespace"]), name)}}
 		}
 	}
 	return out
@@ -336,6 +358,10 @@ func openAIToResponsesResponse(v map[string]any, model string) map[string]any {
 		if asString(ch["finish_reason"]) == "length" {
 			status, incomplete = "incomplete", map[string]any{"reason": "max_output_tokens"}
 		}
+		if t := asString(msg["reasoning_content"]); t != "" {
+			output = append(output, map[string]any{"type": "reasoning", "id": "rs_" + id[5:],
+				"summary": []any{map[string]any{"type": "summary_text", "text": t}}})
+		}
 		if t := textOf(msg["content"]); t != "" {
 			output = append(output, map[string]any{"type": "message", "id": "msg_" + id[5:], "role": "assistant", "status": "completed",
 				"content": []any{map[string]any{"type": "output_text", "text": t, "annotations": []any{}}}})
@@ -452,11 +478,17 @@ type openAIToResponsesStream struct {
 	msgOpen  bool
 	msgIndex int
 	msgText  strings.Builder
+	// open reasoning item
+	thinkOpen  bool
+	thinkIndex int
+	thinkID    string
+	thinkText  strings.Builder
 	// open function calls by OpenAI tool index
 	calls  map[int64]*respCall
 	order  []int64
 	finish string
 	u      usage.TokenUsage
+	tools  *respTools // of the request, when some need their name back
 }
 
 type respCall struct {
@@ -503,7 +535,7 @@ func (s *openAIToResponsesStream) start() []byte {
 }
 
 func (s *openAIToResponsesStream) nextIndex() int {
-	return len(s.output) + boolToInt(s.msgOpen) + len(s.order)
+	return len(s.output) + boolToInt(s.msgOpen) + boolToInt(s.thinkOpen) + len(s.order)
 }
 
 func (s *openAIToResponsesStream) closeMessage() []byte {
@@ -522,12 +554,60 @@ func (s *openAIToResponsesStream) closeMessage() []byte {
 	return out
 }
 
+// think writes a piece of the model's reasoning as a summary, which is how
+// Responses clients such as Codex show it.
+func (s *openAIToResponsesStream) think(t string) (out []byte) {
+	if !s.thinkOpen {
+		out = append(s.closeMessage(), s.closeCalls()...)
+		s.thinkOpen, s.thinkIndex = true, s.nextIndex()
+		s.thinkID = "rs_" + itoaInt(s.thinkIndex) + "_" + s.id[5:]
+		s.thinkText.Reset()
+		out = append(out, s.emit("response.output_item.added", map[string]any{"output_index": s.thinkIndex,
+			"item": map[string]any{"type": "reasoning", "id": s.thinkID, "summary": []any{}}})...)
+		out = append(out, s.emit("response.reasoning_summary_part.added", map[string]any{"item_id": s.thinkID, "output_index": s.thinkIndex,
+			"summary_index": 0, "part": map[string]any{"type": "summary_text", "text": ""}})...)
+	}
+	s.thinkText.WriteString(t)
+	return append(out, s.emit("response.reasoning_summary_text.delta", map[string]any{"item_id": s.thinkID,
+		"output_index": s.thinkIndex, "summary_index": 0, "delta": t})...)
+}
+
+func (s *openAIToResponsesStream) closeThink() []byte {
+	if !s.thinkOpen {
+		return nil
+	}
+	s.thinkOpen = false
+	part := map[string]any{"type": "summary_text", "text": s.thinkText.String()}
+	item := map[string]any{"type": "reasoning", "id": s.thinkID, "summary": []any{part}}
+	at := func(more map[string]any) map[string]any {
+		more["item_id"], more["output_index"], more["summary_index"] = s.thinkID, s.thinkIndex, 0
+		return more
+	}
+	out := s.emit("response.reasoning_summary_text.done", at(map[string]any{"text": part["text"]}))
+	out = append(out, s.emit("response.reasoning_summary_part.done", at(map[string]any{"part": part}))...)
+	out = append(out, s.emit("response.output_item.done", map[string]any{"output_index": s.thinkIndex, "item": item})...)
+	s.output = append(s.output, item)
+	return out
+}
+
 func (s *openAIToResponsesStream) closeCalls() []byte {
 	var out []byte
 	for _, k := range s.order {
 		c := s.calls[k]
 		item := map[string]any{"type": "function_call", "id": c.itemID, "call_id": c.callID, "name": c.name,
 			"arguments": c.args.String(), "status": "completed"}
+		if s.tools.custom(c.name) { // unwrapped, so known in full only now
+			text := asString(s.tools.restore(item)["input"])
+			at := func(k string) map[string]any {
+				return map[string]any{"item_id": item["id"], "output_index": c.outputIndex, k: text}
+			}
+			out = append(out, s.emit("response.custom_tool_call_input.delta", at("delta"))...)
+			out = append(out, s.emit("response.custom_tool_call_input.done", at("input"))...)
+			out = append(out, s.emit("response.output_item.done", map[string]any{"output_index": c.outputIndex, "item": item})...)
+			s.output = append(s.output, item)
+			continue
+		}
+		s.tools.restore(item)
 		out = append(out, s.emit("response.function_call_arguments.done", map[string]any{"item_id": c.itemID, "output_index": c.outputIndex, "arguments": c.args.String()})...)
 		out = append(out, s.emit("response.output_item.done", map[string]any{"output_index": c.outputIndex, "item": item})...)
 		s.output = append(s.output, item)
@@ -551,8 +631,12 @@ func (s *openAIToResponsesStream) Event(ev port.SSEEvent) ([]byte, error) {
 	for _, chRaw := range asSlice(v["choices"]) {
 		ch := asMap(chRaw)
 		d := asMap(ch["delta"])
+		if t := firstNonEmptyStr(asString(d["reasoning_content"]), asString(d["reasoning"])); t != "" {
+			out = append(out, s.think(t)...)
+		}
 		if t := asString(d["content"]); t != "" {
 			if !s.msgOpen {
+				out = append(out, s.closeThink()...)
 				out = append(out, s.closeCalls()...)
 				s.msgIndex = s.nextIndex()
 				s.msgOpen = true
@@ -573,17 +657,21 @@ func (s *openAIToResponsesStream) Event(ev port.SSEEvent) ([]byte, error) {
 			fn := asMap(tc["function"])
 			c := s.calls[k]
 			if c == nil {
+				out = append(out, s.closeThink()...)
 				out = append(out, s.closeMessage()...)
 				c = &respCall{outputIndex: s.nextIndex(), callID: asString(tc["id"]), name: asString(fn["name"])}
 				c.itemID = "fc_" + itoaInt(c.outputIndex) + "_" + s.id[5:]
 				s.calls[k] = c
 				s.order = append(s.order, k)
 				out = append(out, s.emit("response.output_item.added", map[string]any{"output_index": c.outputIndex,
-					"item": map[string]any{"type": "function_call", "id": c.itemID, "call_id": c.callID, "name": c.name,
-						"arguments": "", "status": "in_progress"}})...)
+					"item": s.tools.restore(map[string]any{"type": "function_call", "id": c.itemID, "call_id": c.callID, "name": c.name,
+						"arguments": "", "status": "in_progress"})})...)
 			}
 			if a := asString(fn["arguments"]); a != "" {
 				c.args.WriteString(a)
+				if s.tools.custom(c.name) {
+					continue
+				}
 				out = append(out, s.emit("response.function_call_arguments.delta", map[string]any{"item_id": c.itemID,
 					"output_index": c.outputIndex, "delta": a})...)
 			}
@@ -601,6 +689,7 @@ func (s *openAIToResponsesStream) final() []byte {
 	}
 	s.done = true
 	out := s.start()
+	out = append(out, s.closeThink()...)
 	out = append(out, s.closeMessage()...)
 	out = append(out, s.closeCalls()...)
 	status, typ := "completed", "response.completed"

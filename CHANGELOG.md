@@ -1,3 +1,26 @@
+# Unreleased
+
+## Fixes
+- **CLI Tools that did not change after Apply.** The settings went to a file, or in a form, that the tool does not read. Press Apply once more for these:
+  - **Hermes Agent on Windows**: its folder is `%LOCALAPPDATA%\hermes`, or the one in `HERMES_HOME`.
+  - **Kilo Code**, **ForgeCode**, **Smelt** and **CodeWhale**, on every system.
+  - **Cline**: the address lacked `/v1`, and newer versions keep their providers in another file.
+  - **jcode on Windows and macOS**: the API key was not found.
+- **OpenCode**: a custom `XDG_CONFIG_HOME` and an existing `opencode.jsonc` are respected.
+- **Freepi sign-in** no longer stays on "Waiting" after you have approved it: 9FlowGo checks as often as Freepi asks. A sign-in left open in another tab stops by itself.
+- **Codex with models of other providers**: file edits with `apply_patch` and MCP tools reach the model, and its thinking is shown.
+- **OpenCode Free** lists the models it gives away now. The old ones no longer existed. MiMo Free, which has closed, is no longer offered.
+- **Gemini 2.5** Pro, Flash and Flash Lite are back in the model lists.
+- **Nous Research**: a good API key is accepted again.
+- **Testing an account** that works makes it usable at once, instead of leaving it marked as failed.
+- **Pricing**: saving works again, and only the prices you changed become your own.
+- **Another port than 20128**: CLI Tools and MITM write the address 9FlowGo really runs at.
+- **Token counts**: thinking and cached tokens are passed on to the client in every format.
+- **Gemini clients** can list the models (`GET /v1beta/models`), and `GET /v1/models/{model}` tells the limits.
+- **`/v1/models`** leaves out models of local servers and of Devin CLI that are not there.
+- **Resetting the password** ends every earlier session, also those from before the password was first changed.
+- **Terminal**: `9flow-go reset-password --help` shows the help instead of resetting, and unknown options are refused. `connect --model` sets the model for all four tiers of Claude Code. `import-9router` says when there is no 9Router database.
+
 # v0.1.5 (2026-12-27)
 
 ## Features

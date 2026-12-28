@@ -15,6 +15,8 @@ type TokenUsage struct {
 	// CacheWrite1h is the part of CacheWrite kept for an hour (Anthropic),
 	// which costs twice the input price. It only matters for the cost.
 	CacheWrite1h int64
+	// Reasoning is the part of Completion spent on thinking, when known.
+	Reasoning int64
 }
 
 // Total returns prompt + completion tokens.

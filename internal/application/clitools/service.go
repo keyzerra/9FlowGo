@@ -178,6 +178,7 @@ func (s *Service) Apply(ctx context.Context, id string, p Params) (Status, error
 		}
 	}
 	s.dropOldSides(t, out)
+	s.dropDead(t)
 	s.followRename(id, out)
 	if id == "openclaw" {
 		if err := s.writeOpenClawAgents(out, p); err != nil {
@@ -228,6 +229,7 @@ func (s *Service) Reset(id string) (Status, error) {
 		}
 	}
 	s.dropOldSides(t, b)
+	s.dropDead(t)
 	if id == "codex" {
 		if err := s.cleanCodexAuth(context.Background(), b); err != nil {
 			return Status{}, err

@@ -436,22 +436,26 @@ export default function GenericCliToolCard({
       case "forge":
         return [
           {
-            filename: "~/.forge/config.toml",
-            content: `# Forge config — managed by 9FlowGo\n\n[openai]\napi_key = "${key}"\nbase_url = "${effectiveUrl}"\nmodel = "${mod}"`,
+            filename: "~/.forge/.forge.toml",
+            content: `[session]\nprovider_id = "9flowgo"\nmodel_id = "${mod}"\n\n[[providers]]\nid = "9flowgo"\nurl = "${effectiveUrl}/chat/completions"\nmodels = "${effectiveUrl}/models"\nresponse_type = "OpenAI"\nauth_methods = ["api_key"]`,
+          },
+          {
+            filename: "~/.forge/.credentials.json",
+            content: JSON.stringify([{ id: "9flowgo", auth_details: { api_key: key } }], null, 2),
           },
         ];
       case "smelt":
         return [
           {
-            filename: "~/.smelt/config.json",
-            content: JSON.stringify({ baseUrl: effectiveUrl, apiKey: key, model: mod, _managedBy: "9flowgo" }, null, 2),
+            filename: "~/.config/smelt/init.lua",
+            content: `smelt.os.setenv("SMELT_9FLOWGO_API_KEY", "${key}")\nsmelt.provider.register("9flowgo", {\n  type = "openai-compatible",\n  api_base = "${effectiveUrl}",\n  api_key_env = "SMELT_9FLOWGO_API_KEY",\n  models = { { name = "${mod}", input_modalities = { "text", "image" } } },\n})\nsmelt.settings.defaults.model = "9flowgo/${mod}"\nsmelt.settings.remember.model = false`,
           },
         ];
       case "codewhale":
         return [
           {
             filename: "~/.codewhale/config.toml",
-            content: `# CodeWhale config — managed by 9FlowGo\n\n[openai]\nbase_url = "${effectiveUrl}"\napi_key = "${key}"\nmodel = "${mod}"`,
+            content: `provider = "9flowgo"\n\n[providers.9flowgo]\nkind = "openai-compatible"\nbase_url = "${effectiveUrl}"\napi_key = "${key}"\nmodel = "${mod}"`,
           },
         ];
       default:

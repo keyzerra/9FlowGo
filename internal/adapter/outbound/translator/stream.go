@@ -71,7 +71,7 @@ var streamUsage = map[shared.Format]func(u *usage.TokenUsage, v map[string]any){
 			*u = claudeUsage(asMap(asMap(v["message"])["usage"]))
 		case "message_delta":
 			if mu := asMap(v["usage"]); mu != nil {
-				u.Completion = asInt(mu["output_tokens"])
+				claudeDelta(u, mu)
 			}
 		}
 	},
@@ -224,10 +224,7 @@ func (s *claudeToOpenAIStream) Event(ev port.SSEEvent) ([]byte, error) {
 	case "message_delta":
 		s.finish = mapStop(claudeStopToOpenAI, asString(asMap(v["delta"])["stop_reason"]), "stop")
 		if u := asMap(v["usage"]); u != nil {
-			s.u.Completion = asInt(u["output_tokens"])
-			if it := asInt(u["input_tokens"]); it > 0 {
-				s.u.Prompt = it
-			}
+			claudeDelta(&s.u, u)
 		}
 	case "message_stop":
 		s.sigs.save()
@@ -248,11 +245,10 @@ func (s *claudeToOpenAIStream) final() []byte {
 		s.finish = "stop"
 	}
 	out := s.chunk(map[string]any{}, s.finish)
-	prompt := s.u.Prompt + s.u.CacheRead + s.u.CacheWrite
 	out = append(out, sseData(map[string]any{
 		"id": s.id, "object": "chat.completion.chunk", "created": s.created, "model": s.model,
 		"choices": []any{},
-		"usage":   map[string]any{"prompt_tokens": prompt, "completion_tokens": s.u.Completion, "total_tokens": prompt + s.u.Completion},
+		"usage":   openAIUsageObject(s.u),
 	})...)
 	return out
 }

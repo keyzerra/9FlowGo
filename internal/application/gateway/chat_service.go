@@ -869,7 +869,7 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 		if rl != nil {
 			up = rl.ProviderStream(up)
 		}
-		out := s.pipeStream(up, dst, src, ref.Model, rec, toolNameMap, console, detail)
+		out := s.pipeStream(up, s.d.Translator.ForRequest(src, req.cmd.Body).NewStreamTranslator(dst, src, ref.Model), rec, toolNameMap, console, detail)
 		if rl != nil {
 			out = rl.ConvertedStream(out)
 		}
@@ -908,7 +908,7 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 		}
 		b, dst = agg, shared.FormatOpenAI
 	}
-	out, tokens, err := s.d.Translator.TranslateResponse(dst, src, ref.Model, b)
+	out, tokens, err := s.d.Translator.ForRequest(src, req.cmd.Body).TranslateResponse(dst, src, ref.Model, b)
 	if err != nil {
 		return nil, &failure{status: http.StatusBadGateway, message: "translate response: " + err.Error()}
 	}
@@ -924,9 +924,8 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 // pipeStream translates upstream SSE into client SSE in a goroutine. Usage is
 // recorded when the stream ends. Closing the returned reader (client gone)
 // stops the goroutine and closes the upstream body.
-func (s *ChatService) pipeStream(up io.ReadCloser, from, to shared.Format, model string, rec usage.Record, toolNameMap map[string]string, console attemptLog, detail *requestDetail) io.ReadCloser {
+func (s *ChatService) pipeStream(up io.ReadCloser, tr port.StreamTranslator, rec usage.Record, toolNameMap map[string]string, console attemptLog, detail *requestDetail) io.ReadCloser {
 	pr, pw := io.Pipe()
-	tr := s.d.Translator.NewStreamTranslator(from, to, model)
 	go func() {
 		defer up.Close()
 		var werr error

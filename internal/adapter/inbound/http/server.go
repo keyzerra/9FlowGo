@@ -126,6 +126,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /codex/{rest...}", s.chatHandler(shared.FormatOpenAIResponses))
 	// Gemini-native clients.
 	for _, prefix := range []string{"/v1beta", "/api/v1beta"} {
+		mux.HandleFunc("GET "+prefix+"/models", s.geminiModels)
 		mux.HandleFunc("POST "+prefix+"/models/{rest...}", s.chatHandlerWith(shared.FormatGemini, geminiPrepare))
 	}
 

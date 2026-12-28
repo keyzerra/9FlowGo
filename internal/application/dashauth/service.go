@@ -117,10 +117,10 @@ func (s *Service) sign(c Claims) (string, error) {
 // generation derives a value that changes with the password hash, so a
 // password change revokes every existing session.
 func generation(cfg auth.Config) string {
-	if cfg.PasswordHash == "" {
+	if cfg.PasswordHash == "" && cfg.Epoch == "" {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(cfg.PasswordHash))
+	sum := sha256.Sum256([]byte(cfg.PasswordHash + cfg.Epoch))
 	return b64.EncodeToString(sum[:8])
 }
 
@@ -319,6 +319,9 @@ func (s *Service) ChangePassword(ctx context.Context, current, next string) (str
 		}
 	}
 	cfg.PasswordHash = h
+	if h == "" {
+		cfg.Epoch = rand.Text()
+	}
 	if err := s.Repo.Save(ctx, cfg); err != nil {
 		return "", err
 	}

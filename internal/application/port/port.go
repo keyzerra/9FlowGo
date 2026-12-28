@@ -252,6 +252,9 @@ type Translator interface {
 	TranslateResponse(from, to shared.Format, model string, body []byte) ([]byte, usage.TokenUsage, error)
 	// NewStreamTranslator builds a translator for one streaming response.
 	NewStreamTranslator(from, to shared.Format, model string) StreamTranslator
+	// ForRequest is the translator for the answer to one request: tools that
+	// were renamed for the provider get back the names the client gave them.
+	ForRequest(from shared.Format, body map[string]any) Translator
 }
 
 // ---- Upstream ----

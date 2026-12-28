@@ -98,6 +98,7 @@ type tool struct {
 	empty       string
 	// ownKey: a key is written only when the caller sends one.
 	ownKey bool
+	dead   []deadFile
 }
 
 // sideFile is a second config file a tool needs. optional files are skipped
@@ -125,13 +126,29 @@ type Env struct {
 	GOOS          string // runtime.GOOS; "" means linux
 	AppData       string // %APPDATA% (windows)
 	LocalAppData  string // %LOCALAPPDATA% (windows)
-	// HermesHome selects a Hermes profile directory ("" = ~/.hermes).
+	// HermesRoot is $HERMES_HOME ("" = where Hermes is by default).
+	HermesRoot string
+	// HermesHome selects a Hermes profile directory ("" = hermesRoot).
 	HermesHome string
 }
 
 func (e Env) hermesHome() string {
 	if e.HermesHome != "" {
 		return e.HermesHome
+	}
+	return e.hermesRoot()
+}
+
+// hermesRoot is the default profile, which holds the others (hermes_constants.py).
+func (e Env) hermesRoot() string {
+	if filepath.IsAbs(e.HermesRoot) {
+		if up := filepath.Dir(e.HermesRoot); filepath.Base(up) == "profiles" {
+			return filepath.Dir(up)
+		}
+		return e.HermesRoot
+	}
+	if e.GOOS == "windows" {
+		return filepath.Join(firstNonEmpty(e.LocalAppData, filepath.Join(e.Home, "AppData", "Local")), "hermes")
 	}
 	return filepath.Join(e.Home, ".hermes")
 }
@@ -296,7 +313,7 @@ var claudeTool = tool{
 
 var opencodeTool = tool{
 	id: "opencode", name: "OpenCode", binary: "opencode",
-	path: func(e Env) string { return filepath.Join(e.Home, ".config", "opencode", "opencode.json") },
+	path: func(e Env) string { return filepath.Join(e.config(), "opencode", "opencode.json") },
 	status: func(b []byte, st *Status) error {
 		o, err := parseObject(b)
 		if err != nil {
@@ -325,31 +342,7 @@ var opencodeTool = tool{
 		if len(ms) == 0 {
 			return nil, fmt.Errorf("at least one model is required")
 		}
-		r := o.child("provider", true).child(ProviderKey, true)
-		if _, ok := r.get("npm"); !ok {
-			r.set("npm", "@ai-sdk/openai-compatible")
-		}
-		opts := r.child("options", true)
-		opts.set("baseURL", withV1(p.BaseURL))
-		opts.set("apiKey", p.APIKey)
-		mm := r.child("models", true)
-		for _, m := range ms {
-			e := mm.child(m, true)
-			e.set("name", m)
-			// OpenCode refuses image attachments for a model without this.
-			mod := newObject()
-			mod.set("input", []any{"text", "image"})
-			mod.set("output", []any{"text"})
-			e.set("modalities", mod)
-			if _, ok := e.get("variants"); !ok && p.Levels != nil {
-				if levels := p.Levels(m); len(levels) > 0 {
-					vs := e.child("variants", true)
-					for _, l := range levels {
-						vs.child(l, true).set("reasoningEffort", l)
-					}
-				}
-			}
-		}
+		setOpencodeProvider(o, p)
 		switch {
 		case p.Active == nil:
 			o.set("model", ProviderKey+"/"+ms[0])
@@ -382,6 +375,35 @@ var opencodeTool = tool{
 		dropExplorer(o)
 		return encode(o), nil
 	},
+}
+
+// setOpencodeProvider writes the provider into a config of OpenCode or Kilo.
+func setOpencodeProvider(o *object, p Params) {
+	r := o.child("provider", true).child(ProviderKey, true)
+	if _, ok := r.get("npm"); !ok {
+		r.set("npm", "@ai-sdk/openai-compatible")
+	}
+	opts := r.child("options", true)
+	opts.set("baseURL", withV1(p.BaseURL))
+	opts.set("apiKey", p.APIKey)
+	mm := r.child("models", true)
+	for _, m := range models(p) {
+		e := mm.child(m, true)
+		e.set("name", m)
+		// OpenCode refuses image attachments for a model without this.
+		mod := newObject()
+		mod.set("input", []any{"text", "image"})
+		mod.set("output", []any{"text"})
+		e.set("modalities", mod)
+		if _, ok := e.get("variants"); !ok && p.Levels != nil {
+			if levels := p.Levels(m); len(levels) > 0 {
+				vs := e.child("variants", true)
+				for _, l := range levels {
+					vs.child(l, true).set("reasoningEffort", l)
+				}
+			}
+		}
+	}
 }
 
 // dropExplorer removes the OpenCode subagent that uses this router.

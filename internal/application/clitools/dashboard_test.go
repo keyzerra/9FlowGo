@@ -178,7 +178,7 @@ func TestPiModelEntries(t *testing.T) {
 }
 
 func TestResetRemovesFilesThatHeldOnlyOurs(t *testing.T) {
-	for tool, path := range map[string]string{"forge": ".forge/config.toml", "codewhale": ".codewhale/config.toml", "smelt": ".smelt/config.json", "omp": ".omp/agent/models.yml"} {
+	for tool, path := range map[string]string{"forge": ".forge/.forge.toml", "codewhale": ".codewhale/config.toml", "smelt": ".config/smelt/init.lua", "omp": ".omp/agent/models.yml"} {
 		b := newBox(t, nil)
 		b.apply(tool, `{"baseUrl":"http://x","apiKey":"k"}`)
 		if st, _ := b.s.DashboardStatus(tool); st["has9Router"] != true {
@@ -196,7 +196,7 @@ func TestResetRemovesFilesThatHeldOnlyOurs(t *testing.T) {
 
 func TestOnlyLocalEndpointsAreOurs(t *testing.T) {
 	b := newBox(t, map[string]string{".cline/data/globalState.json": `{"actModeApiProvider":"openai","openAiBaseUrl":"https://api.openai.com"}`,
-		".forge/config.toml": "[openai]\nbase_url = \"https://api.openai.com/v1\"\n"})
+		".forge/.forge.toml": "[[providers]]\nid = \"mine\"\nurl = \"https://api.openai.com/v1/chat/completions\"\n"})
 	for _, tool := range []string{"cline", "forge"} {
 		if st, _ := b.s.DashboardStatus(tool); st["installed"] != true || st["has9Router"] != false {
 			t.Errorf("%s: %v", tool, st)

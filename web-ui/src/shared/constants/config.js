@@ -30,6 +30,15 @@ export const UPDATER_CONFIG = {
   appPort: 20128,
 };
 
+// Where programs on this computer reach 9FlowGo: the port of this page when it
+// is opened from here, since PORT and --port can change it.
+export function localBaseUrl() {
+  if (typeof window !== "undefined" && /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(window.location.hostname)) {
+    return `http://127.0.0.1:${window.location.port || 80}`;
+  }
+  return `http://127.0.0.1:${UPDATER_CONFIG.appPort}`;
+}
+
 // Theme configuration
 export const THEME_CONFIG = {
   storageKey: "theme",

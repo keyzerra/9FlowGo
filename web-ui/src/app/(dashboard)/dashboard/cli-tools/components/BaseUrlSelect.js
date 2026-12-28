@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Button } from "@/shared/components";
-import { UPDATER_CONFIG } from "@/shared/constants/config";
+import { localBaseUrl } from "@/shared/constants/config";
 import { readPresets, deletePreset, subscribePresets, stripSlash } from "./cliEndpointPresets";
 
 const ensureV1 = (url) => {
@@ -17,7 +17,7 @@ const buildOptions = ({ requiresExternalUrl, tunnelEnabled, tunnelPublicUrl, tai
   const opts = [];
   const wrap = (url) => normalizeUrl(url, withV1);
   if (!requiresExternalUrl) {
-    const localUrl = wrap(`http://127.0.0.1:${UPDATER_CONFIG.appPort}`);
+    const localUrl = wrap(localBaseUrl());
     opts.push({ value: "local", label: localUrl, url: localUrl });
   }
   if (tunnelEnabled && tunnelPublicUrl) {

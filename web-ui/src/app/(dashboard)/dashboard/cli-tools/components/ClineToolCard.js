@@ -135,8 +135,6 @@ export default function ClineToolCard({ tool, isExpanded, onToggle, baseUrl, api
     const keyToUse = (selectedApiKey && selectedApiKey.trim())
       ? selectedApiKey
       : (!cloudEnabled ? "sk_9flowgo" : "<API_KEY_FROM_DASHBOARD>");
-    const effectiveUrl = getEffectiveBaseUrl();
-    const baseWithoutV1 = effectiveUrl.endsWith("/v1") ? effectiveUrl.slice(0, -3) : effectiveUrl;
 
     return [
       {
@@ -144,9 +142,10 @@ export default function ClineToolCard({ tool, isExpanded, onToggle, baseUrl, api
         content: JSON.stringify({
           actModeApiProvider: "openai",
           planModeApiProvider: "openai",
-          openAiBaseUrl: baseWithoutV1,
+          openAiBaseUrl: getEffectiveBaseUrl(),
           openAiModelId: selectedModel || "provider/model-id",
           planModeOpenAiModelId: selectedModel || "provider/model-id",
+          actModeOpenAiModelId: selectedModel || "provider/model-id",
         }, null, 2),
       },
       {

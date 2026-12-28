@@ -53,6 +53,14 @@ type ModelsService struct {
 	LiveCatalogs  map[string]bool
 	AccountModels func(ctx context.Context, connID string) ([]map[string]any, error)
 
+	// Public lists the models a provider serves without an account, for those in
+	// PublicCatalogs (optional).
+	Public         func(ctx context.Context, provider string) ([]map[string]any, error)
+	PublicCatalogs map[string]bool
+
+	// Installed reports whether a provider that is a program is there (optional).
+	Installed func(provider string) bool
+
 	liveMu sync.Mutex
 	live   map[string]liveModels    // by connection id
 	asking map[string]chan struct{} // closed with the answer
@@ -68,6 +76,20 @@ const (
 	liveModelsTTL     = time.Minute
 	liveModelsTimeout = 5 * time.Second
 )
+
+// localServers need no key, but a server of the user's own: nobody has one
+// unless they added it.
+var localServers = map[string]bool{"ollama-local": true, "comfyui": true, "sdwebui": true, "coqui": true, "tortoise": true, "searxng": true}
+
+// needsNothing: p answers without an account or anything to set up, so its
+// models are listed for everyone.
+func (s *ModelsService) needsNothing(p catalog.Provider) bool {
+	if p.Executor == catalog.ExecutorDevinCLI {
+		return s.Installed != nil && s.Installed(p.ID)
+	}
+	// A hidden one no longer works: MiMo ended its free service.
+	return p.NoAuth && !p.Hidden && !localServers[p.ID]
+}
 
 // liveIDs returns the models of a node, from the last minute's answer if any.
 // A node that does not answer lists nothing (or its previous models).
@@ -227,7 +249,7 @@ func (s *ModelsService) ListKind(ctx context.Context, kinds []string) ([]ModelIn
 		out = append(out, mi)
 	}
 	for _, p := range s.Resolver.Catalog.List() {
-		if !connected[p.ID] && !p.NoAuth {
+		if !connected[p.ID] && !s.needsNothing(p) {
 			continue
 		}
 		prefix := firstNonEmpty(p.Alias, p.ID)
@@ -316,7 +338,7 @@ func (s *ModelsService) List(ctx context.Context) ([]ModelInfo, error) {
 	providers := s.Resolver.Catalog.List()
 	fromAccount := s.accountModels(ctx, providers, conns)
 	for _, p := range providers {
-		if !connected[p.ID] && !p.NoAuth {
+		if !connected[p.ID] && !s.needsNothing(p) {
 			continue
 		}
 		if rows := fromAccount[p.ID]; len(rows) > 0 {

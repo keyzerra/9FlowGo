@@ -611,9 +611,15 @@ func extraProviders() []catalog.Provider {
 			BaseURL: "https://opencode.ai", Auth: catalog.AuthNone, NoAuth: true, Executor: catalog.ExecutorOpenCode,
 			Headers: map[string]string{"x-opencode-client": "desktop"},
 			Models: []catalog.Model{
-				{ID: "muse-spark-1.2-contributor-free", Name: "Muse Spark 1.2 Contributor Free", TargetFormat: shared.FormatOpenAIResponses},
-				{ID: "muse-spark-1.3-contributor-free", Name: "Muse Spark 1.3 Contributor Free", TargetFormat: shared.FormatOpenAIResponses},
-				{ID: "union-alpha", Name: "Union Alpha Free", TargetFormat: shared.FormatClaude},
+				// The list of 2026-12-29, for when OpenCode does not answer (ModelsService.Public).
+				{ID: "deepseek-v4.1-flash-free", Name: "DeepSeek V4.1 Flash Free"},
+				{ID: "mimo-v2.6-flash-free", Name: "MiMo V2.6 Flash Free"},
+				{ID: "muse-ember-1.1-free", Name: "Muse Ember 1.1 Free", TargetFormat: shared.FormatOpenAIResponses},
+				{ID: "hy4-flash-free", Name: "Hy4.1 Flash Free"},
+				{ID: "iceman-free", Name: "Iceman Free"},
+				{ID: "flint-v1.1-free", Name: "Flint 1.1 Free"},
+				{ID: "nemotron-3.5-lightning-free", Name: "Nemotron 3.5 Lightning Free"},
+				{ID: "nemotron-3.5-super-vl-free", Name: "Nemotron 3.5 Super VL Free"},
 			},
 		},
 		{

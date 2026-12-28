@@ -753,7 +753,7 @@ func (m *menu) setUp(id, name string) error {
 	}
 	m.ui.Clear()
 	model := rows[n].Label
-	st, err := m.svc.Apply(context.Background(), id, clitools.Params{BaseURL: m.c.Base + "/v1", APIKey: key, Model: model})
+	st, err := m.svc.Apply(context.Background(), id, toolParams(id, m.c.Base+"/v1", key, model))
 	if err != nil {
 		return err
 	}

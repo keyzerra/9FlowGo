@@ -129,14 +129,16 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
       : (!cloudEnabled ? "sk_9flowgo" : "<API_KEY_FROM_DASHBOARD>");
 
     return [{
-      filename: "~/.local/share/kilo/auth.json",
+      filename: "~/.config/kilo/kilo.json",
       content: JSON.stringify({
-        "openai-compatible": {
-          type: "api-key",
-          apiKey: keyToUse,
-          baseUrl: getEffectiveBaseUrl(),
-          model: selectedModel || "provider/model-id",
+        provider: {
+          "9flowgo": {
+            npm: "@ai-sdk/openai-compatible",
+            options: { baseURL: getEffectiveBaseUrl(), apiKey: keyToUse },
+            models: { [selectedModel || "provider/model-id"]: { name: selectedModel || "provider/model-id" } },
+          },
         },
+        model: `9flowgo/${selectedModel || "provider/model-id"}`,
       }, null, 2),
     }];
   };

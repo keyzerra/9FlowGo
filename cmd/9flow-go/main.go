@@ -21,6 +21,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -296,6 +297,23 @@ var version = "dev"
 // consoleLogs keeps the last log lines for the dashboard console.
 var consoleLogs = logbuffer.New(logbuffer.MaxLines)
 
+const helpText = "9FlowGo - High Performance AI Routing Infrastructure\n\n" +
+	"usage: 9flow-go                              start the gateway and choose what to open\n" +
+	"       9flow-go serve                        run the gateway only, with its log (the default without a terminal)\n" +
+	"       9flow-go import-9router [--from PATH]   import data from a 9router database (default ~/.9router/db/data.sqlite)\n" +
+	"       9flow-go reset-password                 clear the dashboard password (login falls back to INITIAL_PASSWORD / default, sessions revoked)\n" +
+	"       9flow-go connect <server-url> [...]     point local CLI tools at a 9FlowGo server (--help for options)\n" +
+	"       9flow-go show [tool...] [--json]        show the router settings in local CLI tool configs\n" +
+	"       9flow-go menu [--server URL]            the terminal menus of a running 9FlowGo\n" +
+	"       9flow-go xai video --prompt \"...\"       generate a video through the local gateway\n" +
+	"       9flow-go tray                           run the gateway with a system tray icon\n" +
+	"       9flow-go autostart enable|disable|status  start the tray at login\n" +
+	"       9flow-go uninstall                      take 9FlowGo off this computer; asks before it does anything\n" +
+	"       9flow-go --version                      print the version\n\n" +
+	"options:\n" +
+	"       -p, --port PORT                       port to listen on (default 20128, or $PORT)\n" +
+	"       -H, --host HOST                       address to listen on (default 127.0.0.1, or $HOSTNAME)"
+
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == upstream.DevinToolsCommand { // started by Devin CLI
 		if err := upstream.ServeDevinTools(os.Stdin, os.Stdout, os.Stderr); err != nil {
@@ -305,6 +323,10 @@ func main() {
 	}
 	args, err := listenOptions(os.Args[1:])
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(2)
+	}
+	if args, err = commandOptions(args); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(2)
 	}
@@ -333,22 +355,7 @@ func main() {
 			fmt.Println(version)
 			return
 		case "-h", "--help", "help":
-			fmt.Println("9FlowGo - High Performance AI Routing Infrastructure\n\n" +
-				"usage: 9flow-go                              start the gateway and choose what to open\n" +
-				"       9flow-go serve                        run the gateway only, with its log (the default without a terminal)\n" +
-				"       9flow-go import-9router [--from PATH]   import data from a 9router database (default ~/.9router/db/data.sqlite)\n" +
-				"       9flow-go reset-password                 clear the dashboard password (login falls back to INITIAL_PASSWORD / default, sessions revoked)\n" +
-				"       9flow-go connect <server-url> [...]     point local CLI tools at a 9FlowGo server (--help for options)\n" +
-				"       9flow-go show [tool...] [--json]        show the router settings in local CLI tool configs\n" +
-				"       9flow-go menu [--server URL]            the terminal menus of a running 9FlowGo\n" +
-				"       9flow-go xai video --prompt \"...\"       generate a video through the local gateway\n" +
-				"       9flow-go tray                           run the gateway with a system tray icon\n" +
-				"       9flow-go autostart enable|disable|status  start the tray at login\n" +
-				"       9flow-go uninstall                      take 9FlowGo off this computer; asks before it does anything\n" +
-				"       9flow-go --version                      print the version\n\n" +
-				"options, before the command:\n" +
-				"       -p, --port PORT                       port to listen on (default 20128, or $PORT)\n" +
-				"       -H, --host HOST                       address to listen on (default 127.0.0.1, or $HOSTNAME)")
+			fmt.Println(helpText)
 			return
 		default:
 			fmt.Fprintf(os.Stderr, "unknown command %q (try --help)\n", args[0])
@@ -394,6 +401,38 @@ func listenOptions(args []string) ([]string, error) {
 	return args, nil
 }
 
+// commandOptions looks at what follows a command that has no options of its own.
+// Asking for help must not run it, least of all reset-password, and a word it
+// does not know is not passed over in silence. serve and tray also take --port
+// and --host here.
+func commandOptions(args []string) ([]string, error) {
+	if len(args) < 2 {
+		return args, nil
+	}
+	cmd, rest := args[0], args[1:]
+	switch cmd {
+	case "serve", "tray", "reset-password", "autostart", "xai":
+	default:
+		return args, nil
+	}
+	if slices.Contains([]string{"-h", "--help", "help"}, rest[0]) {
+		return []string{"help"}, nil
+	}
+	switch cmd {
+	case "autostart", "xai":
+		return args, nil
+	case "serve", "tray":
+		var err error
+		if rest, err = listenOptions(rest); err != nil {
+			return nil, err
+		}
+	}
+	if len(rest) > 0 {
+		return nil, fmt.Errorf("%s does not know %q (try --help)", cmd, rest[0])
+	}
+	return []string{cmd}, nil
+}
+
 // runResetPassword clears the dashboard password from the machine running
 // 9FlowGo (lockout recovery; needs access to DATA_DIR).
 func runResetPassword(cfg config, log *slog.Logger) {
@@ -418,6 +457,10 @@ func runImport(cfg config, log *slog.Logger, args []string) {
 	home, _ := os.UserHomeDir()
 	from := fs.String("from", filepath.Join(home, ".9router", "db", "data.sqlite"), "path to the 9router data.sqlite")
 	_ = fs.Parse(args)
+	if _, err := os.Stat(*from); err != nil {
+		fmt.Fprintf(os.Stderr, "error: there is no 9Router database at %s. Name the file: 9flow-go import-9router --from PATH\n", *from)
+		os.Exit(1)
+	}
 
 	ctx := context.Background()
 	a, err := openApp(ctx, cfg)
@@ -467,6 +510,7 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 	// Upstream calls must not follow the hosts entries of the MITM proxy.
 	realdns.Install()
 	mitmMgr := mitm.NewManager(cfg.DataDir, upstream.RawMachineID(cfg.DataDir), a.settings, &sqlite.MITMAliasRepo{DB: a.db}, log)
+	mitmMgr.LocalBase = "http://localhost:" + strconv.Itoa(portOf(cfg.Addr))
 
 	// Use cases
 	prefs := &sqlite.ModelPrefsRepo{DB: a.db}
@@ -579,7 +623,10 @@ func serveCtx(parent context.Context, cfg config, log *slog.Logger) {
 		Tunnel:       tunnels,
 		Models: &gateway.ModelsService{Resolver: resolver, Connections: a.conns, Live: chat.LiveModelIDs,
 			LiveCatalogs: catalogadapter.LiveCatalogs, AccountModels: chat.AccountModels,
-			Caps: catalogadapter.CodeBuddyCaps{Next: modelCat}, Levels: modelcatalog.ThinkingLevels},
+			Installed:      func(string) bool { return clitools.DevinInstalled(cliEnv()) },
+			PublicCatalogs: map[string]bool{"opencode": true},
+			Public:         func(ctx context.Context, _ string) ([]map[string]any, error) { return upstream.OpenCodeFreeModels(ctx) },
+			Caps:           catalogadapter.CodeBuddyCaps{Next: modelCat}, Levels: modelcatalog.ThinkingLevels},
 		Connections: &management.ConnectionService{Repo: a.conns, Resolver: resolver, Clock: clk, ProxyPools: a.pools},
 		CLITools: &clitools.Service{Env: cliEnv(), Files: configfs.Files{}, DefaultKey: firstActiveKey(a.keys, clk), OMPCredential: sqlite.UpsertOMPCredential,
 			Levels: func(model string) []string {
@@ -701,7 +748,8 @@ func homeRelative(p string) string {
 func cliEnv() clitools.Env {
 	home, _ := os.UserHomeDir()
 	return clitools.Env{Home: home, XDGConfigHome: os.Getenv("XDG_CONFIG_HOME"), GOOS: runtime.GOOS,
-		AppData: os.Getenv("APPDATA"), LocalAppData: os.Getenv("LOCALAPPDATA")}
+		AppData: os.Getenv("APPDATA"), LocalAppData: os.Getenv("LOCALAPPDATA"),
+		HermesRoot: os.Getenv("HERMES_HOME")}
 }
 
 // firstActiveKey returns the first usable gateway API key, written into a CLI

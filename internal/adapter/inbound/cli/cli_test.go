@@ -2,8 +2,13 @@ package cli
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/configfs"
+	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 )
 
 func TestParseTools(t *testing.T) {
@@ -40,5 +45,27 @@ func TestConnectNeedsServer(t *testing.T) {
 	var out bytes.Buffer
 	if err := Connect([]string{"--tools", "claude"}, nil, &out); err == nil {
 		t.Fatal("missing server URL is an error")
+	}
+}
+
+// --model reaches every tool, Claude Code's four tiers included.
+func TestConnectSetsTheModel(t *testing.T) {
+	home := t.TempDir()
+	svc := &clitools.Service{Env: clitools.Env{Home: home, XDGConfigHome: filepath.Join(home, ".config"), GOOS: "linux"}, Files: configfs.Files{}}
+	var out bytes.Buffer
+	if err := Connect([]string{"http://127.0.0.1:20128", "--api-key", "sk-abcdefghijkl", "--tools", "all", "--model", "p/chosen"}, svc, &out); err != nil {
+		t.Fatal(err, out.String())
+	}
+	out.Reset()
+	if err := Show([]string{"claude"}, svc, &out); err != nil || strings.Count(out.String(), "p/chosen") != 4 {
+		t.Errorf("%v\n%s", err, out.String())
+	}
+	for _, st := range svc.All() {
+		if st.ID == "omp" {
+			continue // Oh My Pi lists the gateway's models itself
+		}
+		if b, _ := os.ReadFile(st.ConfigPath); st.Model == "" && len(st.Models) == 0 && !strings.Contains(string(b), "p/chosen") {
+			t.Errorf("%s has no model: %+v", st.ID, st)
+		}
 	}
 }

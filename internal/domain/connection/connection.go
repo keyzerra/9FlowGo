@@ -254,18 +254,12 @@ func (c *Connection) MarkSuccess(model string, now time.Time) bool {
 }
 
 // RecordTest stores the outcome of an operator-run credential test. A
-// failure shows as the account's status and last error: it does not lock it.
+// success makes the account usable again at once, for every model. A failure
+// shows as its status and last error: it does not lock it.
 func (c *Connection) RecordTest(ok bool, reason string, status int, now time.Time) {
 	if ok {
-		active := false
-		for _, until := range c.Locks {
-			if until.After(now) {
-				active = true
-			}
-		}
-		if !active {
-			c.Status, c.LastError, c.LastErrorStatus = StatusActive, "", 0
-		}
+		c.Locks = nil
+		c.Status, c.LastError, c.LastErrorStatus, c.BackoffLevel = StatusActive, "", 0, 0
 	} else {
 		if len(reason) > 200 {
 			reason = reason[:200]

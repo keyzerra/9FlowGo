@@ -34,6 +34,11 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 		return cli.XAIVideo(args[1:], os.Stdout)
 	case "menu":
 		fs := flag.NewFlagSet("menu", flag.ContinueOnError)
+		fs.Usage = func() {
+			fmt.Print("usage: 9flow-go menu [options]\n\nThe terminal menus of a running 9FlowGo.\n\nOptions:\n")
+			fs.SetOutput(os.Stdout)
+			fs.PrintDefaults()
+		}
 		server := fs.String("server", local, "9FlowGo URL")
 		password := fs.String("password", os.Getenv("ROUTER_PASSWORD"), "dashboard password (prompted if empty)")
 		token := fs.String("admin-token", cfg.AdminToken, "ADMIN_TOKEN instead of the password")

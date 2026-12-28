@@ -614,7 +614,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "ForgeCode uses ~/.forge/config.toml. 9FlowGo updates the [openai] section with your baseUrl, apiKey, and model.",
+        text: "ForgeCode uses ~/.forge/.forge.toml. 9FlowGo adds itself as a provider there and selects your model for new sessions.",
       },
     ],
   },
@@ -629,7 +629,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "Smelt uses ~/.smelt/config.json for OpenAI-compatible endpoint configuration.",
+        text: "Smelt uses ~/.config/smelt/init.lua (%APPDATA%\\smelt on Windows). 9FlowGo adds a block of its own at the end.",
       },
     ],
   },
@@ -644,7 +644,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "CodeWhale uses ~/.codewhale/config.toml. 9FlowGo configures the [openai] provider with your base_url, api_key, and model.",
+        text: "CodeWhale uses ~/.codewhale/config.toml. 9FlowGo adds itself as a provider and selects it with your model.",
       },
     ],
   },

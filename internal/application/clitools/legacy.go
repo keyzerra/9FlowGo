@@ -38,7 +38,7 @@ func modernize(id string, b []byte) []byte {
 		return modernJSON(b, func(o *object) bool {
 			return !has(o, compactRestore) && renameKey(o, legacyCompactRestore, compactRestore)
 		})
-	case "opencode":
+	case "opencode", "kilo":
 		return modernJSON(b, func(o *object) bool { return !has(o.child("provider", false), ProviderKey) && renameRefs(o, "") })
 	case "openclaw":
 		return modernJSON(b, func(o *object) bool {
@@ -50,16 +50,6 @@ func modernize(id string, b []byte) []byte {
 		})
 	case "crush", "pi":
 		return modernJSON(b, func(o *object) bool { return !has(o.child("providers", false), ProviderKey) && renameRefs(o, "") })
-	case "kilo":
-		return modernJSON(b, func(o *object) bool { return !has(o, ProviderKey) && renameKey(o, legacyKey, ProviderKey) })
-	case "smelt":
-		return modernJSON(b, func(o *object) bool {
-			if o.str("_managedBy") != legacyKey {
-				return false
-			}
-			o.set("_managedBy", ProviderKey)
-			return true
-		})
 	case "droid":
 		if strings.Contains(string(b), `"`+droidIDPrefix) {
 			return b
@@ -81,8 +71,6 @@ func modernize(id string, b []byte) []byte {
 			out = []byte(strings.ReplaceAll(s, `"__`+legacyKey+`_unset__"`, `"`+grokUnset+`"`))
 		}
 		return out
-	case "forge", "codewhale":
-		return []byte(strings.Replace(string(b), "config — managed by "+legacyName, "config — managed by "+DisplayName, 1))
 	case "omp":
 		return modernOMP(b)
 	}

@@ -181,13 +181,13 @@ func TestMoreToolsPreserveUserContent(t *testing.T) {
 		keep           []string
 		gone           []string
 	}{
-		{"forge", "/h/.forge/config.toml", "theme = \"dark\"\n\n[shell]\nname = \"zsh\"\n", []string{`theme = "dark"`, "[shell]"}, []string{"[openai]", "managed by 9FlowGo"}},
+		{"forge", "/h/.forge/.forge.toml", "theme = \"dark\"\n\n[shell]\nname = \"zsh\"\n", []string{`theme = "dark"`, "[shell]"}, []string{"9flowgo", "[session]"}},
 		{"deepseek-tui", "/h/.deepseek/config.toml", "provider = \"deepseek\"\nfoo = 1\n\n[ui]\nx = \"y\"\n", []string{"foo = 1", "[ui]"}, []string{"[providers.openai]", `provider = "openai"`}},
 		{"grok-build", "/h/.grok/config.toml", "[models]\ndefault = \"grok-4\"\n\n[model.other]\nmodel = \"x\"\n", []string{`default = "grok-4"`, "[model.other]"}, []string{"[model.9flowgo]", "9flowgo-prev-default"}},
 		{"omp", "/h/.omp/agent/models.yml", "theme: dark\nproviders:\n  other:\n    baseUrl: http://x\n", []string{"theme: dark", "  other:", "    baseUrl: http://x"}, []string{"9flowgo:"}},
 		{"hermes", "/h/.hermes/config.yaml", "model:\n  default: \"gpt\"\n  provider: \"openai\"\nterminal:\n  backend: local\n", []string{"terminal:", "backend: local"}, []string{"${OPENAI_API_KEY}"}},
 		{"copilot", "/h/.config/Code/User/chatLanguageModels.json", `[{"name":"Mine","vendor":"openai"}]`, []string{`"Mine"`}, []string{"9FlowGo"}},
-		{"smelt", "/h/.smelt/config.json", `{"editor":"vim"}`, []string{`"editor": "vim"`}, []string{"_managedBy"}},
+		{"smelt", "/h/.config/smelt/init.lua", "smelt.settings.vim = true\n", []string{"smelt.settings.vim = true"}, []string{"9FlowGo", "9flowgo"}},
 	}
 	for _, c := range cases {
 		t.Run(c.id, func(t *testing.T) {

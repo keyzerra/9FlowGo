@@ -79,10 +79,13 @@ type Config struct {
 	// LoginOff opens the dashboard without signing in (requireLogin false).
 	LoginOff bool `json:"loginOff,omitempty"`
 	// KeyLogin lets holders of an API key that allows it into the portal.
-	KeyLogin     bool       `json:"keyLogin,omitempty"`
-	PasswordHash string     `json:"passwordHash,omitempty"`
-	OIDC         OIDCConfig `json:"oidc"`
-	SAML         SAMLConfig `json:"saml"`
+	KeyLogin     bool   `json:"keyLogin,omitempty"`
+	PasswordHash string `json:"passwordHash,omitempty"`
+	// Epoch changes when the password goes back to the first one: that leaves
+	// no hash, which alone would let the sessions from before it in again.
+	Epoch string     `json:"epoch,omitempty"`
+	OIDC  OIDCConfig `json:"oidc"`
+	SAML  SAMLConfig `json:"saml"`
 }
 
 // Default is the first-boot configuration.

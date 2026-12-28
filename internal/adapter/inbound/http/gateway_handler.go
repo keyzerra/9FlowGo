@@ -244,22 +244,55 @@ func (s *Server) listModels(w http.ResponseWriter, r *http.Request) {
 		if !visible(m) {
 			continue
 		}
-		e := map[string]any{"id": m.ID, "object": "model", "created": now, "owned_by": m.OwnedBy}
-		if m.Caps != nil {
-			e["capabilities"] = m.Caps
-			if v := m.Caps["contextWindow"]; v != nil {
-				e["context_length"] = v
-			}
-			if v := m.Caps["maxOutput"]; v != nil {
-				e["max_completion_tokens"] = v
-			}
+		data = append(data, chatModel(m, now))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"object": "list", "data": data})
+}
+
+// chatModel is one entry of /v1/models.
+func chatModel(m gateway.ModelInfo, now int64) map[string]any {
+	e := map[string]any{"id": m.ID, "object": "model", "created": now, "owned_by": m.OwnedBy}
+	if m.Caps != nil {
+		e["capabilities"] = m.Caps
+		if v := m.Caps["contextWindow"]; v != nil {
+			e["context_length"] = v
 		}
-		if len(m.Thinking) > 0 {
-			e["thinking_levels"] = m.Thinking
+		if v := m.Caps["maxOutput"]; v != nil {
+			e["max_completion_tokens"] = v
+		}
+	}
+	if len(m.Thinking) > 0 {
+		e["thinking_levels"] = m.Thinking
+	}
+	return e
+}
+
+// geminiModels is GET /v1beta/models, for clients that speak Gemini. The
+// original lists its whole catalog; this lists what the caller can use.
+func (s *Server) geminiModels(w http.ResponseWriter, r *http.Request) {
+	visible := s.Chat.ModelFilter(r.Context(), extractKey(r, shared.FormatGemini))
+	models, err := s.Models.List(r.Context())
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	data := []map[string]any{}
+	for _, m := range models {
+		if !visible(m) {
+			continue
+		}
+		e := map[string]any{"name": "models/" + m.ID, "displayName": m.ID, "description": m.OwnedBy + " model: " + m.ID,
+			"supportedGenerationMethods": []string{"generateContent", "streamGenerateContent"},
+			"inputTokenLimit":            128000, "outputTokenLimit": 8192}
+		if v := m.Caps["contextWindow"]; v != nil {
+			e["inputTokenLimit"] = v
+		}
+		if v := m.Caps["maxOutput"]; v != nil {
+			e["outputTokenLimit"] = v
 		}
 		data = append(data, e)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"object": "list", "data": data})
+	writeJSON(w, http.StatusOK, map[string]any{"models": data})
 }
 
 // extractKey also accepts Gemini's ?key= query parameter on Gemini routes,
@@ -368,7 +401,7 @@ func (s *Server) modelByPath(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, m := range models {
 		if m.ID == id && visible(m) {
-			writeJSON(w, http.StatusOK, map[string]any{"id": m.ID, "object": "model", "created": now, "owned_by": m.OwnedBy})
+			writeJSON(w, http.StatusOK, chatModel(m, now))
 			return
 		}
 	}

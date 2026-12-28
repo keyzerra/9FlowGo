@@ -63,14 +63,7 @@ func claudeToOpenAIResponse(v map[string]any, model string) map[string]any {
 			msg["content"] = nil
 		}
 	}
-	u := claudeUsage(asMap(v["usage"]))
-	prompt := u.Prompt + u.CacheRead + u.CacheWrite
-	usageObj := map[string]any{
-		"prompt_tokens": prompt, "completion_tokens": u.Completion, "total_tokens": prompt + u.Completion,
-	}
-	if u.CacheRead > 0 {
-		usageObj["prompt_tokens_details"] = map[string]any{"cached_tokens": u.CacheRead}
-	}
+	usageObj := openAIUsageObject(claudeUsage(asMap(v["usage"])))
 	id := asString(v["id"])
 	if id == "" {
 		id = "chatcmpl-" + time.Now().Format("20060102150405")

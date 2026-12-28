@@ -157,6 +157,9 @@ func piEntry(old, m *object) *object {
 // path is where a tool's config lives on this machine.
 func (s *Service) path(t tool) string {
 	p := t.path(s.Env)
+	if t.id == "opencode" || t.id == "kilo" {
+		return s.jsoncOr(p)
+	}
 	if t.id == "pi" {
 		if _, ok, _ := s.Files.Read(p); !ok {
 			if _, ok, _ := s.Files.Read(piRootPath(s.Env)); ok {

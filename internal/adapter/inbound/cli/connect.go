@@ -60,6 +60,16 @@ func parseTools(list string) ([]string, error) {
 	return out, nil
 }
 
+// toolParams points a tool at the gateway. Claude Code has no model of its own,
+// only one for each of its tiers: all of them get the one that was chosen.
+func toolParams(id, base, key, model string) clitools.Params {
+	p := clitools.Params{BaseURL: base, APIKey: key, Model: model}
+	if id == "claude" && model != "" {
+		p.ModelMap = map[string]string{"opus": model, "sonnet": model, "haiku": model, "fable": model}
+	}
+	return p
+}
+
 // Connect implements `9flow-go connect`.
 func Connect(args []string, svc *clitools.Service, stdout io.Writer) error {
 	fs := flag.NewFlagSet("connect", flag.ContinueOnError)
@@ -129,7 +139,7 @@ func Connect(args []string, svc *clitools.Service, stdout io.Writer) error {
 	ctx := context.Background()
 	failed := 0
 	for _, id := range ids {
-		st, err := svc.Apply(ctx, id, clitools.Params{BaseURL: base, APIKey: key, Model: *model})
+		st, err := svc.Apply(ctx, id, toolParams(id, base, key, *model))
 		if err != nil {
 			failed++
 			fmt.Fprintf(stdout, "✗ %s: %v\n", id, err)
@@ -202,8 +212,8 @@ func Show(args []string, svc *clitools.Service, stdout io.Writer) error {
 			if st.KeyHint != "" {
 				fmt.Fprintf(stdout, "  API key:  %s\n", st.KeyHint)
 			}
-			if st.Model != "" {
-				fmt.Fprintf(stdout, "  model:    %s\n", st.Model)
+			if model := firstNonEmpty(st.Model, strings.Join(st.Models, ", ")); model != "" {
+				fmt.Fprintf(stdout, "  model:    %s\n", model)
 			}
 		}
 		if st.Error != "" {

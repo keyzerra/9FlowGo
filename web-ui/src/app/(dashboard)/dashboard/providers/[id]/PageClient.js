@@ -176,7 +176,9 @@ export default function ProviderDetailPage() {
   // login modal or a server-side proxy that saves the connection itself are not wired yet.
   const supportsReconnect = isOAuth && !RECONNECT_UNSUPPORTED_PROVIDERS.has(providerId);
   const isFreeNoAuth = !!FREE_PROVIDERS[providerId]?.noAuth;
-  const staticModels = getModelsByProviderId(providerId);
+  // A provider without accounts shows what it serves now, once that is known.
+  const staticModels = getModelsByProviderId(providerId).filter((model) => !isFreeNoAuth || suggestedModels.length === 0
+    || (model.kind && model.kind !== "llm") || suggestedModels.some((m) => m.id === model.id));
   const catalogConnection = connections.find((conn) => conn.provider === providerId && supportsLiveCatalog(conn));
   const catalogId = catalogConnection?.id;
   const catalogUpdatedAt = catalogConnection?.updatedAt;

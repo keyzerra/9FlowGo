@@ -343,7 +343,9 @@ export default function HermesToolCard({
       : (!cloudEnabled ? "sk_9flowgo" : "<API_KEY_FROM_DASHBOARD>");
 
     const base = getEffectiveBaseUrl();
-    const homeDir = activeProfile === "default" ? "~/.hermes" : `~/.hermes/profiles/${activeProfile}`;
+    // Hermes is in another folder on Windows; the server knows which.
+    const homeDir = profiles.find((p) => p.name === activeProfile)?.dir
+      || (activeProfile === "default" ? "~/.hermes" : `~/.hermes/profiles/${activeProfile}`);
     const runHint = profiles.find((p) => p.name === activeProfile)?.command || "hermes";
     let yamlContent = `# Run this profile: ${runHint}\nmodel:\n  default: "${selectedModel || "provider/model-id"}"\n  provider: "custom"\n  base_url: "${base}"\n  api_key: \${OPENAI_API_KEY}\n`;
     if (roleModels.delegation?.trim()) {

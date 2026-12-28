@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
@@ -34,11 +35,15 @@ func (s *Server) registerMITM(mux *http.ServeMux) {
 		if st.PID != 0 {
 			pid = st.PID
 		}
+		base := strings.TrimSpace(cfg.MITMRouterBaseURL)
+		if base == "" || base == settings.Default().MITMRouterBaseURL { // nobody chose it
+			base = "http://localhost:" + strconv.Itoa(s.LocalPort)
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"running": st.Running, "pid": pid, "certExists": st.CertExists, "certTrusted": st.CertTrusted,
 			"dnsStatus": st.DNSStatus, "hasCachedPassword": cached, "isWin": m.IsWindows(),
 			"needsSudoPassword": !m.IsWindows() && !cached && m.NeedsSudoPassword(), "isAdmin": m.IsAdmin(),
-			"mitmRouterBaseUrl": firstStr(strings.TrimSpace(cfg.MITMRouterBaseURL), settings.Default().MITMRouterBaseURL),
+			"mitmRouterBaseUrl": base,
 		})
 	}))
 

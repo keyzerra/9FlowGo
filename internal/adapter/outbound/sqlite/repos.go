@@ -394,7 +394,7 @@ func (r *NodeRepo) Get(ctx context.Context, id string) (catalog.ProviderNode, er
 }
 
 func (r *NodeRepo) List(ctx context.Context) ([]catalog.ProviderNode, error) {
-	rows, err := r.DB.QueryContext(ctx, `SELECT id, prefix, name, format, base_url, created_at, updated_at FROM provider_nodes ORDER BY prefix`)
+	rows, err := r.DB.QueryContext(ctx, `SELECT id, prefix, name, format, base_url, created_at, updated_at FROM provider_nodes ORDER BY created_at, rowid`)
 	if err != nil {
 		return nil, err
 	}

@@ -34,6 +34,8 @@ const getPageInfo = (rawPath, named) => {
   if (mediaDetailMatch) {
     const kindId = mediaDetailMatch[1];
     const providerId = mediaDetailMatch[2];
+    // Not a provider: it has no icon, and no list page above it.
+    if (kindId === "combo") return { title: "Media Combo", description: "", icon: "layers", breadcrumbs: [] };
     const kindConfig = MEDIA_PROVIDER_KINDS.find((k) => k.id === kindId);
     const provider = AI_PROVIDERS[providerId];
     return {

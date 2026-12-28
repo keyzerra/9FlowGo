@@ -48,21 +48,29 @@ func DevinCandidatePaths(env Env) []string {
 	}
 }
 
+// DevinInstalled reports whether the Devin CLI is on this computer.
+func DevinInstalled(env Env) bool { return devinSource(env) != "" }
+
+// devinSource is "path", the installed file, or "".
+func devinSource(env Env) string {
+	if bin := strings.TrimSpace(os.Getenv("CLI_DEVIN_BIN")); bin != "" {
+		return bin
+	}
+	if p, err := exec.LookPath("devin"); err == nil && p != "" {
+		return "path"
+	}
+	for _, c := range DevinCandidatePaths(env) {
+		if st, err := os.Stat(c); err == nil && !st.IsDir() {
+			return c
+		}
+	}
+	return ""
+}
+
 // DevinDetect runs the install check: PATH lookup first (which devin / where
 // devin), then the known installer paths, then `devin --version`.
 func DevinDetect(env Env) DevinSettings {
-	source := ""
-	if p, err := exec.LookPath("devin"); err == nil && p != "" {
-		source = "path"
-	}
-	if source == "" {
-		for _, c := range DevinCandidatePaths(env) {
-			if st, err := os.Stat(c); err == nil && !st.IsDir() {
-				source = c
-				break
-			}
-		}
-	}
+	source := devinSource(env)
 	if source == "" {
 		return DevinSettings{
 			Installed: false,

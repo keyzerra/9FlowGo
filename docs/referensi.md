@@ -2,7 +2,7 @@
 
 Daftar endpoint, variabel lingkungan, management API, dan catatan keamanan. Pengenalan dan cara pasang ada di [README](../README.md).
 
-Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan lama dengan kunci `9router` tetap dikenali, dan pindah ke nama baru saat Anda menekan Apply.
+Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan lama dengan kunci `9router` tetap dikenali, dan pindah ke nama baru saat Anda menekan Apply. Berkasnya ditulis di komputer tempat 9FlowGo berjalan; untuk komputer lain, pakai `9flow-go connect <alamat>` di sana. Hermes di Windows memakai `%LOCALAPPDATA%\hermes`, atau `HERMES_HOME` bila diisi.
 
 ## Fitur
 
@@ -15,6 +15,7 @@ dengan OpenAI sebagai format poros.
 | `POST /v1/chat/completions` | OpenAI |
 | `POST /v1/messages`, `POST /v1/messages/count_tokens` | Anthropic |
 | `POST /v1/responses` | OpenAI Responses |
+| `GET /v1beta/models` | Daftar model untuk klien Gemini |
 | `POST /v1beta/models/{model}:generateContent` / `:streamGenerateContent?alt=sse` | Gemini (key juga lewat `?key=`) |
 | `POST /v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions` | media (OpenAI-compatible) |
 | `POST /v1/systemone` | System One (decision model) passthrough: Cloudflare Workers AI (`cloudflare-ai`, option `accountId`), Ollama Cloud (`ollama-cloud`) |
