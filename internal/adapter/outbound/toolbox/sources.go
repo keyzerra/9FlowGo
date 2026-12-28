@@ -193,6 +193,13 @@ func (m *Manager) githubInstall(ctx context.Context, id string, s spec, dir stri
 func (m *Manager) githubDigest(ctx context.Context, repo, tag, name string) (string, error) {
 	raw, err := text(ctx, m.HTTP, "https://api.github.com/repos/"+repo+"/releases/tags/"+tag)
 	if err != nil {
+		// The API answers only so often per address; the page of the release
+		// shows the same.
+		if page, err := text(ctx, m.HTTP, "https://github.com/"+repo+"/releases/expanded_assets/"+tag); err == nil {
+			if sum := digestIn(page, name); sum != "" {
+				return sum, nil
+			}
+		}
 		return "", fmt.Errorf("GitHub did not give the checksum, try again later: %w", err)
 	}
 	var r struct {
@@ -207,6 +214,22 @@ func (m *Manager) githubDigest(ctx context.Context, repo, tag, name string) (str
 		}
 	}
 	return "", fmt.Errorf("the release has no file %s", name)
+}
+
+var digest = regexp.MustCompile(`sha256:([0-9a-f]{64})`)
+
+// digestIn reads the checksum of a file from the list of a release's files: it
+// stands between the link to that file and the link to the next one.
+func digestIn(page, name string) string {
+	_, rest, ok := strings.Cut(page, "/"+name+`"`)
+	if !ok {
+		return ""
+	}
+	rest, _, _ = strings.Cut(rest, "/releases/download/")
+	if m := digest.FindStringSubmatch(rest); m != nil {
+		return m[1]
+	}
+	return ""
 }
 
 // program finds the program in an unpacked archive: by its name, or by the

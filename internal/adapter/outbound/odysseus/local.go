@@ -195,7 +195,7 @@ func (l *Local) Uninstall(_ context.Context, data bool) error {
 		if e.Name() == unfinished || !data && slices.Contains(kept, e.Name()) {
 			continue
 		}
-		if err := os.RemoveAll(filepath.Join(l.Dir(), e.Name())); err != nil {
+		if err := removeAll(filepath.Join(l.Dir(), e.Name())); err != nil {
 			return err
 		}
 	}
@@ -203,7 +203,7 @@ func (l *Local) Uninstall(_ context.Context, data bool) error {
 		return err
 	}
 	_ = os.Remove(l.Dir()) // when it is empty
-	return os.RemoveAll(l.Data)
+	return removeAll(l.Data)
 }
 
 func (l *Local) download(ctx context.Context, dir string) error {
@@ -377,6 +377,11 @@ func (l *Local) Stop(ctx context.Context) error {
 		if proc.Alive(pid) {
 			_ = p.Kill()
 		}
+		// On Windows that was only the starter of the venv: the server itself
+		// ends a moment later. Until then it would seem to run again.
+		for i := 0; i < 100 && l.answers(); i++ {
+			time.Sleep(100 * time.Millisecond)
+		}
 		return os.Remove(l.data("pid"))
 	}
 	if l.service() {
@@ -395,6 +400,11 @@ func (l *Local) ours(pid int) bool {
 		dir, err := filepath.EvalSymlinks(l.Dir())
 		return err == nil && cwd == dir
 	}
+	return l.answers()
+}
+
+// answers reports whether something listens at our address.
+func (l *Local) answers() bool {
 	u, err := url.Parse(l.URL())
 	if err != nil {
 		return false

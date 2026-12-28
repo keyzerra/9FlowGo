@@ -351,3 +351,24 @@ func TestSweepsWhatWasCutOff(t *testing.T) {
 		t.Error("the wrong files were removed")
 	}
 }
+
+func TestDigestInAReleasePage(t *testing.T) {
+	a, b := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	page := `<a href="/x/y/releases/download/v1/forge-linux"></a> sha256:` + a + ` <a href="/x/y/releases/download/v1/forge-linux.txt"></a>
+<a href="/x/y/releases/download/v1/forge.exe"></a> sha256:` + b
+	for name, want := range map[string]string{"forge-linux": a, "forge-linux.txt": "", "forge.exe": b, "forge": ""} {
+		if got := digestIn(page, name); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}
+
+// Continue publishes trial versions, which VS Code does not install.
+func TestTrialExtensionsAreNoUpdate(t *testing.T) {
+	answer := `{"results":[{"extensions":[{"versions":[
+		{"version":"2.1.0","properties":[{"key":"Microsoft.VisualStudio.Code.PreRelease","value":"true"}]},
+		{"version":"2.0.0","properties":[{"key":"Microsoft.VisualStudio.Code.Engine","value":"^1.70.0"}]}]}]}]}`
+	if got, err := stableExtension(strings.NewReader(answer)); err != nil || got != "2.0.0" {
+		t.Errorf("%q, %v", got, err)
+	}
+}

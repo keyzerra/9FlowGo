@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -154,7 +155,7 @@ func TestOdysseusCard(t *testing.T) {
 			t.Fatalf("connect: %d %v", code, out)
 		}
 		raw, _ := os.ReadFile(file)
-		if fi, _ := os.Stat(file); fi.Mode().Perm() != 0o600 || strings.Contains(string(raw), "session-1") || strings.Contains(string(raw), "correct horse") {
+		if fi, _ := os.Stat(file); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 || strings.Contains(string(raw), "session-1") || strings.Contains(string(raw), "correct horse") {
 			t.Fatal("the session file is readable")
 		}
 		if code, out := call("POST", "settings", apply); code != 200 || out["has9Router"] != true || out["activeModel"] != "cc/a" {

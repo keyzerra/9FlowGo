@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -104,7 +105,7 @@ func (m *Manager) hermesVersion(ctx context.Context) string {
 
 // latestExtension asks the marketplace of VS Code.
 func (m *Manager) latestExtension(ctx context.Context, id string) (string, error) {
-	body, err := json.Marshal(map[string]any{"flags": 0x200, // only the newest version
+	body, err := json.Marshal(map[string]any{"flags": 0x10000 | 0x10, // the newest stable and trial versions, and which is which
 		"filters": []any{map[string]any{"criteria": []any{map[string]any{"filterType": 7, "value": id}}}}})
 	if err != nil {
 		return "", err
@@ -120,20 +121,41 @@ func (m *Manager) latestExtension(ctx context.Context, id string) (string, error
 		return "", err
 	}
 	defer resp.Body.Close()
+	v, err := stableExtension(resp.Body)
+	if err == nil && v == "" {
+		err = fmt.Errorf("the marketplace has no %s", id)
+	}
+	return v, err
+}
+
+// stableExtension is the newest version in an answer of the marketplace that
+// is not a trial version: VS Code does not install those by itself.
+func stableExtension(answer io.Reader) (string, error) {
 	var out struct {
 		Results []struct {
-			Extensions []struct{ Versions []struct{ Version string } }
+			Extensions []struct {
+				Versions []struct {
+					Version    string
+					Properties []struct{ Key, Value string }
+				}
+			}
 		}
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.NewDecoder(answer).Decode(&out); err != nil {
 		return "", err
 	}
 	for _, r := range out.Results {
 		for _, e := range r.Extensions {
-			if len(e.Versions) > 0 {
-				return e.Versions[0].Version, nil
+		versions:
+			for _, v := range e.Versions {
+				for _, p := range v.Properties {
+					if p.Key == "Microsoft.VisualStudio.Code.PreRelease" && p.Value == "true" {
+						continue versions
+					}
+				}
+				return v.Version, nil
 			}
 		}
 	}
-	return "", fmt.Errorf("the marketplace has no %s", id)
+	return "", nil
 }

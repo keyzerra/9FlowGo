@@ -10,8 +10,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/proc"
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/toolbox"
@@ -50,6 +52,20 @@ func (l *Local) UserData() []app.Folder {
 	}
 	return out
 }
+
+// patiently repeats what Windows refuses while a program that has just ended,
+// or a virus scanner, still holds a file.
+func patiently(do func() error) error {
+	err := do()
+	for i := 0; i < 50 && err != nil && runtime.GOOS == "windows" && !errors.Is(err, fs.ErrNotExist); i++ {
+		time.Sleep(200 * time.Millisecond)
+		err = do()
+	}
+	return err
+}
+
+func rename(from, to string) error { return patiently(func() error { return os.Rename(from, to) }) }
+func removeAll(path string) error  { return patiently(func() error { return os.RemoveAll(path) }) }
 
 func (l *Local) former() string { return l.Dir() + ".old" }
 
@@ -92,10 +108,10 @@ func (l *Local) Update(ctx context.Context, ready func(string) bool, step func(s
 
 	step(app.StepDownload)
 	next := l.Dir() + ".new"
-	if err := os.RemoveAll(next); err != nil {
+	if err := removeAll(next); err != nil {
 		return "", err
 	}
-	defer os.RemoveAll(next)
+	defer removeAll(next)
 	if err := os.MkdirAll(next, 0o755); err != nil {
 		return "", err
 	}
@@ -117,7 +133,7 @@ func (l *Local) Update(ctx context.Context, ready func(string) bool, step func(s
 	}
 	at, err := l.replace(ctx, py, next, logf, ready, step)
 	if err == nil {
-		_ = os.RemoveAll(l.former())
+		_ = removeAll(l.former())
 		return at, nil
 	}
 	// The user's own time limit may be over; going back must not depend on it.
@@ -135,13 +151,13 @@ func (l *Local) Update(ctx context.Context, ready func(string) bool, step func(s
 }
 
 func (l *Local) replace(ctx context.Context, py, next string, logf *os.File, ready func(string) bool, step func(string)) (string, error) {
-	if err := os.RemoveAll(l.former()); err != nil {
+	if err := removeAll(l.former()); err != nil {
 		return "", err
 	}
-	if err := os.Rename(l.Dir(), l.former()); err != nil {
+	if err := rename(l.Dir(), l.former()); err != nil {
 		return "", err
 	}
-	if err := os.Rename(next, l.Dir()); err != nil {
+	if err := rename(next, l.Dir()); err != nil {
 		return "", err
 	}
 	step(app.StepPackages)
@@ -176,12 +192,12 @@ func (l *Local) goBack() error {
 		for _, n := range carried {
 			src, dst := filepath.Join(l.Dir(), n), filepath.Join(l.former(), n)
 			if exists(src) && !exists(dst) {
-				if err := os.Rename(src, dst); err != nil {
+				if err := rename(src, dst); err != nil {
 					return err
 				}
 			}
 		}
-		if err := os.RemoveAll(l.Dir()); err != nil {
+		if err := removeAll(l.Dir()); err != nil {
 			return err
 		}
 	}
@@ -197,11 +213,11 @@ func (l *Local) goBack() error {
 		if err := copyFiles(before, filepath.Join(l.former(), "data")); err != nil {
 			return err
 		}
-		if err := os.RemoveAll(before); err != nil {
+		if err := removeAll(before); err != nil {
 			return err
 		}
 	}
-	return os.Rename(l.former(), l.Dir())
+	return rename(l.former(), l.Dir())
 }
 
 // Recover ends an update that was cut off, for instance by a power failure.
@@ -213,7 +229,7 @@ func (l *Local) Recover() error {
 	if exists(l.Dir()) {
 		b, err := os.ReadFile(l.mark())
 		if errors.Is(err, fs.ErrNotExist) {
-			return os.RemoveAll(l.former()) // it had ended
+			return removeAll(l.former()) // it had ended
 		}
 		if pid, _ := strconv.Atoi(strings.TrimSpace(string(b))); pid > 0 && pid != os.Getpid() && proc.Alive(pid) {
 			return nil
@@ -233,10 +249,10 @@ func move(from, to string) error {
 		if !exists(src) {
 			continue
 		}
-		if err := os.RemoveAll(dst); err != nil {
+		if err := removeAll(dst); err != nil {
 			return err
 		}
-		if err := os.Rename(src, dst); err != nil {
+		if err := rename(src, dst); err != nil {
 			return err
 		}
 	}
