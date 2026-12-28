@@ -168,7 +168,7 @@ func (Translator) TranslateResponse(from, to shared.Format, model string, body [
 	}
 	u := usageOf[from](v)
 	if from == to {
-		return body, u, nil
+		return countsAsNumbers(body), u, nil
 	}
 	pivot := v
 	if from != shared.FormatOpenAI {

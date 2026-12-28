@@ -865,7 +865,14 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 	}
 
 	if stream && strings.Contains(resp.ContentType, "text/event-stream") {
-		up := resp.Body
+		refused, up := firstEventError(resp.Body)
+		if refused != nil {
+			up.Close()
+			if rl != nil {
+				rl.Error("the upstream's stream began with an error: " + refused.message)
+			}
+			return nil, refused
+		}
 		if rl != nil {
 			up = rl.ProviderStream(up)
 		}

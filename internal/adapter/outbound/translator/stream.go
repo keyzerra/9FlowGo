@@ -3,6 +3,7 @@ package translator
 import (
 	"bytes"
 	"encoding/json"
+	"regexp"
 	"strings"
 	"time"
 
@@ -41,7 +42,19 @@ func rawEvent(ev port.SSEEvent) []byte {
 
 // ===================== passthrough & chain =====================
 
-// passthrough forwards events unchanged and only reads usage.
+// nullCount is a token count sent as null, as LiteLLM does. OpenAI's API has
+// numbers there, and strict clients such as Grok Build fail on anything else.
+// Inside a text the quotes are escaped, so it matches only real members.
+var nullCount = regexp.MustCompile(`"((?:accepted_prediction|audio|cache_write|cached|image|reasoning|rejected_prediction|text|video)_tokens)"\s*:\s*null`)
+
+func countsAsNumbers(data []byte) []byte {
+	if !bytes.Contains(data, []byte("_tokens_details")) {
+		return data
+	}
+	return nullCount.ReplaceAll(data, []byte(`"$1":0`))
+}
+
+// passthrough forwards events unchanged, but for nullCount, and reads usage.
 type passthrough struct {
 	acc func(u *usage.TokenUsage, v map[string]any)
 	u   usage.TokenUsage
@@ -53,7 +66,7 @@ func (p *passthrough) Event(ev port.SSEEvent) ([]byte, error) {
 			p.acc(&p.u, v)
 		}
 	}
-	return rawEvent(ev), nil
+	return countsAsNumbers(rawEvent(ev)), nil
 }
 func (p *passthrough) Finish() []byte          { return nil }
 func (p *passthrough) Usage() usage.TokenUsage { return p.u }

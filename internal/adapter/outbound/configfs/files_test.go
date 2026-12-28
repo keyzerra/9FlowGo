@@ -74,3 +74,15 @@ func TestOldBackupNameCounts(t *testing.T) {
 		t.Errorf("old backup = %q", b)
 	}
 }
+
+func TestNoBackupOfOurOwnFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "crush.json")
+	for _, s := range []string{`{"9flowgo":{"api_key":"sk-1"}}`, `{}`} { // Apply makes it, Reset empties it
+		if err := (Files{}).Write(path, []byte(s)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := os.Stat(path + BackupSuffix); err == nil {
+		t.Error("the key is still in a backup")
+	}
+}

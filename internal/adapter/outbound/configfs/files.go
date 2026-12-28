@@ -2,6 +2,7 @@
 package configfs
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -99,6 +100,11 @@ func backupOnce(target string) error {
 	src, err := os.ReadFile(target)
 	if err != nil {
 		return err
+	}
+	// A file 9FlowGo made has no original: a copy would only keep its key around
+	// after a reset.
+	if made := []byte("9flowgo"); bytes.Contains(bytes.ToLower(src), made) || bytes.Contains(bytes.ToLower([]byte(filepath.Base(target))), made) {
+		return nil
 	}
 	// O_EXCL: never follow or clobber something planted at the backup path.
 	f, err := os.OpenFile(bak, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
