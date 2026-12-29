@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/toolbox"
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
 )
 
@@ -16,15 +17,15 @@ import (
 //
 // uninstall, when set, takes the program off this computer and reports whether
 // it is gone; the menu then ends with a *Gone. It is nil for a 9FlowGo on
-// another computer.
-func Menu(ui *UI, c *Client, svc *clitools.Service, back string, open func(url string) error, uninstall func() (bool, error)) error {
-	m := &menu{ui: ui, c: c, svc: svc, open: open, uninstall: uninstall}
+// another computer. box installs coding tools; nil where that is not possible.
+func Menu(ui *UI, c *Client, svc *clitools.Service, box *toolbox.Manager, back string, open func(url string) error, uninstall func() (bool, error)) error {
+	m := &menu{ui: ui, c: c, svc: svc, box: box, open: open, uninstall: uninstall}
 	err := m.loop(nil, "9FlowGo", back, m.header, func() ([]item, error) {
 		return []item{
 			{"Providers", "accounts and API keys of AI services", m.providers},
 			{"API keys", "keys your tools use to reach 9FlowGo", m.keys},
 			{"Combos", "several models behind one name", m.combos},
-			{"CLI tools", "point coding tools on this computer here", m.cliTools},
+			{"CLI tools", "install coding tools and point them here", m.cliTools},
 			{"Settings", "tunnel, token saver, strategies, password", m.settings},
 		}, nil
 	})
@@ -51,6 +52,7 @@ type menu struct {
 	ui   *UI
 	c    *Client
 	svc  *clitools.Service
+	box  *toolbox.Manager
 	open func(string) error
 }
 
@@ -700,8 +702,15 @@ func (m *menu) pickModels(list []string) ([]string, error) {
 func (m *menu) cliTools() error {
 	return m.loop([]string{"9FlowGo"}, "CLI tools", "", nil, func() ([]item, error) {
 		var items []item
+		known := map[string]bool{}
 		for _, st := range m.svc.All() {
+			known[st.ID] = true
 			note := "not found on this computer"
+			if m.box != nil && toolbox.Name(st.ID) != "" {
+				t := m.box.Tool(st.ID)
+				st.Installed = st.Installed || t.Installed
+				note = toolNote(t)
+			}
 			switch {
 			case st.Error != "":
 				note = st.Error
@@ -712,17 +721,34 @@ func (m *menu) cliTools() error {
 			}
 			items = append(items, item{st.Name, note, func() error { return m.tool(st.ID, st.Name) }})
 		}
+		if m.box != nil { // those that need no settings from here
+			for _, id := range byName() {
+				if name := toolbox.Name(id); !known[id] {
+					items = append(items, item{name, toolNote(m.box.Tool(id)), func() error { return m.boxTool(id, name) }})
+				}
+			}
+		}
 		return items, nil
 	})
 }
 
 func (m *menu) tool(id, name string) error {
-	return m.loop([]string{"9FlowGo", "CLI tools"}, name, "", nil, func() ([]item, error) {
+	var header func() []string
+	if m.box != nil && toolbox.Name(id) != "" {
+		header = func() []string { return toolHeader(m.box.Tool(id)) }
+	}
+	return m.loop([]string{"9FlowGo", "CLI tools"}, name, "", header, func() ([]item, error) {
 		st, err := m.svc.Status(id)
 		if err != nil {
 			return nil, err
 		}
-		return []item{
+		var first, last []item
+		if header != nil {
+			if last = m.toolActions(id, name); !m.box.Tool(id).Installed {
+				first, last = last, nil // nothing to set up before it is here
+			}
+		}
+		return append(append(first, []item{
 			{"Set up", st.ConfigPath, func() error { return m.setUp(id, name) }},
 			{"Undo", "take the 9FlowGo settings out again", func() error {
 				yes, err := m.ui.Confirm("Remove the 9FlowGo settings from " + name + "?")
@@ -734,7 +760,7 @@ func (m *menu) tool(id, name string) error {
 				}
 				return m.done("Removed")
 			}},
-		}, nil
+		}...), last...), nil
 	})
 }
 
@@ -753,7 +779,7 @@ func (m *menu) setUp(id, name string) error {
 	}
 	m.ui.Clear()
 	model := rows[n].Label
-	st, err := m.svc.Apply(context.Background(), id, clitools.Params{BaseURL: m.c.Base + "/v1", APIKey: key, Model: model})
+	st, err := m.svc.Apply(context.Background(), id, toolParams(id, m.c.Base+"/v1", key, model))
 	if err != nil {
 		return err
 	}

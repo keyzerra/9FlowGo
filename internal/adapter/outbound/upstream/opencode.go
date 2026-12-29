@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/useragent"
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
 )
@@ -44,8 +45,8 @@ func openCodeBaseModel(model string) string {
 
 func openCodeIsResponses(model string) bool {
 	base := openCodeBaseModel(model)
-	return base == "muse-spark-1.2-contributor-free" || base == "muse-spark-1.3-contributor-free" ||
-		strings.HasPrefix(base, "muse-spark")
+	return strings.HasPrefix(base, "muse-") || base == "muse-spark-1.2-contributor-free" || base == "muse-spark-1.3-contributor-free" ||
+		strings.HasPrefix(base, "muse-")
 }
 
 func openCodeIsMessages(model string) bool {
@@ -319,4 +320,40 @@ func sanitizeOpenCodeResponsesItems(body map[string]any) {
 		out = append(out, item)
 	}
 	body["input"] = out
+}
+
+// OpenCodeFreeModels lists what OpenCode gives away now. The names change every
+// few weeks, and a request for one that is gone fails.
+func OpenCodeFreeModels(ctx context.Context) ([]map[string]any, error) {
+	return openCodeFreeModels(ctx, "https://opencode.ai/zen/v1/models")
+}
+
+func openCodeFreeModels(ctx context.Context, url string) ([]map[string]any, error) {
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("x-opencode-client", "desktop")
+	resp, err := (&http.Client{Transport: useragent.Wrap(nil)}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var v struct{ Data []map[string]any }
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("OpenCode answered HTTP %d", resp.StatusCode)
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&v); err != nil {
+		return nil, err
+	}
+	var out []map[string]any
+	for _, m := range v.Data {
+		id := jsString(m["id"])
+		if id != "deepseek-v4-flash-free" && (strings.HasSuffix(id, "-free") || id == "big-pickle") {
+			out = append(out, map[string]any{"id": id, "name": m["name"]})
+		}
+	}
+	return out, nil
 }

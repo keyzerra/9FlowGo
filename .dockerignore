@@ -1,0 +1,21 @@
+.git
+.github
+bench
+docs
+
+# made by a build
+9flow-go
+*.exe
+dist
+**/node_modules
+web-ui/.next
+web-ui/out
+internal/adapter/inbound/http/webui/*
+!internal/adapter/inbound/http/webui/README.md
+
+# data and secrets
+*.db
+*.db-shm
+*.db-wal
+**/.env
+**/.env.*

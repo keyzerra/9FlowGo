@@ -50,6 +50,36 @@ func TestAuthConfigTests(t *testing.T) {
 	}
 }
 
+// A session from before the password was ever changed must not come back when a
+// reset leaves the first password again.
+func TestResetEndsEarlierSessions(t *testing.T) {
+	h := newHarness(t)
+	first, second := newAuthClient(t, h.srv.URL), newAuthClient(t, h.srv.URL)
+	login := func(a *authClient, password string) {
+		t.Helper()
+		if code, _, _ := a.do("POST", "/api/auth/login", map[string]any{"password": password}, nil); code != 200 {
+			t.Fatalf("login: %d", code)
+		}
+	}
+	gone := func(a *authClient, when string) {
+		t.Helper()
+		if code, _, _ := a.do("GET", "/api/settings", nil, nil); code != 401 {
+			t.Errorf("a session is still open after %s: %d", when, code)
+		}
+	}
+	login(first, "123456")
+	h.mustAdmin("POST", "/api/auth/reset-password", nil, 200)
+	gone(first, "a reset of the first password")
+	login(first, "123456")
+	login(second, "123456")
+	if code, _, _ := second.do("POST", "/api/auth/password", map[string]any{"currentPassword": "123456", "newPassword": "a-long-password"}, nil); code != 200 {
+		t.Fatalf("change password: %d", code)
+	}
+	h.mustAdmin("POST", "/api/auth/reset-password", nil, 200)
+	gone(first, "a change and a reset")
+	gone(second, "a reset")
+}
+
 func TestResetPassword(t *testing.T) {
 	h := newHarness(t)
 	a := newAuthClient(t, h.srv.URL)

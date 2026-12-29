@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
-import Image from "next/image";
+import { Checking, NotInstalled, ToolMessage, ToolSectionHeader } from "./ToolPage";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
@@ -13,7 +13,6 @@ const CLOUD_URL = process.env.NEXT_PUBLIC_CLOUD_URL;
 export default function DroidToolCard({
   tool,
   isExpanded,
-  onToggle,
   baseUrl,
   hasActiveProviders,
   apiKeys,
@@ -36,7 +35,6 @@ export default function DroidToolCard({
   const [modalOpen, setModalOpen] = useState(false);
   const [modelAliases, setModelAliases] = useState({});
   const [showManualConfigModal, setShowManualConfigModal] = useState(false);
-  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [customBaseUrl, setCustomBaseUrl] = useState("");
   const hasInitializedModel = useRef(false);
 
@@ -225,77 +223,27 @@ export default function DroidToolCard({
   };
 
   return (
-    <Card padding="xs" className="overflow-hidden">
-      <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-8 flex items-center justify-center shrink-0">
-            <Image src="/providers/droid.png" alt={tool.name} width={32} height={32} className="size-8 object-contain rounded-lg" sizes="32px" onError={(e) => { e.target.style.display = "none"; }} loading="lazy" decoding="async" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h3 className="font-medium text-sm">{tool.name}</h3>
-              {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[10px]">Connected</span>}
-              {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[10px]">Not configured</span>}
-              {configStatus === "other" && <span className="kz-tag kz-tag-info text-[10px]">Other</span>}
-            </div>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
-        </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
-      </div>
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader>
+        {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
+        {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[11px]">Not configured</span>}
+        {configStatus === "other" && <span className="kz-tag kz-tag-info text-[11px]">Other</span>}
+      </ToolSectionHeader>
 
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {checkingDroid && (
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="material-symbols-outlined animate-spin">progress_activity</span>
-              <span>Checking Factory Droid CLI...</span>
-            </div>
+            <Checking />
           )}
 
-          {!checkingDroid && droidStatus && !droidStatus.installed && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-yellow-500">warning</span>
-                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <p className="font-medium text-yellow-600 dark:text-yellow-400">Factory Droid CLI not detected locally</p>
-                    <p className="text-sm text-text-muted">Manual configuration is still available if 9FlowGo is deployed on a remote server.</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 pl-9">
-                  <Button variant="secondary" size="sm" onClick={() => setShowManualConfigModal(true)} className="!bg-yellow-500/20 !border-yellow-500/40 !text-yellow-700 dark:!text-yellow-300 hover:!bg-yellow-500/30">
-                    <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
-                    Manual Config
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowInstallGuide(!showInstallGuide)}>
-                    <span className="material-symbols-outlined text-[18px] mr-1">{showInstallGuide ? "expand_less" : "help"}</span>
-                    {showInstallGuide ? "Hide" : "How to Install"}
-                  </Button>
-                </div>
-              </div>
-              {showInstallGuide && (
-                <div className="p-4 bg-surface border border-border rounded-lg">
-                  <h4 className="font-medium mb-3">Installation Guide</h4>
-                  <div className="space-y-3 text-sm">
-                    <div>
-                      <p className="text-text-muted mb-1">macOS / Linux / Windows:</p>
-                      <code className="block px-3 py-2 bg-black/5 dark:bg-white/5 rounded font-mono text-xs">curl -fsSL https://app.factory.ai/cli | sh</code>
-                    </div>
-                    <p className="text-text-muted">After installation, run <code className="px-1 bg-black/5 dark:bg-white/5 rounded">droid</code> to verify.</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          {!checkingDroid && droidStatus && !droidStatus.installed && <NotInstalled onManualConfig={() => setShowManualConfigModal(true)} />}
 
           {!checkingDroid && droidStatus?.installed && (
             <>
-              <div className="flex flex-col gap-2">
+              <div className="kz-fields">
                 {/* Endpoint (selector) */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-endpoint">
+                  <span className="kz-field-label">Address</span>
                   <BaseUrlSelect
                     value={customBaseUrl || getDisplayUrl()}
                     onChange={setCustomBaseUrl}
@@ -310,34 +258,31 @@ export default function DroidToolCard({
 
                 {/* Current configured */}
                 {droidStatus?.settings?.customModels?.find(m => m.id?.startsWith("custom:9FlowGo"))?.baseUrl && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">Current</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <span className="flex h-9 min-w-0 items-center truncate rounded-[10px] px-3 text-xs text-text-muted lg-inset">
+                  <div className="kz-field is-current">
+                    <span>The tool uses now</span>
+                    <span translate="no" className="truncate font-mono">
                       {droidStatus.settings.customModels.find(m => m.id?.startsWith("custom:9FlowGo")).baseUrl}
                     </span>
                   </div>
                 )}
 
                 {/* API Key */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-key">
+                  <span className="kz-field-label">API Key</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
                 {/* Models */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">
+                <div className="kz-field">
+                  <span className="kz-field-label">
                     Models {modelList.length > 0 && <span className="text-primary">({modelList.length})</span>}
                   </span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                   <div className="flex-1 flex flex-col gap-1">
                     {/* Model list */}
                     {modelList.length > 0 && (
                       <div className="flex flex-col gap-0.5 mb-1">
                         {modelList.map((id) => (
-                          <div key={id} className="flex items-center gap-1.5 px-2 py-1 bg-bg-secondary rounded border border-border">
+                          <div key={id} className="flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 lg-inset">
                             <span className="flex-1 text-xs font-mono truncate">{id}</span>
                             <button onClick={() => removeModel(id)} className="text-text-muted hover:text-red-500 transition-colors shrink-0" title="Remove">
                               <span className="material-symbols-outlined text-[12px]">close</span>
@@ -354,16 +299,16 @@ export default function DroidToolCard({
                         onChange={(e) => setModelInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addModel(); } }}
                         placeholder="provider/model-id"
-                        className="h-9 w-full min-w-0 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+                        className="h-10 w-full min-w-0 rounded-[14px] px-3 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                       />
                       <button
                         onClick={() => setModalOpen(true)}
                         disabled={!hasActiveProviders}
-                        className={`h-9 rounded-full px-3 border text-xs shrink-0 ${hasActiveProviders ? "bg-surface border-border hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}
+                        className="kz-pick"
                       >
                         Select
                       </button>
-                      <button onClick={addModel} disabled={!modelInput.trim()} className="h-9 rounded-full px-3 border lg-inset hover:border-brand-500 text-xs shrink-0 disabled:opacity-50" title="Add model">
+                      <button onClick={addModel} disabled={!modelInput.trim()} className="kz-pick" aria-label="Add model" title="Add model">
                         <span className="material-symbols-outlined text-[14px]">add</span>
                       </button>
                     </div>
@@ -371,14 +316,9 @@ export default function DroidToolCard({
                 </div>
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
+              <ToolMessage message={message} />
 
-              <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
+              <div className="kz-actions">
                 <Button variant="primary" size="md" onClick={handleApplySettings} disabled={modelList.length === 0} loading={applying}>
                   <span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply
                 </Button>
@@ -388,6 +328,7 @@ export default function DroidToolCard({
                 <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)}>
                   <span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config
                 </Button>
+                {modelList.length === 0 && <span className="kz-actions-hint">{modelInput.trim() ? "Press + to add the model." : "Choose a model first."}</span>}
               </div>
             </>
           )}

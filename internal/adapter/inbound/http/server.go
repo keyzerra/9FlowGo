@@ -19,6 +19,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/application/injection"
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/application/oauthflow"
+	"github.com/keyzerra/9FlowGo/internal/application/odysseus"
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/application/tunnel"
 	"github.com/keyzerra/9FlowGo/internal/application/version"
@@ -69,6 +70,8 @@ type Server struct {
 	DefaultPrices func() any                   // optional: built-in prices for the price editor
 	ProxyPools    *management.ProxyPoolService // optional
 	CLITools      *clitools.Service            // optional
+	Odysseus      *odysseus.Service            // optional
+	Toolbox       Toolbox                      // optional: installs the coding tools
 	Tunnel        *tunnel.Service              // optional
 	Version       *version.Service             // optional
 	Terminal      *terminal.Manager            // optional: shells of the Terminal page
@@ -126,6 +129,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /codex/{rest...}", s.chatHandler(shared.FormatOpenAIResponses))
 	// Gemini-native clients.
 	for _, prefix := range []string{"/v1beta", "/api/v1beta"} {
+		mux.HandleFunc("GET "+prefix+"/models", s.geminiModels)
 		mux.HandleFunc("POST "+prefix+"/models/{rest...}", s.chatHandlerWith(shared.FormatGemini, geminiPrepare))
 	}
 

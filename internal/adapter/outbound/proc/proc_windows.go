@@ -1,6 +1,6 @@
 //go:build windows
 
-package headroom
+package proc
 
 import (
 	"os"
@@ -8,7 +8,8 @@ import (
 	"syscall"
 )
 
-func pidAlive(pid int) bool {
+// Alive reports whether the process exists.
+func Alive(pid int) bool {
 	h, err := syscall.OpenProcess(syscall.PROCESS_QUERY_INFORMATION, false, uint32(pid))
 	if err != nil {
 		return false
@@ -21,8 +22,15 @@ func pidAlive(pid int) bool {
 	return code == 259 // STILL_ACTIVE
 }
 
-func terminate(p *os.Process) error { return p.Kill() }
+// Terminate asks the process to end.
+func Terminate(p *os.Process) error { return p.Kill() }
 
-func detach(cmd *exec.Cmd) {
+// Detach lets the process outlive 9FlowGo.
+func Detach(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008 | 0x00000200} // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+}
+
+// Hide keeps a console window from opening.
+func Hide(cmd *exec.Cmd) {
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 }

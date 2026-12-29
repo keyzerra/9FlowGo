@@ -29,7 +29,7 @@ func TestTerminalMenu(t *testing.T) {
 			t.Fatal(err)
 		}
 		opened := func(u string) error { fmt.Fprintln(out, "OPEN", u); return nil }
-		if ended = cli.Menu(ui, c, &clitools.Service{}, "exit", opened, uninstall); ended != nil && uninstall == nil {
+		if ended = cli.Menu(ui, c, &clitools.Service{}, nil, "exit", opened, uninstall); ended != nil && uninstall == nil {
 			t.Fatalf("%v\n%s", ended, out)
 		}
 		return out.String()

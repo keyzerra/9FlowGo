@@ -4,10 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import { getDefaultPricing, formatCost } from "open-sse/providers/pricing.js";
 import { useDialogBehavior } from "./Modal";
 
+const pricingFields = ["input", "output", "cached", "reasoning", "cache_creation"];
+
 export default function PricingModal({ isOpen, onClose, onSave }) {
   const [pricingData, setPricingData] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [changed, setChanged] = useState({}); // { provider: { model: true } }
   const panelRef = useRef(null);
   useDialogBehavior({ isOpen, onClose, panelRef });
 
@@ -19,6 +22,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
 
   const loadPricing = async () => {
     setLoading(true);
+    setChanged({});
     try {
       const response = await fetch("/api/pricing");
       if (response.ok) {
@@ -42,22 +46,34 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
     const numValue = parseFloat(value);
     if (isNaN(numValue) || numValue < 0) return;
 
-    setPricingData(prev => {
-      const newData = { ...prev };
-      if (!newData[provider]) newData[provider] = {};
-      if (!newData[provider][model]) newData[provider][model] = {};
-      newData[provider][model][field] = numValue;
-      return newData;
-    });
+    setPricingData(prev => ({
+      ...prev,
+      [provider]: { ...prev[provider], [model]: { ...prev[provider]?.[model], [field]: numValue } },
+    }));
+    setChanged(prev => ({ ...prev, [provider]: { ...prev[provider], [model]: true } }));
   };
 
   const handleSave = async () => {
+    // Only what was edited: anything sent becomes the user's own price, and
+    // would no longer follow the built-in ones.
+    const edited = {};
+    for (const [provider, models] of Object.entries(changed)) {
+      edited[provider] = {};
+      for (const model of Object.keys(models)) {
+        const price = pricingData[provider]?.[model] || {};
+        edited[provider][model] = Object.fromEntries(pricingFields.filter((f) => typeof price[f] === "number").map((f) => [f, price[f]]));
+      }
+    }
+    if (Object.keys(edited).length === 0) {
+      onClose();
+      return;
+    }
     setSaving(true);
     try {
       const response = await fetch("/api/pricing", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pricingData)
+        body: JSON.stringify(edited)
       });
 
       if (response.ok) {
@@ -83,6 +99,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
       if (response.ok) {
         const defaults = getDefaultPricing();
         setPricingData(defaults);
+        setChanged({});
       }
     } catch (error) {
       console.error("Failed to reset pricing:", error);
@@ -94,7 +111,6 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
 
   // Get all unique providers and models for display
   const allProviders = Object.keys(pricingData).sort();
-  const pricingFields = ["input", "output", "cached", "reasoning", "cache_creation"];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

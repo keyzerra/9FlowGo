@@ -3,6 +3,7 @@ package translator
 import (
 	"bytes"
 	"encoding/json"
+	"regexp"
 	"strings"
 	"time"
 
@@ -41,7 +42,19 @@ func rawEvent(ev port.SSEEvent) []byte {
 
 // ===================== passthrough & chain =====================
 
-// passthrough forwards events unchanged and only reads usage.
+// nullCount is a token count sent as null, as LiteLLM does. OpenAI's API has
+// numbers there, and strict clients such as Grok Build fail on anything else.
+// Inside a text the quotes are escaped, so it matches only real members.
+var nullCount = regexp.MustCompile(`"((?:accepted_prediction|audio|cache_write|cached|image|reasoning|rejected_prediction|text|video)_tokens)"\s*:\s*null`)
+
+func countsAsNumbers(data []byte) []byte {
+	if !bytes.Contains(data, []byte("_tokens_details")) {
+		return data
+	}
+	return nullCount.ReplaceAll(data, []byte(`"$1":0`))
+}
+
+// passthrough forwards events unchanged, but for nullCount, and reads usage.
 type passthrough struct {
 	acc func(u *usage.TokenUsage, v map[string]any)
 	u   usage.TokenUsage
@@ -53,7 +66,7 @@ func (p *passthrough) Event(ev port.SSEEvent) ([]byte, error) {
 			p.acc(&p.u, v)
 		}
 	}
-	return rawEvent(ev), nil
+	return countsAsNumbers(rawEvent(ev)), nil
 }
 func (p *passthrough) Finish() []byte          { return nil }
 func (p *passthrough) Usage() usage.TokenUsage { return p.u }
@@ -71,7 +84,7 @@ var streamUsage = map[shared.Format]func(u *usage.TokenUsage, v map[string]any){
 			*u = claudeUsage(asMap(asMap(v["message"])["usage"]))
 		case "message_delta":
 			if mu := asMap(v["usage"]); mu != nil {
-				u.Completion = asInt(mu["output_tokens"])
+				claudeDelta(u, mu)
 			}
 		}
 	},
@@ -224,10 +237,7 @@ func (s *claudeToOpenAIStream) Event(ev port.SSEEvent) ([]byte, error) {
 	case "message_delta":
 		s.finish = mapStop(claudeStopToOpenAI, asString(asMap(v["delta"])["stop_reason"]), "stop")
 		if u := asMap(v["usage"]); u != nil {
-			s.u.Completion = asInt(u["output_tokens"])
-			if it := asInt(u["input_tokens"]); it > 0 {
-				s.u.Prompt = it
-			}
+			claudeDelta(&s.u, u)
 		}
 	case "message_stop":
 		s.sigs.save()
@@ -248,11 +258,10 @@ func (s *claudeToOpenAIStream) final() []byte {
 		s.finish = "stop"
 	}
 	out := s.chunk(map[string]any{}, s.finish)
-	prompt := s.u.Prompt + s.u.CacheRead + s.u.CacheWrite
 	out = append(out, sseData(map[string]any{
 		"id": s.id, "object": "chat.completion.chunk", "created": s.created, "model": s.model,
 		"choices": []any{},
-		"usage":   map[string]any{"prompt_tokens": prompt, "completion_tokens": s.u.Completion, "total_tokens": prompt + s.u.Completion},
+		"usage":   openAIUsageObject(s.u),
 	})...)
 	return out
 }

@@ -64,3 +64,14 @@ jobs:
           .github/scripts/release-notes.sh "${VERSION%%-*}" > notes.md
           case $VERSION in *-*) pre=--prerelease ;; *) pre= ;; esac
           gh release create "v$VERSION" dist/* --verify-tag --title "9FlowGo $VERSION" --notes-file notes.md $pre
+
+  # After the programs, so that trouble with the image does not hold them back:
+  # "Re-run failed jobs" publishes it later.
+  docker:
+    needs: publish
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: true

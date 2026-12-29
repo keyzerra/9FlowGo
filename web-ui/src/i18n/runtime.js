@@ -66,13 +66,19 @@ export function translate(text) {
   return text.slice(0, start) + hit + text.slice(start + core.length);
 }
 
+// Names, paths and values are marked with translate="no" (which browsers respect
+// too) or data-i18n-skip.
+function isUntranslated(el) {
+  return !!el.hasAttribute && (el.hasAttribute("data-i18n-skip") || el.getAttribute("translate") === "no");
+}
+
 // Translate one attribute, remembering its source value so locale switches and
 // React re-renders stay idempotent.
 function processAttribute(element, name) {
   if (!element || typeof element.hasAttribute !== "function" || !element.hasAttribute(name)) return;
 
   for (let el = element; el; el = el.parentElement) {
-    if (el.hasAttribute && el.hasAttribute("data-i18n-skip")) return;
+    if (isUntranslated(el)) return;
   }
 
   const current = element.getAttribute(name);
@@ -124,10 +130,10 @@ function processTextNode(node) {
   const parent = node.parentElement;
   if (!parent) return;
 
-  // Skip if parent or any ancestor has data-i18n-skip attribute
+  // Skip names and values, also those inside of a marked ancestor
   let element = parent;
   while (element) {
-    if (element.hasAttribute && element.hasAttribute('data-i18n-skip')) {
+    if (isUntranslated(element)) {
       return;
     }
     element = element.parentElement;

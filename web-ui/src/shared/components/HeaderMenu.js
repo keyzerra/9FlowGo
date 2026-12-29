@@ -7,6 +7,7 @@ import { ConfirmModal } from "./Modal";
 import KeyzerraMark from "./KeyzerraMark";
 import { APP_CONFIG } from "@/shared/constants/config";
 import useFarewellStore from "@/store/farewellStore";
+import useTourStore from "@/store/tourStore";
 
 function MenuItem({ icon, label, hint, onClick, trailing, danger }) {
   return (
@@ -130,6 +131,12 @@ export default function HeaderMenu() {
                 label="Change Log"
                 hint="What's new in each release"
                 onClick={() => { close(); setChangelogOpen(true); }}
+              />
+              <MenuItem
+                icon="explore"
+                label="Take the tour"
+                hint="What 9FlowGo does, in a minute"
+                onClick={() => { close(); useTourStore.getState().start(); }}
               />
             </div>
             <div className="kz-menu-group kz-menu-group-rule">

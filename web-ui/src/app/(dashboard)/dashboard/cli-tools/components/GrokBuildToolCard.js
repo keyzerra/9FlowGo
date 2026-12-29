@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import { useModelCaps } from "@/shared/hooks/useModelCaps";
-import Image from "next/image";
+import { Advanced, Checking, NotInstalled, ToolMessage, ToolNotes, ToolSectionHeader } from "./ToolPage";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
@@ -19,19 +19,15 @@ const SUBAGENT_TYPES = [
 
 function ModelField({ label, value, placeholder, onChange, onSelect, disabled, help }) {
   return (
-    <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-      <div className="sm:text-right">
-        <span className="text-xs font-semibold text-text-main sm:text-sm">{label}</span>
-        {help && <p className="mt-0.5 text-[10px] leading-tight text-text-muted">{help}</p>}
-      </div>
-      <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+    <div className="kz-field">
+      <span className="kz-field-label">{label}{help && <span className="kz-field-help">{help}</span>}</span>
       <div className="relative w-full min-w-0">
         <input
           type="text"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+          className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-8 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
         />
         {value && (
           <button
@@ -48,11 +44,7 @@ function ModelField({ label, value, placeholder, onChange, onSelect, disabled, h
         type="button"
         onClick={onSelect}
         disabled={disabled}
-        className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${
-          !disabled
-            ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer"
-            : "opacity-50 cursor-not-allowed border-border"
-        }`}
+        className="kz-pick"
       >
         Select
       </button>
@@ -63,7 +55,6 @@ function ModelField({ label, value, placeholder, onChange, onSelect, disabled, h
 export default function GrokBuildToolCard({
   tool,
   isExpanded,
-  onToggle,
   hasActiveProviders,
   apiKeys,
   activeProviders,
@@ -252,97 +243,44 @@ export default function GrokBuildToolCard({
   };
 
   return (
-    <Card padding="xs" className="overflow-hidden">
-      <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-8 flex items-center justify-center shrink-0">
-            <Image
-              src={tool.image || "/providers/grok-cli.png"}
-              alt={tool.name}
-              width={32}
-              height={32}
-              className="size-8 object-contain rounded-lg"
-              sizes="32px"
-              onError={(e) => { e.target.style.display = "none"; }}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h3 className="font-medium text-sm">{tool.name}</h3>
-              {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[10px]">Connected</span>}
-              {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[10px]">Not configured</span>}
-              {configStatus === "other" && <span className="kz-tag kz-tag-info text-[10px]">Other</span>}
-            </div>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
-        </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
-      </div>
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader>
+        {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
+        {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[11px]">Not configured</span>}
+        {configStatus === "other" && <span className="kz-tag kz-tag-info text-[11px]">Other</span>}
+      </ToolSectionHeader>
 
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
-          {checking && <div className="flex items-center gap-2 text-text-muted"><span className="material-symbols-outlined animate-spin">progress_activity</span><span>Checking Grok Build...</span></div>}
+        <div className="flex flex-col gap-4">
+          {checking && <Checking />}
 
-          {!checking && grokStatus && !grokStatus.installed && (
-            <div className="flex flex-col gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-yellow-500">warning</span>
-                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  <p className="font-medium text-yellow-600 dark:text-yellow-400">Grok Build not detected locally</p>
-                  <code className="block mt-2 p-2 bg-black/20 rounded text-xs font-mono">curl -fsSL https://x.ai/cli/install.sh | bash</code>
-                </div>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => setShowManualConfigModal(true)} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>Manual Config</Button>
-            </div>
-          )}
+          {!checking && grokStatus && !grokStatus.installed && <NotInstalled onManualConfig={() => setShowManualConfigModal(true)} />}
 
           {!checking && grokStatus?.installed && (
             <>
-              <div className="flex flex-col gap-2">
-                {tool.notes?.length > 0 && (
-                  <div className="mb-2 flex flex-col gap-2">
-                    {tool.notes.map((note, index) => (
-                      <div key={index} className={`flex items-start gap-2 rounded p-2 text-xs ${note.type === "warning" ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" : "bg-blue-500/10 text-blue-600 dark:text-blue-400"}`}>
-                        <span className="material-symbols-outlined mt-0.5 text-[14px]">{note.type === "warning" ? "warning" : "info"}</span>
-                        <span>{note.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+              <div className="kz-fields">
+                <div className="kz-field is-endpoint">
+                  <span className="kz-field-label">Address</span>
                   <BaseUrlSelect value={customBaseUrl || getEffectiveBaseUrl()} onChange={setCustomBaseUrl} requiresExternalUrl={tool.requiresExternalUrl} tunnelEnabled={tunnelEnabled} tunnelPublicUrl={tunnelPublicUrl} tailscaleEnabled={tailscaleEnabled} tailscaleUrl={tailscaleUrl} currentUrl={currentBaseUrl} />
                 </div>
 
                 {configuredModel?.base_url && (
-                  <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                    <span className="text-xs font-medium text-text-muted sm:text-right">Current</span>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <span className="flex h-9 min-w-0 items-center truncate rounded-[10px] px-3 text-xs text-text-muted lg-inset">{configuredModel.base_url} · {configuredModel.model}{configuredModel.context_window ? ` · ${(configuredModel.context_window / 1000).toLocaleString()}K ctx` : ""}</span>
+                  <div className="kz-field is-current">
+                    <span>The tool uses now</span>
+                    <span translate="no" className="truncate font-mono">{configuredModel.base_url} · {configuredModel.model}{configuredModel.context_window ? ` · ${(configuredModel.context_window / 1000).toLocaleString()}K ctx` : ""}</span>
                   </div>
                 )}
 
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-key">
+                  <span className="kz-field-label">API Key</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
                 <ModelField label="Main Model" value={selectedModel} onChange={setSelectedModel} placeholder="provider/model-id" onSelect={() => setModelTarget("main")} disabled={!hasActiveProviders} />
+              </div>
 
-                <div className="my-1 border-t border-border pt-3">
-                  <div className="mb-2 flex items-start gap-2">
-                    <span className="material-symbols-outlined text-primary text-[16px]">account_tree</span>
-                    <div>
-                      <p className="text-xs font-semibold text-text-main">Subagent model overrides</p>
-                      <p className="text-[10px] text-text-muted">Leave blank to inherit Main Model. Each override keeps its own context window.</p>
-                    </div>
-                  </div>
-                </div>
-
+              <Advanced title="Models for subagents" used={Object.values(subagentModels).some(Boolean)}>
+                <p className="kz-field text-sm text-text-muted">Leave blank to inherit Main Model. Each override keeps its own context window.</p>
                 {SUBAGENT_TYPES.map((type) => (
                   <ModelField
                     key={type.id}
@@ -355,14 +293,17 @@ export default function GrokBuildToolCard({
                     disabled={!hasActiveProviders}
                   />
                 ))}
-              </div>
+              </Advanced>
 
-              {message && <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}><span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span><span>{message.text}</span></div>}
+              <ToolNotes notes={tool.notes} />
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel} loading={applying} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply</Button>
-                <Button variant="secondary" size="md" onClick={handleReset} disabled={!grokStatus?.has9Router} loading={restoring} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">restore</span>Reset</Button>
-                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config</Button>
+              <ToolMessage message={message} />
+
+              <div className="kz-actions">
+                <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel} loading={applying}><span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply</Button>
+                <Button variant="secondary" size="md" onClick={handleReset} disabled={!grokStatus?.has9Router} loading={restoring}><span className="material-symbols-outlined text-[14px] mr-1">restore</span>Reset</Button>
+                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)}><span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config</Button>
+                {!selectedModel && <span className="kz-actions-hint">Choose a model first.</span>}
               </div>
             </>
           )}

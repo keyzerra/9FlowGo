@@ -343,8 +343,21 @@ func (s *Service) PollDevice(ctx context.Context, flowID string) (string, *conne
 	case errors.Is(err, port.ErrAuthorizationPending):
 		return StatusPending, nil, nil
 	case errors.Is(err, port.ErrSlowDown):
+		// GitHub raises its required interval by five seconds for every poll
+		// that arrives too early. Adding five to our own interval is not
+		// enough when the provider advertises a larger one: we would keep
+		// lagging behind and never reach the approved token. Take whichever
+		// is larger, with a bound so a bad value cannot outlive the device code.
 		s.mu.Lock()
-		l.interval += 5 * time.Second
+		delay := l.interval + 5*time.Second
+		var slow port.SlowDownError
+		if errors.As(err, &slow) && slow.RetryAfter > delay {
+			delay = slow.RetryAfter
+		}
+		if delay > 60*time.Second {
+			delay = 60 * time.Second
+		}
+		l.interval = delay
 		l.nextPoll = s.Clock.Now().Add(l.interval)
 		s.mu.Unlock()
 		return StatusPending, nil, nil
@@ -358,6 +371,19 @@ func (s *Service) PollDevice(ctx context.Context, flowID string) (string, *conne
 		return "", nil, err
 	}
 	return StatusComplete, c, nil
+}
+
+// DeviceInterval reports the pacing currently used for a device login, in
+// seconds. Zero means the flow is unknown or already finished. The dashboard
+// uses it to match the server-side backoff instead of polling at a fixed rate.
+func (s *Service) DeviceInterval(flowID string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := s.devices[flowID]
+	if l == nil {
+		return 0
+	}
+	return int(l.interval / time.Second)
 }
 
 func (s *Service) forget(flowID string) {

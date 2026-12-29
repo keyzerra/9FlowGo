@@ -211,7 +211,7 @@ func hermesSettings(doc string) (settings map[string]any, configured, stt bool) 
 // hermesProfileInfo names the profile this service targets.
 func (s *Service) hermesProfileInfo() map[string]any {
 	dir, name := s.Env.hermesHome(), "default"
-	if s.Env.HermesHome != "" && s.Env.HermesHome != filepath.Join(s.Env.Home, ".hermes") {
+	if s.Env.HermesHome != "" && s.Env.HermesHome != s.hermesRoot() {
 		name = filepath.Base(dir)
 	}
 	return map[string]any{"name": name, "dir": dir, "isDefault": name == "default"}

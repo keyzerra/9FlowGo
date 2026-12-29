@@ -118,14 +118,24 @@ func mergeMedia(ps []catalog.Provider) ([]catalog.Provider, error) {
 			for k, v := range media {
 				p.Media[k] = v
 			}
-			// Only media models are added; the chat list stays as it is.
-			var mm []catalog.Model
+			// Only media models are added; the chat list stays as it is. One
+			// that does both (Gemini 2.5 chats and transcribes) is listed twice,
+			// for chat first.
+			chats := map[string]bool{}
 			for _, m := range extra {
-				if m.Kind != "" && m.Kind != "llm" && m.Kind != catalog.KindSystemOne {
+				chats[m.ID] = chats[m.ID] || m.Kind == "" || m.Kind == "llm"
+			}
+			var mm, both []catalog.Model
+			for _, m := range extra {
+				switch {
+				case m.Kind == "" || m.Kind == "llm" || m.Kind == catalog.KindSystemOne:
+				case chats[m.ID]:
+					both = append(both, m)
+				default:
 					mm = append(mm, m)
 				}
 			}
-			p.Models = mergeModels(p.Models, mm)
+			p.Models = append(mergeModels(p.Models, mm), both...)
 			p.Options = mergeOptions(p.Options, mediaOptions[id])
 			continue
 		}

@@ -5,6 +5,7 @@ import Modal from "./Modal";
 import Input from "./Input";
 import Button from "./Button";
 import ModelSelectModal from "./ModelSelectModal";
+import SegmentedControl from "./SegmentedControl";
 import { translate } from "@/i18n/runtime";
 
 const VALID_NAME_REGEX = /^[a-zA-Z0-9_.\-]+$/;
@@ -50,8 +51,52 @@ function ModelItem({ index, model, isFirst, isLast, onEdit, onMoveUp, onMoveDown
   );
 }
 
+// The combos there are already. Those whose name fits can be ticked; the others
+// can be copied under a name that does.
+function ExistingCombos({ combos, prefix, added, onToggle, onCopy }) {
+  const names = new Set(combos.map((c) => c.name));
+  const fits = combos.filter((c) => c.name.startsWith(prefix));
+  const others = combos.filter((c) => !c.name.startsWith(prefix) && !names.has(prefix + c.name));
+  const about = (c) => (
+    <span className="min-w-0 flex-1">
+      <span translate="no" className="block truncate text-sm font-medium text-text-main">{c.name}</span>
+      <span translate="no" className="block truncate font-mono text-xs text-text-muted">{(c.models || []).join(", ")}</span>
+    </span>
+  );
+  return (
+    <div className="custom-scrollbar flex max-h-[50vh] flex-col gap-4 overflow-y-auto">
+      {fits.length > 0 && (
+        <div className="kz-options">
+          {fits.map((c) => (
+            <label key={c.name} className="kz-option cursor-pointer">
+              <input type="checkbox" checked={added.includes(c.name)} onChange={() => onToggle(c.name)} />
+              {about(c)}
+            </label>
+          ))}
+        </div>
+      )}
+      {others.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-[0.8125rem] font-medium">These need another name</h3>
+          <p className="text-xs text-text-muted"><span>Claude Desktop only accepts names that begin with</span> <span translate="no" className="font-mono">{prefix}</span></p>
+          <div className="kz-options">
+            {others.map((c) => (
+              <div key={c.name} className="kz-option">
+                {about(c)}
+                <Button variant="secondary" size="sm" onClick={() => onCopy(c)}>Make a copy</Button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // Reusable Combo create/edit modal. forcePrefix auto-prepends to name.
-export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindFilter = null, forcePrefix = "", title }) {
+// With onToggle it also offers the combos there are; added are those in use.
+// onSave may return an error to show.
+export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindFilter = null, forcePrefix = "", title, added = [], onToggle }) {
   // Strip prefix when editing existing combo so user only edits suffix
   const initialName = combo?.name
     ? (forcePrefix && combo.name.startsWith(forcePrefix) ? combo.name.slice(forcePrefix.length) : combo.name)
@@ -62,6 +107,28 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState("");
   const [modelAliases, setModelAliases] = useState({});
+  const [saveError, setSaveError] = useState("");
+  const [combos, setCombos] = useState(onToggle ? null : []); // null while loading
+  const [tab, setTab] = useState("existing");
+  const picks = !!onToggle;
+  const picking = picks && tab === "existing" && combos?.length !== 0;
+
+  useEffect(() => {
+    if (!isOpen || !picks) return undefined;
+    let mounted = true;
+    fetch("/api/combos")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (mounted) setCombos((d?.combos || []).filter((c) => !c.kind || c.kind === "llm")); })
+      .catch(() => { if (mounted) setCombos([]); });
+    return () => { mounted = false; };
+  }, [isOpen, picks]);
+
+  const copyCombo = (c) => {
+    setName(c.name);
+    setModels(c.models || []);
+    setNameError("");
+    setTab("new");
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -103,7 +170,9 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
   const handleSave = async () => {
     if (!validateName(name)) return;
     setSaving(true);
-    await onSave({ name: forcePrefix + name.trim(), models });
+    setSaveError("");
+    const error = await onSave({ name: forcePrefix + name.trim(), models });
+    setSaveError(typeof error === "string" ? error : "");
     setSaving(false);
   };
 
@@ -112,22 +181,39 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} title={title || (isEdit ? "Edit Combo" : "Create Combo")}>
-        <div className="flex flex-col gap-3">
+        {combos?.length > 0 && (
+          <SegmentedControl
+            className="mb-4"
+            ariaLabel="Combo"
+            options={[{ value: "existing", label: "Choose one" }, { value: "new", label: "Create new" }]}
+            value={tab}
+            onChange={setTab}
+          />
+        )}
+        {picking ? (
+          <div className="flex flex-col gap-4">
+            {combos === null
+              ? <p className="text-sm text-text-muted" role="status">Loading...</p>
+              : <ExistingCombos combos={combos} prefix={forcePrefix} added={added} onToggle={onToggle} onCopy={copyCombo} />}
+            <Button onClick={onClose} variant="primary" fullWidth>Done</Button>
+          </div>
+        ) : (
+        <div className="flex flex-col gap-4">
           <div>
             {forcePrefix ? (
               <>
-                <label className="text-sm font-medium mb-1 block">Combo Name</label>
-                <div className="flex items-stretch">
-                  <span className="inline-flex items-center px-2 rounded-l border border-r-0 border-border dark:border-white/10 bg-black/[0.04] dark:bg-white/[0.04] text-text-muted font-mono text-sm">{forcePrefix}</span>
-                  <input value={name} onChange={handleNameChange} placeholder="my-combo"
-                    className="flex-1 min-w-0 rounded-r border border-border dark:border-white/10 bg-white dark:bg-black/20 px-2 py-1.5 font-mono text-sm outline-none focus:border-primary" />
+                <label htmlFor="combo-name" className="mb-1.5 block text-sm font-medium">Combo Name</label>
+                <div className="flex h-10 items-center rounded-[14px] px-3 lg-inset focus-within:ring-2 focus-within:ring-brand-500/25">
+                  <span translate="no" className="font-mono text-sm text-text-muted">{forcePrefix}</span>
+                  <input id="combo-name" value={name} onChange={handleNameChange} placeholder="my-combo" autoComplete="off" spellCheck={false}
+                    className="kz-bare h-full min-w-0 flex-1 font-mono text-sm text-text-main" />
                 </div>
-                {nameError && <p className="text-[11px] text-red-500 mt-0.5">{nameError}</p>}
+                {nameError && <p className="mt-1 text-xs text-red-500">{nameError}</p>}
               </>
             ) : (
               <Input label="Combo Name" value={name} onChange={handleNameChange} placeholder="my-combo" error={nameError} />
             )}
-            <p className="text-[10px] text-text-muted mt-0.5">
+            <p className="mt-1 text-xs text-text-muted">
               {forcePrefix ? `${translate("Auto-prefixed with")} "${forcePrefix}". ` : ""}{translate("Only letters, numbers, -, _ and . allowed")}
             </p>
           </div>
@@ -158,13 +244,15 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
             </button>
           </div>
 
-          <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-            <Button onClick={onClose} variant="ghost" fullWidth size="sm">Cancel</Button>
-            <Button onClick={handleSave} fullWidth size="sm" disabled={!name.trim() || !!nameError || saving}>
+          {saveError && <p role="alert" className="text-sm text-red-500 [overflow-wrap:anywhere]">{saveError}</p>}
+          <div className="flex gap-2">
+            <Button onClick={onClose} variant="ghost" fullWidth>Cancel</Button>
+            <Button onClick={handleSave} fullWidth disabled={!name.trim() || !!nameError || saving}>
               {saving ? "Saving..." : isEdit ? "Save" : "Create"}
             </Button>
           </div>
         </div>
+        )}
       </Modal>
 
       {showModelSelect && (

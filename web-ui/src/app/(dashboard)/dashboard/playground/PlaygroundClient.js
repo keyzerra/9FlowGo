@@ -8,6 +8,7 @@ import ProviderIcon from "@/shared/components/ProviderIcon";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import { askModel } from "@/shared/utils/askModel";
 import { renderMarkdown } from "@/shared/utils/safeMarkdown";
+import { translate } from "@/i18n/runtime";
 import { useNotificationStore } from "@/store/notificationStore";
 import { modelName, seconds } from "../arena/modelName";
 import SettingsPanel from "./SettingsPanel";
@@ -21,6 +22,14 @@ const LANGUAGES = [
   { value: "curl", label: "curl" },
   { value: "python", label: "Python" },
   { value: "javascript", label: "JavaScript" },
+];
+
+// Questions to begin with. A click puts one into the input.
+const IDEAS = [
+  { icon: "lightbulb", title: "Explain something", text: "Explain how an API works to someone who has never programmed." },
+  { icon: "code", title: "Write code", text: "Write a Python function that finds duplicate files in a folder." },
+  { icon: "mail", title: "Write a message", text: "Write a short, friendly email that moves a meeting to Friday." },
+  { icon: "table_chart", title: "Compare options", text: "Compare SQLite and PostgreSQL for a small web app, in a table." },
 ];
 
 const newId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
@@ -53,6 +62,7 @@ export default function PlaygroundClient() {
   const fileRef = useRef(null);
   const listRef = useRef(null);
   const followRef = useRef(true); // the newest words stay in view until the user scrolls up
+  const [away, setAway] = useState(false); // scrolled up, away from the newest words
 
   // What was kept is only known in the browser, after the first render.
   useEffect(() => {
@@ -146,12 +156,15 @@ export default function PlaygroundClient() {
     inputRef.current?.focus();
   };
 
+  const toNewest = () => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+
   if (!ready) return null;
+  const empty = !turns.length;
   const chosen = model ? modelName(model) : null;
 
   return (
     <div className="kz-play">
-      <section className="lg-surface kz-play-chat" aria-label="Conversation">
+      <section className={`lg-surface kz-play-chat ${empty ? "is-empty" : ""}`} aria-label="Conversation">
         <header>
           <button type="button" className="kz-play-model" onClick={() => setOpen("model")} disabled={busy} aria-haspopup="dialog">
             {chosen && <ModelIcon m={chosen} />}
@@ -166,12 +179,19 @@ export default function PlaygroundClient() {
         <div
           ref={listRef}
           className="kz-play-turns custom-scrollbar"
-          onScroll={(e) => { const el = e.currentTarget; followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const left = el.scrollHeight - el.scrollTop - el.clientHeight;
+            followRef.current = left < 48;
+            setAway(left > 160);
+          }}
         >
-          {!turns.length && (
+          {empty && (
             <div className="kz-play-empty">
-              <h2>Try a model your way</h2>
-              <p>Choose a model, adjust the settings, and ask. The request goes through 9FlowGo like any other and uses your own accounts.</p>
+              {chosen ? <ModelIcon m={chosen} size={44} /> : <span className="kz-icon-tile" aria-hidden="true"><span className="material-symbols-outlined">forum</span></span>}
+              <h2>{chosen ? "What would you like to ask?" : "Choose a model to begin"}</h2>
+              <p>The request goes through 9FlowGo like any other and uses your own accounts.</p>
+              {!chosen && <Button onClick={() => setOpen("model")}>Choose a model</Button>}
             </div>
           )}
           {turns.map((t, i) => (t.role === "user"
@@ -179,23 +199,26 @@ export default function PlaygroundClient() {
             : <Answer key={t.id} turn={t} onAgain={!busy && i === turns.length - 1 && model ? () => answer(turns.slice(0, i)) : null} />))}
         </div>
 
-        <form className="kz-play-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
-          {images.length > 0 && (
-            <ul>
-              {images.map((url, i) => (
-                <li key={url.slice(-40) + i}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={`Attached image ${i + 1}`} />
-                  <button type="button" onClick={() => setImages((list) => list.filter((_, k) => k !== i))} aria-label="Remove this image">
-                    <span className="material-symbols-outlined" aria-hidden="true">close</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+        <div className="kz-play-dock">
+          {away && !empty && (
+            <button type="button" className="kz-play-down" onClick={toNewest} aria-label="To the newest answer" title="To the newest answer">
+              <span className="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+            </button>
           )}
-          <div>
-            <Tool icon="image" label="Attach an image" onClick={() => fileRef.current?.click()} disabled={images.length >= MOST_IMAGES} />
-            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages(e.target.files); e.target.value = ""; }} />
+          <form className="kz-play-input" onSubmit={(e) => { e.preventDefault(); send(); }} onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}>
+            {images.length > 0 && (
+              <ul>
+                {images.map((url, i) => (
+                  <li key={url.slice(-40) + i}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`Attached image ${i + 1}`} />
+                    <button type="button" onClick={() => setImages((list) => list.filter((_, k) => k !== i))} aria-label="Remove this image">
+                      <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <textarea
               ref={inputRef}
               rows={1}
@@ -206,11 +229,29 @@ export default function PlaygroundClient() {
               onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); addImages(e.clipboardData.files); } }}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
             />
-            {busy
-              ? <Button variant="secondary" onClick={() => abortRef.current?.abort()}>Stop</Button>
-              : <Button type="submit" disabled={!draft.trim() && !images.length}>Send</Button>}
-          </div>
-        </form>
+            <div>
+              <Tool icon="image" label="Attach an image" onClick={() => fileRef.current?.click()} disabled={images.length >= MOST_IMAGES} />
+              <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages(e.target.files); e.target.value = ""; }} />
+              <small>Enter sends, Shift + Enter starts a new line</small>
+              {busy
+                ? <button type="button" className="kz-play-send is-stop" onClick={() => abortRef.current?.abort()} aria-label="Stop" title="Stop"><span className="material-symbols-outlined fill-1" aria-hidden="true">stop</span></button>
+                : <button type="submit" className="kz-play-send" disabled={!draft.trim() && !images.length} aria-label="Send" title="Send"><span className="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>}
+            </div>
+          </form>
+        </div>
+
+        {empty && (
+          <ul className="kz-play-ideas" aria-label="Ideas">
+            {IDEAS.map((idea) => (
+              <li key={idea.icon}>
+                <button type="button" onClick={() => { setDraft(translate(idea.text)); inputRef.current?.focus(); }}>
+                  <span className="material-symbols-outlined" aria-hidden="true">{idea.icon}</span>
+                  <span><b>{idea.title}</b><span>{idea.text}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <aside className="lg-surface kz-play-side custom-scrollbar" aria-label="Settings">
@@ -235,11 +276,11 @@ export default function PlaygroundClient() {
   );
 }
 
-function ModelIcon({ m }) {
-  return <ProviderIcon src={`/providers/${m.icon}.png`} alt="" size={28} className="size-7 shrink-0 rounded-md object-contain" fallbackText={m.provider.slice(0, 2).toUpperCase()} />;
+function ModelIcon({ m, size = 28 }) {
+  return <ProviderIcon src={`/providers/${m.icon}.png`} alt="" size={size} className={`${size > 28 ? "size-11 rounded-xl" : "size-7 rounded-md"} shrink-0 object-contain`} fallbackText={m.provider.slice(0, 2).toUpperCase()} />;
 }
 
-ModelIcon.propTypes = { m: PropTypes.object.isRequired };
+ModelIcon.propTypes = { m: PropTypes.object.isRequired, size: PropTypes.number };
 
 function Tool({ icon, label, className = "", ...props }) {
   return (
@@ -275,33 +316,42 @@ function Answer({ turn, onAgain }) {
   const s = turn.stats;
   return (
     <article className="kz-play-answer" aria-busy={turn.live || undefined}>
-      <header><ModelIcon m={m} /><b title={turn.model}>{m.name}</b></header>
-      {turn.thinking && (
-        <details>
-          <summary><span className="material-symbols-outlined" aria-hidden="true">expand_more</span>{turn.live && !turn.text ? "Thinking..." : "Thoughts"}</summary>
-          <p data-i18n-skip="true">{turn.thinking}</p>
-        </details>
-      )}
-      {turn.live
-        ? (turn.text ? <div className="is-live" data-i18n-skip="true">{turn.text}</div> : !turn.thinking && <div className="kz-play-wait">Waiting for the first word...</div>)
-        : turn.text && <div className="kz-md" data-i18n-skip="true" dangerouslySetInnerHTML={{ __html: html }} />}
-      {turn.error && <p className="kz-play-error" role="alert">{turn.error}</p>}
-      {turn.stopped && <p className="kz-play-note">Stopped before the answer was complete.</p>}
-      {turn.cut && <p className="kz-play-note">Cut off: the answer reached the longest length you allow, or the model does.</p>}
-      {!turn.live && (
-        <footer>
-          {turn.text && <Tool icon={copied ? "check" : "content_copy"} label={copied ? "Copied" : "Copy"} onClick={() => copy(turn.text)} />}
-          {onAgain && <Tool icon="refresh" label="Answer again" onClick={onAgain} />}
-          {s && (
-            <small>
-              <span><i>Time</i> {seconds(s.ms)}</span>
-              <span><i>First word</i> {seconds(s.ttftMs)}</span>
-              {s.promptTokens > 0 && <span><i>Tokens in</i> {s.promptTokens.toLocaleString()}</span>}
-              <span><i>Tokens out</i> {s.tokens.toLocaleString()}</span>
-            </small>
-          )}
-        </footer>
-      )}
+      <ModelIcon m={m} />
+      <div>
+        <header><b title={turn.model} data-i18n-skip="true">{m.name}</b><small>{m.provider}</small></header>
+        {turn.thinking && (
+          <details>
+            <summary><span className="material-symbols-outlined" aria-hidden="true">neurology</span><span>{turn.live && !turn.text ? "Thinking..." : "Thoughts"}</span><span className="material-symbols-outlined is-caret" aria-hidden="true">expand_more</span></summary>
+            <p data-i18n-skip="true">{turn.thinking}</p>
+          </details>
+        )}
+        {turn.live
+          ? (turn.text ? <div className="is-live" data-i18n-skip="true">{turn.text}</div> : !turn.thinking && <div className="kz-play-wait" role="status" aria-label="Waiting for the first word..."><i /><i /><i /></div>)
+          : turn.text && <div className="kz-md" data-i18n-skip="true" dangerouslySetInnerHTML={{ __html: html }} />}
+        {turn.error && (
+          <div className="kz-play-error" role="alert">
+            <span className="material-symbols-outlined" aria-hidden="true">error</span>
+            <p>{turn.error}</p>
+            {onAgain && <Button size="sm" variant="secondary" onClick={onAgain}>Try again</Button>}
+          </div>
+        )}
+        {turn.stopped && <p className="kz-play-note">Stopped before the answer was complete.</p>}
+        {turn.cut && <p className="kz-play-note">Cut off: the answer reached the longest length you allow, or the model does.</p>}
+        {!turn.live && !turn.error && (
+          <footer>
+            {turn.text && <Tool icon={copied ? "check" : "content_copy"} label={copied ? "Copied" : "Copy"} onClick={() => copy(turn.text)} />}
+            {onAgain && <Tool icon="refresh" label="Answer again" onClick={onAgain} />}
+            {s && (
+              <small>
+                <span><i>Time</i> {seconds(s.ms)}</span>
+                <span><i>First word</i> {seconds(s.ttftMs)}</span>
+                {s.promptTokens > 0 && <span><i>Tokens in</i> {s.promptTokens.toLocaleString()}</span>}
+                <span><i>Tokens out</i> {s.tokens.toLocaleString()}</span>
+              </small>
+            )}
+          </footer>
+        )}
+      </div>
     </article>
   );
 }

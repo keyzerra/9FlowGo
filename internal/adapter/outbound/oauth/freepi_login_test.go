@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
@@ -67,8 +68,10 @@ func TestFreepiDeviceFlow(t *testing.T) {
 	if _, err := poll(); !errors.Is(err, port.ErrAuthorizationPending) {
 		t.Fatalf("pending: %v", err)
 	}
-	if _, err := poll(); !errors.Is(err, port.ErrSlowDown) {
-		t.Fatalf("slow down: %v", err)
+	_, err = poll()
+	var slow port.SlowDownError
+	if !errors.Is(err, port.ErrSlowDown) || !errors.As(err, &slow) || slow.RetryAfter != 10*time.Second {
+		t.Fatalf("slow down: %v (advertised %v)", err, slow.RetryAfter)
 	}
 	if _, err := poll(); err == nil || errors.Is(err, port.ErrAuthorizationPending) {
 		t.Fatalf("denied: %v", err)

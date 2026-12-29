@@ -9,10 +9,14 @@ import {
   ClaudeToolCard, CodexToolCard, DroidToolCard, OpenClawToolCard,
   HermesToolCard, DefaultToolCard, OpenCodeToolCard, CoworkToolCard,
   ClineToolCard, KiloToolCard, DeepSeekTuiToolCard,
-  JcodeToolCard, GrokBuildToolCard, GenericCliToolCard,
+  JcodeToolCard, GrokBuildToolCard, GenericCliToolCard, OdysseusToolCard, ToolInstaller,
 } from "../components";
+import { BeforeYouStart, ToolDocs } from "../components/ToolPage";
 
 const CLOUD_URL = process.env.NEXT_PUBLIC_CLOUD_URL;
+
+// These sign in with an account of their own, or only open an app.
+const OWN_ACCOUNT = ["amp", "devin", "opendesign"];
 
 export default function ToolDetailClient({ toolId }) {
   const tool = CLI_TOOLS[toolId];
@@ -20,11 +24,14 @@ export default function ToolDetailClient({ toolId }) {
   const [loading, setLoading] = useState(true);
   const [modelMappings, setModelMappings] = useState({});
   const [cloudEnabled, setCloudEnabled] = useState(false);
+  const [requireApiKey, setRequireApiKey] = useState(false);
   const [tunnelEnabled, setTunnelEnabled] = useState(false);
   const [tunnelPublicUrl, setTunnelPublicUrl] = useState("");
   const [tailscaleEnabled, setTailscaleEnabled] = useState(false);
   const [tailscaleUrl, setTailscaleUrl] = useState("");
   const [apiKeys, setApiKeys] = useState([]);
+  const [changes, setChanges] = useState(0); // installs and removals, to look again
+  const lookAgain = useCallback(() => setChanges((n) => n + 1), []);
 
   useEffect(() => {
     let mounted = true;
@@ -44,6 +51,7 @@ export default function ToolDetailClient({ toolId }) {
         if (settingsRes.ok) {
           const data = await settingsRes.json();
           setCloudEnabled(data.cloudEnabled || false);
+          setRequireApiKey(!!data.requireApiKey);
         }
         if (tunnelRes.ok) {
           const data = await tunnelRes.json();
@@ -132,7 +140,6 @@ export default function ToolDetailClient({ toolId }) {
     const commonProps = {
       tool,
       isExpanded: true,
-      onToggle: () => {},
       baseUrl: getBaseUrl(),
       apiKeys,
       tunnelEnabled,
@@ -148,6 +155,8 @@ export default function ToolDetailClient({ toolId }) {
         return <CodexToolCard {...commonProps} activeProviders={getActiveProviders()} cloudEnabled={cloudEnabled} />;
       case "opencode":
         return <OpenCodeToolCard {...commonProps} activeProviders={getActiveProviders()} cloudEnabled={cloudEnabled} />;
+      case "odysseus":
+        return <OdysseusToolCard {...commonProps} activeProviders={getActiveProviders()} cloudEnabled={cloudEnabled} />;
       case "cowork":
         return <CoworkToolCard {...commonProps} activeProviders={getActiveProviders()} hasActiveProviders={hasActiveProviders} cloudEnabled={cloudEnabled} cloudUrl={CLOUD_URL} tunnelEnabled={tunnelEnabled} tunnelPublicUrl={tunnelPublicUrl} tailscaleEnabled={tailscaleEnabled} tailscaleUrl={tailscaleUrl} />;
       case "droid":
@@ -193,15 +202,10 @@ export default function ToolDetailClient({ toolId }) {
 
   return (
     <div className="kz-tool-page flex w-full flex-col gap-4">
-      <Link href="/dashboard/cli-tools" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-primary w-fit">
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-        Back to CLI Tools
-      </Link>
-      <div className="kz-tool-title flex flex-col gap-1">
-        <h1 className="text-xl font-semibold text-text-main sm:text-2xl">{tool.name}</h1>
-        <p className="text-sm text-text-muted">{tool.description}</p>
-      </div>
-      {loading ? <CardSkeleton /> : renderToolCard()}
+      {!loading && !OWN_ACCOUNT.includes(toolId) && <BeforeYouStart needsProvider={getActiveProviders().length === 0} needsKey={requireApiKey && apiKeys.length === 0} />}
+      {toolId !== "odysseus" && <ToolInstaller tool={tool} onChange={lookAgain} />}
+      {loading ? <CardSkeleton /> : <div key={changes} className="contents">{renderToolCard()}</div>}
+      <ToolDocs tool={tool} />
     </div>
   );
 }

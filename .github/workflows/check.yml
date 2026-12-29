@@ -12,6 +12,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: On macOS too (GitHub is often out of Macs)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       macos:
@@ -48,8 +53,8 @@ jobs:
           path: internal/adapter/inbound/http/webui
           if-no-files-found: error
 
-  # macOS has jobs of its own, with the same steps: GitHub is often out of Macs,
-  # and the other systems need not wait for one.
+  # macOS has jobs of its own, with the same steps, which run only when asked for:
+  # GitHub is often out of Macs, and the other systems need not wait for one.
   test:
     needs: dashboard
     strategy:
@@ -72,7 +77,7 @@ jobs:
       - run: go test ./...
 
   test-macos:
-    if: ${{ github.ref_type != 'tag' || inputs.macos }}
+    if: ${{ inputs.macos }}
     needs: dashboard
     runs-on: macos-latest
     timeout-minutes: 30
@@ -133,7 +138,7 @@ jobs:
 
   # The menu bar icon needs cgo, and so a Mac. The Intel ones can build both.
   build-macos:
-    if: ${{ github.ref_type != 'tag' || inputs.macos }}
+    if: ${{ inputs.macos }}
     needs: dashboard
     strategy:
       fail-fast: false

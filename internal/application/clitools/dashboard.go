@@ -81,6 +81,20 @@ func ErrorObject(name string) bool {
 // DashboardTool reports whether name has a {name}-settings route.
 func DashboardTool(name string) bool { _, ok := dashTools[name]; return ok }
 
+// TakeOut removes our address and key from the settings of a tool that is
+// about to go, as Reset does.
+func (s *Service) TakeOut(name string) error {
+	if !DashboardTool(name) {
+		return nil
+	}
+	st, err := s.DashboardStatus(name)
+	if err != nil || st["has9Router"] != true {
+		return nil
+	}
+	_, err = s.DashboardReset(name, "")
+	return err
+}
+
 // DashboardTools lists the tools of the batch status, sorted.
 func DashboardTools() []string {
 	out := make([]string, 0, len(dashTools))
@@ -143,6 +157,10 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	}
 	if name == "jcode" {
 		installed = installed || s.dirExists(filepath.Join(s.Env.Home, ".jcode"))
+	}
+	if name == "kilo" {
+		_, ok, _ := s.Files.Read(kiloAuthPath(s.Env))
+		installed = installed || ok
 	}
 	if name == "omp" {
 		_, ok, _ := s.Files.Read(filepath.Join(s.Env.Home, ".omp", "agent", "agent.db"))
@@ -238,13 +256,13 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	case "kilo":
 		// Key names only: the file holds other providers' secrets.
 		names := []string{}
-		if m, ok := raw.(map[string]any); ok {
+		if m, ok := at(raw, "provider").(map[string]any); ok {
 			for k := range m {
 				names = append(names, k)
 			}
 			sort.Strings(names)
 		}
-		out["settings"] = map[string]any{"auth": names}
+		out["settings"] = map[string]any{"auth": names, "model": orNull(st.Model)}
 	case "deepseek-tui":
 		out["settings"] = map[string]any{"providers.openai": summary}
 	case "grok-build":
@@ -262,6 +280,8 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 		out["config"] = map[string]any{"providers": provs}
 	case "forge", "codewhale":
 		out["config"] = map[string]any{"openai": summary}
+	case "smelt":
+		out["config"] = map[string]any{"baseUrl": orNull(st.BaseURL), "model": orNull(st.Model)}
 	case "omp":
 		delete(out, "config")
 	case "copilot":

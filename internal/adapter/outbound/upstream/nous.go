@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/useragent"
 )
@@ -25,7 +26,8 @@ const (
 	NousAgentKeyURL      = NousPortalBaseURL + "/api/oauth/agent-key"
 	NousOAuthClientID    = "hermes-cli"
 	NousOAuthScope       = "inference:invoke inference:mint_agent_key"
-	NousValidationModel  = "poolside/laguna-xs-2.1:free"
+	// NousValidationModel is used while the list of models cannot be read.
+	NousValidationModel = "upstage/solar-mini-4-5:free"
 )
 
 // NousModel is one normalized model entry.
@@ -162,9 +164,9 @@ func NormalizeNousFreeModels(payload any) []NousModel {
 
 // NousProbeRequest is createNousApiKeyProbe: the credential probe uses a free
 // model with one token so validating never spends paid credits.
-func NousProbeRequest(apiKey string) (url string, body []byte, headers map[string]string) {
+func NousProbeRequest(apiKey, model string) (url string, body []byte, headers map[string]string) {
 	payload := map[string]any{
-		"model":      NousValidationModel,
+		"model":      model,
 		"messages":   []any{map[string]any{"role": "user", "content": "ping"}},
 		"max_tokens": 1,
 		"stream":     false,
@@ -185,9 +187,43 @@ func NousAPIKeyValidationError(status int) string {
 	return "Unable to verify API key (Nous returned " + strconv.Itoa(status) + ")"
 }
 
+// NousFreeModel names a model that costs nothing now. They come and go: with
+// one that is gone, Nous answers 404 to a good key too.
+func NousFreeModel(ctx context.Context, client *http.Client) string {
+	if client == nil {
+		client = &http.Client{Transport: useragent.Wrap(nil)}
+	}
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, NousModelsURL, nil)
+	if err != nil {
+		return NousValidationModel
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return NousValidationModel
+	}
+	defer resp.Body.Close()
+	var list any
+	if json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&list) != nil {
+		return NousValidationModel
+	}
+	return nousFreeModel(list)
+}
+
+func nousFreeModel(list any) string {
+	for _, m := range nousGetRawModels(list) {
+		id := strings.TrimSpace(jsString(m["id"]))
+		if strings.HasSuffix(id, ":free") && nousIsTextCapable(m) {
+			return id
+		}
+	}
+	return NousValidationModel
+}
+
 // ProbeNousAPIKey performs the one-token credential probe.
 func ProbeNousAPIKey(ctx context.Context, client *http.Client, apiKey string) (int, error) {
-	url, body, headers := NousProbeRequest(apiKey)
+	url, body, headers := NousProbeRequest(apiKey, NousFreeModel(ctx, client))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return 0, err

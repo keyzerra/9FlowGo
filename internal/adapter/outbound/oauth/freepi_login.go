@@ -95,7 +95,7 @@ func (c *Client) freepiPollFlow(ctx context.Context, b builtinOAuth, session str
 	case status >= 300 || v.Code != "":
 		return port.OAuthLogin{}, v.err(status)
 	case v.Token == "" && v.RetryAfter > 5:
-		return port.OAuthLogin{}, port.ErrSlowDown
+		return port.OAuthLogin{}, port.SlowDownError{RetryAfter: time.Duration(v.RetryAfter) * time.Second}
 	case v.Token == "":
 		return port.OAuthLogin{}, port.ErrAuthorizationPending
 	}

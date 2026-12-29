@@ -20,6 +20,7 @@ func geminiUsage(m map[string]any) usage.TokenUsage {
 		Prompt:     asInt(m["promptTokenCount"]),
 		Completion: asInt(m["candidatesTokenCount"]) + asInt(m["thoughtsTokenCount"]),
 		CacheRead:  asInt(m["cachedContentTokenCount"]),
+		Reasoning:  asInt(m["thoughtsTokenCount"]),
 	}
 	t.Prompt -= t.CacheRead
 	if t.Prompt < 0 {
@@ -30,7 +31,10 @@ func geminiUsage(m map[string]any) usage.TokenUsage {
 
 func geminiUsageObject(u usage.TokenUsage) map[string]any {
 	prompt := u.Prompt + u.CacheRead + u.CacheWrite
-	m := map[string]any{"promptTokenCount": prompt, "candidatesTokenCount": u.Completion, "totalTokenCount": prompt + u.Completion}
+	m := map[string]any{"promptTokenCount": prompt, "candidatesTokenCount": max(0, u.Completion-u.Reasoning), "totalTokenCount": prompt + u.Completion}
+	if u.Reasoning > 0 {
+		m["thoughtsTokenCount"] = u.Reasoning
+	}
 	if u.CacheRead > 0 {
 		m["cachedContentTokenCount"] = u.CacheRead
 	}

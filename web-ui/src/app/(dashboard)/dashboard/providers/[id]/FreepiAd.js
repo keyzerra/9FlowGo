@@ -114,7 +114,7 @@ export default function FreepiAd({ connections }) {
         )}
       </header>
       <div className="flex flex-col gap-3 p-5 text-sm text-text-muted">
-        <p>Freepi pauses free models until the account has seen an ad. While this page is in view, paused requests wait for the ad here and continue by themselves.</p>
+        <p>Freepi can hold up free models until an ad is seen. The gateway reports an ad automatically and retries; if an ad appears here, keeping it in view for a second reports it as seen, which clears the requirement.</p>
         {ad && (
           <article ref={card} className="rounded-xl border border-border p-4" data-i18n-skip="true">
             <p className="text-xs">Ad{ad.brand ? `, ${ad.brand}` : ""}</p>

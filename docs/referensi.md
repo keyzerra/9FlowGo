@@ -2,7 +2,7 @@
 
 Daftar endpoint, variabel lingkungan, management API, dan catatan keamanan. Pengenalan dan cara pasang ada di [README](../README.md).
 
-Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan lama dengan kunci `9router` tetap dikenali, dan pindah ke nama baru saat Anda menekan Apply.
+Konfigurasi CLI Tools yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan lama dengan kunci `9router` tetap dikenali, dan pindah ke nama baru saat Anda menekan Apply. Berkasnya ditulis di komputer tempat 9FlowGo berjalan; untuk komputer lain, pakai `9flow-go connect <alamat>` di sana. Hermes di Windows memakai `%LOCALAPPDATA%\hermes`, atau `HERMES_HOME` bila diisi.
 
 ## Fitur
 
@@ -15,6 +15,7 @@ dengan OpenAI sebagai format poros.
 | `POST /v1/chat/completions` | OpenAI |
 | `POST /v1/messages`, `POST /v1/messages/count_tokens` | Anthropic |
 | `POST /v1/responses` | OpenAI Responses |
+| `GET /v1beta/models` | Daftar model untuk klien Gemini |
 | `POST /v1beta/models/{model}:generateContent` / `:streamGenerateContent?alt=sse` | Gemini (key juga lewat `?key=`) |
 | `POST /v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions` | media (OpenAI-compatible) |
 | `POST /v1/systemone` | System One (decision model) passthrough: Cloudflare Workers AI (`cloudflare-ai`, option `accountId`), Ollama Cloud (`ollama-cloud`) |
@@ -45,6 +46,7 @@ Semua endpoint juga tersedia di bawah `/api/v1` (dan `/api/v1beta`).
 - Tunnel publik via cloudflared atau Tailscale Funnel, dengan installer (cloudflared diverifikasi SHA-256) dan registrasi URL stabil opsional
 - Penulis konfigurasi untuk 19 CLI (Claude Code, Codex, OpenCode, Droid, Crush, Cline, Kilo, OpenClaw, Hermes, Cowork, DeepSeek TUI, jcode, Grok Build, Pi, OMP, Forge, Smelt, CodeWhale, Copilot)
 - Menu di terminal: `9flow-go` menyalakan gateway sebagai proses anak (token admin acak, hanya di memori) lalu menawarkan dashboard, menu terminal, dan system tray. Kalau gateway sudah berjalan, menu menempel ke sana. Tanpa terminal, atau dengan `9flow-go serve`, hanya gateway yang berjalan. Opsi `--port` dan `--host` ditulis sebelum perintah
+- `9flow-go tools` memasang, memperbarui, dan menghapus tool coding dari terminal (menu interaktif, atau `list`, `install`, `update`, `remove [--data] [--yes]`), juga saat gateway mati. Memakai pemasang dan folder yang sama dengan dashboard; keduanya bergiliran lewat kunci `DATA_DIR/tools.lock`. Tidak tersedia di container
 - `9flow-go uninstall` menghentikan gateway (lewat kata sekali pakai di `DATA_DIR/9flow-go.run`, 0600), mengembalikan alat CLI yang mengarah ke gateway lokal, mematikan mulai saat login, mencabut sertifikat MITM, lalu menghapus program dan PATH. Data hanya dihapus bila diminta, dan hanya di `~/.9flow-go`
 - Cek versi (`9flow-go --version`, `GET /api/version`) dan self-update terverifikasi (SHA-256, opsional ed25519)
 - Manajemen model: disable/enable, model custom, status cooldown, sinkron katalog models.dev, tes model; tes/validasi koneksi provider, override header per provider, preset combo
@@ -87,6 +89,9 @@ menggantinya di *Settings → Security*, dan **hanya diterima dari mesin lokal**
 | `UPSTREAM_HEADER_TIMEOUT` | `120s` | Batas tunggu header respons upstream |
 | `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` | | Proxy keluar |
 | `LOG_LEVEL` | info | `debug` untuk log per request |
+
+Di container, `HOSTNAME`, `DATA_DIR`, dan `UPDATE_CHECK_URL` sudah diisi oleh image, dan `INITIAL_PASSWORD` wajib diisi: lihat
+[DOCKER.md](../DOCKER.md).
 
 ### Pindah dari 9router
 
@@ -181,6 +186,9 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 | `POST /api/proxy-pools/{vercel\|cloudflare\|deno\|netlify}-deploy`, `GET /api/proxy-pools/relay-template?platform=` | Deploy relay ke akun sendiri (token tidak disimpan) / ambil kode worker + secret acak |
 | `GET /api/tunnel`, `POST /api/tunnel/{cloudflare\|tailscale}/enable\|disable\|install` | Tunnel (enable/install hanya dari lokal; pemanggil dari luar selalu wajib punya kunci API; install = SSE progress) |
 | `GET /api/cli-tools`, `GET/POST/DELETE /api/cli-tools/{tool}` | Konfigurasi CLI (perlu login; Cowork hanya dari lokal) |
+| `GET/POST /api/cli-tools/installer` | Status tool, atau `{"tool","action"}` dengan `install`, `update`, `uninstall`; hanya dari lokal. `"data": true` pada `uninstall` ikut menghapus pengaturan, login, dan percakapan tool itu; `GET ...?data=<tool>` menampilkan foldernya, dan `GET ...?latest=<tool>` membandingkan versinya dengan yang terbaru tanpa mengunduh. Tiap tool dan Node.js-nya ada di `DATA_DIR/tools`, perintahnya di `~/.local/bin` (Windows: `%LOCALAPPDATA%\Programs\9FlowGo`). Hermes memakai pemasang resminya |
+| `POST /api/cli-tools/odysseus-local` | Pasang (`install`), nyalakan (`start`), matikan (`stop`), perbarui (`update`), atau hapus (`uninstall`, dengan `"data": true` chat dan akunnya ikut dihapus) Odysseus di komputer ini, hanya dari lokal. Terpasang di `~/odysseus`; log dan alamatnya di `DATA_DIR/odysseus`. Port 7000, atau berikutnya yang kosong sampai 7009 |
+| `GET/POST/DELETE /api/cli-tools/odysseus-settings`, `POST/DELETE /api/cli-tools/odysseus-connection` | Odysseus: status, Apply, Reset / masuk sekali dengan akun adminnya, putuskan. Sesinya (7 hari) disimpan terenkripsi di `DATA_DIR/odysseus-session`; kata sandinya tidak disimpan |
 | `GET/POST/DELETE/PATCH /api/cli-tools/antigravity-mitm`, `GET/PUT /api/cli-tools/antigravity-mitm/alias` | MITM proxy: status, start, stop, DNS per tool / trust cert, pemetaan model (hanya dari lokal) |
 | `GET/POST /api/terminal`, `DELETE /api/terminal/{id}`, `GET /api/terminal/{id}/ws` | Shell untuk halaman Terminal (dari jaringan mana pun, selalu perlu sesi) |
 | `GET /api/version`, `POST /api/version/update` | Versi berjalan/terbaru; self-update (hanya dari lokal, SSE progress, lalu restart) |

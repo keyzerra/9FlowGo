@@ -20,18 +20,26 @@ const (
 	accountModelsRetry = 30 * time.Minute
 	accountModelsWait  = 4 * time.Second
 	accountModelsLimit = 20 * time.Second
+	publicList         = "public:" // in place of a connection id
 )
 
 // accountModels returns, by provider, the models its account reports.
 func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.Provider, conns []*connection.Connection) map[string][]map[string]any {
-	if s.AccountModels == nil {
+	if s.AccountModels == nil && s.Public == nil {
 		return nil
 	}
 	account := map[string]string{} // provider → connection id
 	for _, healthy := range []bool{true, false} {
 		for _, c := range conns {
-			if account[c.Provider] == "" && c.Active && s.LiveCatalogs[c.Provider] && (!healthy || c.Status == connection.StatusActive) {
+			if account[c.Provider] == "" && c.Active && s.AccountModels != nil && s.LiveCatalogs[c.Provider] && (!healthy || c.Status == connection.StatusActive) {
 				account[c.Provider] = c.ID
+			}
+		}
+	}
+	if s.Public != nil {
+		for _, p := range providers {
+			if account[p.ID] == "" && s.PublicCatalogs[p.ID] {
+				account[p.ID] = publicList + p.ID
 			}
 		}
 	}
@@ -67,7 +75,13 @@ func (s *ModelsService) accountModels(ctx context.Context, providers []catalog.P
 			defer close(asked)
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), accountModelsLimit)
 			defer cancel()
-			rows, err := s.AccountModels(ctx, id)
+			var rows []map[string]any
+			var err error
+			if provider, ok := strings.CutPrefix(id, publicList); ok {
+				rows, err = s.Public(ctx, provider)
+			} else {
+				rows, err = s.AccountModels(ctx, id)
+			}
 			s.liveMu.Lock()
 			defer s.liveMu.Unlock()
 			delete(s.asking, id)

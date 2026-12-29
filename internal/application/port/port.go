@@ -252,6 +252,9 @@ type Translator interface {
 	TranslateResponse(from, to shared.Format, model string, body []byte) ([]byte, usage.TokenUsage, error)
 	// NewStreamTranslator builds a translator for one streaming response.
 	NewStreamTranslator(from, to shared.Format, model string) StreamTranslator
+	// ForRequest is the translator for the answer to one request: tools that
+	// were renamed for the provider get back the names the client gave them.
+	ForRequest(from shared.Format, body map[string]any) Translator
 }
 
 // ---- Upstream ----
@@ -461,6 +464,18 @@ var (
 	ErrAuthorizationPending = errors.New("authorization_pending")
 	ErrSlowDown             = errors.New("slow_down")
 )
+
+// SlowDownError is a slow_down that also carries the polling interval asked
+// for by the provider (Freepi forwards GitHub's backoff in retry_after).
+// It still satisfies errors.Is(err, ErrSlowDown), so a provider that omits the
+// interval keeps the older +5s behavior.
+type SlowDownError struct {
+	RetryAfter time.Duration
+}
+
+func (e SlowDownError) Error() string { return ErrSlowDown.Error() }
+
+func (e SlowDownError) Is(target error) bool { return target == ErrSlowDown }
 
 // OAuthClient talks to a provider's OAuth 2.0 endpoints.
 type OAuthClient interface {

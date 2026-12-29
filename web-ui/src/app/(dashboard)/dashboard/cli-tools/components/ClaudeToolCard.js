@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal, Tooltip } from "@/shared/components";
-import Image from "next/image";
+import { Advanced, Checking, NotInstalled, ToolMessage, ToolSectionHeader } from "./ToolPage";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
@@ -31,7 +31,6 @@ const CONTEXT_OPTIONS = [
 export default function ClaudeToolCard({
   tool,
   isExpanded,
-  onToggle,
   activeProviders,
   modelMappings,
   onModelMappingChange,
@@ -50,7 +49,6 @@ export default function ClaudeToolCard({
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [message, setMessage] = useState(null);
-  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [currentEditingAlias, setCurrentEditingAlias] = useState(null);
   const [selectedApiKey, setSelectedApiKey] = useState("");
@@ -294,78 +292,63 @@ export default function ClaudeToolCard({
     ];
   };
 
-  return (
-    <Card padding="xs" className="overflow-hidden">
-      <div className="flex items-start justify-between gap-3 hover:cursor-pointer sm:items-center" onClick={onToggle}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-8 flex items-center justify-center shrink-0">
-            <Image src="/providers/claude.png" alt={tool.name} width={32} height={32} className="size-8 object-contain rounded-lg" sizes="32px" onError={(e) => { e.target.style.display = "none"; }} loading="lazy" decoding="async" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h3 className="font-medium text-sm">{tool.name}</h3>
-              {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[10px]">Connected</span>}
-              {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[10px]">Not configured</span>}
-              {configStatus === "other" && <span className="kz-tag kz-tag-info text-[10px]">Other</span>}
-            </div>
-            <p className="text-xs text-text-muted truncate">{tool.description}</p>
-          </div>
+  const modelRow = (model) => (
+    <div key={model.alias} className="kz-field is-half">
+      <label htmlFor={`claude-${model.alias}`} className="kz-field-label">{model.name}</label>
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="relative flex-1 min-w-0">
+          <input
+            id={`claude-${model.alias}`}
+            type="text"
+            value={modelMappings[model.alias] || ""}
+            onChange={(e) => onModelMappingChange(model.alias, e.target.value)}
+            placeholder={model.placeholder || "provider/model-id"}
+            aria-invalid={model === COMPACT_MODEL && invalidCompactModel}
+            className="h-10 w-full min-w-0 rounded-[14px] pl-3 pr-8 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+          />
+          {modelMappings[model.alias] && (
+            <button
+              onClick={() => onModelMappingChange(model.alias, "")}
+              className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
+              title="Clear"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
+            </button>
+          )}
         </div>
-        <span className={`material-symbols-outlined text-text-muted text-[20px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>expand_more</span>
+        <button
+          onClick={() => openModelSelector(model.alias)}
+          disabled={!hasActiveProviders}
+          className="kz-pick"
+        >
+          Select
+        </button>
       </div>
+    </div>
+  );
+
+  return (
+    <Card padding="sm" className="kz-tool-card">
+      <ToolSectionHeader>
+        {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
+        {configStatus === "not_configured" && <span className="kz-tag kz-tag-warning text-[11px]">Not configured</span>}
+        {configStatus === "other" && <span className="kz-tag kz-tag-info text-[11px]">Other</span>}
+      </ToolSectionHeader>
 
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-border flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {checkingClaude && (
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="material-symbols-outlined animate-spin">progress_activity</span>
-              <span>Checking Claude CLI...</span>
-            </div>
+            <Checking />
           )}
 
-          {!checkingClaude && claudeStatus && !claudeStatus.installed && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-yellow-500">warning</span>
-                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <p className="font-medium text-yellow-600 dark:text-yellow-400">Claude CLI not detected locally</p>
-                    <p className="text-sm text-text-muted">Manual configuration is still available if 9FlowGo is deployed on a remote server.</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 pl-9">
-                  <Button variant="secondary" size="sm" onClick={() => setShowManualConfigModal(true)} className="!bg-yellow-500/20 !border-yellow-500/40 !text-yellow-700 dark:!text-yellow-300 hover:!bg-yellow-500/30">
-                    <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
-                    Manual Config
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowInstallGuide(!showInstallGuide)}>
-                    <span className="material-symbols-outlined text-[18px] mr-1">{showInstallGuide ? "expand_less" : "help"}</span>
-                    {showInstallGuide ? "Hide" : "How to Install"}
-                  </Button>
-                </div>
-              </div>
-              {showInstallGuide && (
-                <div className="p-4 bg-surface border border-border rounded-lg">
-                  <h4 className="font-medium mb-3">Installation Guide</h4>
-                  <div className="space-y-3 text-sm">
-                    <div>
-                      <p className="text-text-muted mb-1">macOS / Linux / Windows:</p>
-                      <code className="block px-3 py-2 bg-black/5 dark:bg-white/5 rounded font-mono text-xs">npm install -g @anthropic-ai/claude-code</code>
-                    </div>
-                    <p className="text-text-muted">After installation, run <code className="px-1 bg-black/5 dark:bg-white/5 rounded">claude</code> to verify.</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          {!checkingClaude && claudeStatus && !claudeStatus.installed && <NotInstalled onManualConfig={() => setShowManualConfigModal(true)} />}
 
           {!checkingClaude && claudeStatus?.installed && (
             <>
-              <div className="flex flex-col gap-2">
+              <div className="kz-fields">
                 {/* Endpoint (selector) */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-endpoint">
+                  <span className="kz-field-label">Address</span>
                   <BaseUrlSelect
                     value={customBaseUrl || getDisplayUrl()}
                     onChange={setCustomBaseUrl}
@@ -379,55 +362,18 @@ export default function ClaudeToolCard({
                 </div>
 
                 {/* API Key */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-key">
+                  <span className="kz-field-label">API Key</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
-                {/* Model Mappings */}
-                {[...tool.defaultModels, COMPACT_MODEL].map((model) => (
-                  <div key={model.alias} className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                    <label htmlFor={`claude-${model.alias}`} className="text-xs font-medium text-text-muted sm:text-right">{model.name}</label>
-                    <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="relative flex-1 min-w-0">
-                        <input
-                          id={`claude-${model.alias}`}
-                          type="text"
-                          value={modelMappings[model.alias] || ""}
-                          onChange={(e) => onModelMappingChange(model.alias, e.target.value)}
-                          placeholder={model.placeholder || "provider/model-id"}
-                          aria-invalid={model === COMPACT_MODEL && invalidCompactModel}
-                          className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
-                        />
-                        {modelMappings[model.alias] && (
-                          <button
-                            onClick={() => onModelMappingChange(model.alias, "")}
-                            className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
-                            title="Clear"
-                          >
-                            <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => openModelSelector(model.alias)}
-                        disabled={!hasActiveProviders}
-                        className={`h-9 rounded-full px-3 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                          hasActiveProviders
-                            ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer"
-                            : "lg-inset opacity-50 cursor-not-allowed"
-                        }`}
-                      >
-                        Select
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                {tool.defaultModels.map(modelRow)}
+              </div>
 
+              <Advanced used={!!(compactModel || autoCompactWindow || oneMContext || ccFilterNaming || exaMcpEnabled)}>
+                {modelRow(COMPACT_MODEL)}
                 {compactModel && (
-                  <p className={`text-xs sm:pl-[10rem] ${invalidCompactModel ? "text-red-500" : "text-text-muted"}`} role={invalidCompactModel ? "alert" : undefined}>
+                  <p className={`kz-field text-xs ${invalidCompactModel ? "text-red-500" : "text-text-muted"}`} role={invalidCompactModel ? "alert" : undefined}>
                     {invalidCompactModel
                       ? "Enter a valid model ID or combo name."
                       : "Claude Code 2.1.273+ sends the conversation to this model for compaction. Choose a trusted model with enough context. Background precomputation will be disabled."}
@@ -435,10 +381,9 @@ export default function ClaudeToolCard({
                 )}
 
                 {/* Auto-compact window */}
-                <div className="kz-tool-row grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Auto-compact</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                  <select value={autoCompactWindow} onChange={(e) => setAutoCompactWindow(e.target.value)} className="h-9 w-full min-w-0 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+                <div className="kz-field is-half">
+                  <span className="kz-field-label">Auto-compact</span>
+                  <select aria-label="Auto-compact" value={autoCompactWindow} onChange={(e) => setAutoCompactWindow(e.target.value)} className="h-10 w-full min-w-0 rounded-[14px] px-3 text-sm text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25">
                     {CONTEXT_OPTIONS.map((opt) => (
                       <option key={opt.label} value={opt.value}>{opt.label}</option>
                     ))}
@@ -446,9 +391,8 @@ export default function ClaudeToolCard({
                 </div>
 
                 {/* 1M context */}
-                <div className="kz-tool-row is-inline flex flex-wrap items-center justify-between gap-1.5 sm:grid sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">1M context</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-inline">
+                  <span className="kz-field-label">1M context</span>
                   <label className="flex items-center gap-1.5 cursor-pointer select-none">
                     <input type="checkbox" checked={oneMContext} onChange={(e) => handleOneMContextToggle(e.target.checked)} className="w-3.5 h-3.5 accent-primary cursor-pointer shrink-0" />
                     <span className="text-xs text-text-muted">Append [1m] to the model name</span>
@@ -459,9 +403,8 @@ export default function ClaudeToolCard({
                 </div>
 
                 {/* CC Filter Naming */}
-                <div className="kz-tool-row is-inline flex flex-wrap items-center justify-between gap-1.5 sm:grid sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Filter naming</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-inline">
+                  <span className="kz-field-label">Filter naming</span>
                   <label className="flex items-center gap-1.5 cursor-pointer select-none">
                     <input type="checkbox" checked={ccFilterNaming} onChange={handleCcFilterNamingToggle} className="w-3.5 h-3.5 accent-primary cursor-pointer shrink-0" />
                     <span className="text-xs text-text-muted">Filter naming requests</span>
@@ -472,9 +415,8 @@ export default function ClaudeToolCard({
                 </div>
 
                 {/* Exa MCP — ~/.claude.json mcpServers (not settings.json) */}
-                <div className="kz-tool-row is-inline flex flex-wrap items-center justify-between gap-1.5 sm:grid sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Web Search</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                <div className="kz-field is-inline">
+                  <span className="kz-field-label">Web Search</span>
                   <label className="flex items-center gap-1.5 cursor-pointer select-none">
                     <input type="checkbox" checked={exaMcpEnabled} onChange={(e) => setExaMcpEnabled(e.target.checked)} className="w-3.5 h-3.5 accent-primary cursor-pointer shrink-0" />
                     <span className="text-xs text-text-muted">Exa MCP</span>
@@ -483,16 +425,11 @@ export default function ClaudeToolCard({
                     </Tooltip>
                   </label>
                 </div>
-              </div>
+              </Advanced>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
+              <ToolMessage message={message} />
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="kz-actions">
                 <Button variant="primary" size="md" onClick={handleApplySettings} disabled={!hasActiveProviders || invalidCompactModel || restoring} loading={applying}>
                   <span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply
                 </Button>
@@ -502,6 +439,7 @@ export default function ClaudeToolCard({
                 <Button variant="ghost" size="md" disabled={invalidCompactModel} onClick={() => setShowManualConfigModal(true)}>
                   <span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config
                 </Button>
+                {!hasActiveProviders && <span className="kz-actions-hint">Add a provider first.</span>}
               </div>
             </>
           )}

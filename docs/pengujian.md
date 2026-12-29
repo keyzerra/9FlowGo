@@ -2,7 +2,7 @@
 
 ## Otomatis
 
-`.github/workflows/check.yml` membangun 9FlowGo dan memakainya seperti pengguna baru di Linux, macOS, dan Windows, masing-masing
+`.github/workflows/check.yml` membangun 9FlowGo dan memakainya seperti pengguna baru di Linux dan Windows (macOS hanya bila diminta lewat tombol Run workflow, karena sering mengantre), masing-masing
 pada prosesor biasa dan ARM. Rilis sementara hanya mencakup Linux dan Windows (`macos: false` di `release.yml`), karena
 GitHub belum punya Mac yang kosong. Alurnya berjalan setiap ada perubahan di `main`, untuk pull request, dan sebelum setiap rilis.
 Bisa juga dijalankan sendiri dari halaman *Actions → Check → Run workflow*.
@@ -24,6 +24,10 @@ Hasilnya ada di ringkasan tiap proses. Foto halaman dashboard ada di bagian *Art
 
 Di Linux, pemeriksaan yang sama bisa dijalankan di komputer sendiri. Ia memakai folder home sementara. Susunan folder yang
 dibutuhkannya tertulis di awal skrip.
+
+`.github/workflows/docker.yml` membangun image Docker untuk amd64 dan arm64, lalu `.github/scripts/check-image.sh` memakainya:
+masuk dengan `INITIAL_PASSWORD`, membuka dashboard, menjalankan perintah di dalamnya, dan memastikan data tetap ada setelah
+container diganti. Saat rilis, image itu diterbitkan ke GHCR setelah programnya terbit.
 
 ## Oleh orang
 

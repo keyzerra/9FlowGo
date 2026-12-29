@@ -3,6 +3,7 @@ package dashauth
 import (
 	"cmp"
 	"context"
+	"crypto/rand"
 	"fmt"
 	"net/url"
 	"strings"
@@ -154,7 +155,7 @@ func (s *Service) ResetPassword(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	cfg.PasswordHash = ""
+	cfg.PasswordHash, cfg.Epoch = "", rand.Text()
 	if !cfg.PasswordEnabled() {
 		cfg.Mode = auth.ModeBoth // SSO-only lockout: password login comes back
 	}

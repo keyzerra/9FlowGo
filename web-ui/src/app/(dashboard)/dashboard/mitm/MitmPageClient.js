@@ -5,6 +5,7 @@ import { MITM_TOOLS } from "@/shared/constants/cliTools";
 import { getModelsByProviderId } from "@/shared/constants/models";
 import { isOpenAICompatibleProvider, isAnthropicCompatibleProvider } from "@/shared/constants/providers";
 import { MitmServerCard, MitmToolCard } from "@/app/(dashboard)/dashboard/cli-tools/components";
+import { Notice } from "@/app/(dashboard)/dashboard/cli-tools/components/ToolPage";
 
 export default function MitmPageClient() {
   const [connections, setConnections] = useState([]);
@@ -75,13 +76,8 @@ export default function MitmPageClient() {
   const mitmTools = Object.entries(MITM_TOOLS);
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex items-start gap-2 px-3 py-2 rounded-[12px] bg-amber-500/10 border border-amber-500/30">
-        <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">warning</span>
-        <p className="text-xs text-amber-600 dark:text-amber-300 leading-relaxed">
-          MITM intercepts HTTPS traffic of IDE tools (Antigravity, GitHub Copilot, Kiro) via local CA to redirect requests to your providers. May violate ToS → account ban. Use at your own risk.
-        </p>
-      </div>
+    <div className="kz-tool-page flex w-full flex-col">
+      <Notice icon="warning">MITM reads the HTTPS traffic of these apps with a certificate on this computer, to send their requests to your own providers. This may be against their terms and get your account banned. Use it at your own risk.</Notice>
 
       {/* MITM Server Card */}
       <MitmServerCard
@@ -91,7 +87,7 @@ export default function MitmPageClient() {
       />
 
       {/* Tool Cards */}
-      <div className="grid gap-3 sm:gap-4">
+      <div className="contents">
         {mitmTools.map(([toolId, tool]) => (
           <MitmToolCard
             key={toolId}

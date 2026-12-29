@@ -1,3 +1,47 @@
+# v0.1.6 (2026-12-29)
+
+## Features
+- **Odysseus** in CLI Tools: 9FlowGo installs [Odysseus](https://github.com/odysseus-dev/odysseus) with a username and password you choose, and starts, stops, opens, updates and uninstalls it. An update keeps your chats and account, and the former version comes back if the new one does not start. It needs Python 3.11 or later. Already have one? Sign in to it once. Then choose a model and press Apply. It then has all models of 9FlowGo, and new chats start with the chosen one. Reset takes 9FlowGo out again. The password is not stored.
+
+- **Install, update and uninstall in CLI Tools.** Claude Code, Codex, OpenCode, OpenClaw, Factory Droid, Cline, Kilo Code, Amp, Qwen Code, Grok Build, Pi, Oh My Pi, Crush, ForgeCode, Smelt, CodeWhale, jcode, Hermes and Devin, with one button and without administrator rights. What they need, such as Node.js, comes along. The VS Code extensions of Copilot and Continue too, where VS Code is installed. Desktop apps link to their download page. Installing asks first, and Update looks for a newer version before it downloads anything. A newer version is marked in gold on the page of the tool. A tool you installed yourself is never touched. Uninstalling asks whether to remove only the program, or its settings, sign-ins and conversations too, and shows which folders those are.
+- **New pages for each tool in CLI Tools.** Every tool has the same order: install, connect, apply. The header shows its logo, name and a way back. Rarely used settings are folded away, the Apply button stays in view, and the page says what is still missing before you can apply.
+- **CLI Tools** says above its list that the tools can be installed from there. The card can be closed.
+- **Claude Cowork** can use combos you already have. One whose name does not begin with `claude-`, which Claude Desktop asks for, can be copied under such a name.
+- **A short tour** greets new users: seven steps open the pages that matter and point at them in the menu. It can be skipped at any time, and started again from the menu at the top right.
+- **Playground** has a new look: the input stands in the middle with questions to begin with, and answers are easier to read.
+- **Docker image** for ordinary and ARM processors: `ghcr.io/keyzerra/9flowgo`. `INITIAL_PASSWORD` has to be set, and [DOCKER.md](https://github.com/keyzerra/9FlowGo/blob/main/DOCKER.md) tells the rest. Coding tools cannot be installed from inside a container.
+- **Coding tools from the terminal**: `9flow-go tools` opens a menu to install, update and remove them, also while 9FlowGo is not running. For scripts: `tools list`, `tools install claude`, `tools update`, `tools remove claude`. The start menu and the terminal menus offer it too.
+- **Where a tool goes** is said before it is installed, and on its page afterwards: the program in 9FlowGo's folder, its settings where its makers keep them.
+- **MITM page** redesigned: the models of Antigravity are grouped by family instead of one long list, and there is a way back.
+- **New logos** for jcode, Crush, OpenClaw and Oh My Pi, as their makers use them now.
+
+## Fixes
+- **Names are no longer translated**: the tool Continue was called "Lanjutkan" in Indonesian.
+- **Installation hints in CLI Tools** for Oh My Pi, Smelt, CodeWhale and DeepSeek TUI named other projects or packages that no longer exist.
+- **A provider that refuses a request inside its stream**, as TagFlow does for blocked content, is reported with its reason, and the next account or combo member is tried. It counted as an empty success, and the tool kept asking.
+- **Grok Build** no longer ends with "serialization error" with providers that send `null` for token counts.
+- **Reset in CLI Tools** no longer leaves the API key behind in a `.9flow-go.bak` file next to settings that 9FlowGo had made itself.
+- **Amp**: its card said it could use 9FlowGo. It only works with an Amp account.
+- **CLI Tools that did not change after Apply.** The settings went to a file, or in a form, that the tool does not read. Press Apply once more for these:
+  - **Hermes Agent on Windows**: its folder is `%LOCALAPPDATA%\hermes`, or the one in `HERMES_HOME`.
+  - **Kilo Code**, **ForgeCode**, **Smelt** and **CodeWhale**, on every system.
+  - **Cline**: the address lacked `/v1`, and newer versions keep their providers in another file.
+  - **jcode on Windows and macOS**: the API key was not found.
+- **OpenCode**: a custom `XDG_CONFIG_HOME` and an existing `opencode.jsonc` are respected.
+- **Freepi sign-in** no longer stays on "Waiting" after you have approved it: 9FlowGo checks as often as Freepi asks. A sign-in left open in another tab stops by itself.
+- **Codex with models of other providers**: file edits with `apply_patch` and MCP tools reach the model, and its thinking is shown.
+- **OpenCode Free** lists the models it gives away now. The old ones no longer existed. MiMo Free, which has closed, is no longer offered.
+- **Gemini 2.5** Pro, Flash and Flash Lite are back in the model lists.
+- **Nous Research**: a good API key is accepted again.
+- **Testing an account** that works makes it usable at once, instead of leaving it marked as failed.
+- **Pricing**: saving works again, and only the prices you changed become your own.
+- **Another port than 20128**: CLI Tools and MITM write the address 9FlowGo really runs at.
+- **Token counts**: thinking and cached tokens are passed on to the client in every format.
+- **Gemini clients** can list the models (`GET /v1beta/models`), and `GET /v1/models/{model}` tells the limits.
+- **`/v1/models`** leaves out models of local servers and of Devin CLI that are not there.
+- **Resetting the password** ends every earlier session, also those from before the password was first changed.
+- **Terminal**: `9flow-go reset-password --help` shows the help instead of resetting, and unknown options are refused. `connect --model` sets the model for all four tiers of Claude Code. `import-9router` says when there is no 9Router database.
+
 # v0.1.5 (2026-12-27)
 
 ## Features

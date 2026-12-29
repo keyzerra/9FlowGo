@@ -111,6 +111,9 @@ func (s *Server) registerPricingCompat(mux *http.ServeMux) {
 				dst := map[string]*float64{"input": &p.Input, "output": &p.Output, "cached": &p.CacheRead,
 					"reasoning": &p.Reasoning, "cache_creation": &p.CacheWrite}
 				for k, v := range fields {
+					if k == "long_context" { // a tier GET shows; it cannot be edited
+						continue
+					}
 					if dst[k] == nil {
 						bad(w, "Invalid pricing field: "+k+" for "+prov+"/"+model)
 						return

@@ -1,0 +1,65 @@
+# Installs, starts, updates and removes every tool of the CLI Tools page, and
+# Odysseus, on each system: .github/scripts/check-tools.py. The downloads are
+# the real ones, so this also tells when a project moves its files.
+name: Tools
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - internal/adapter/outbound/toolbox/**
+      - internal/adapter/outbound/odysseus/**
+      - internal/adapter/outbound/proc/**
+      - .github/scripts/check-tools.py
+      - .github/workflows/tools.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      tools:
+        description: Only these tools, separated by spaces
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, code: linux-x64 }
+          - { os: ubuntu-24.04-arm, code: linux-arm64 }
+          - { os: windows-latest, code: win32-x64-archive }
+          # Not macOS, for which GitHub often lets one wait. To try it there:
+          # - { os: macos-latest, code: darwin-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go build -o 9flow-go.exe ./cmd/9flow-go # the name does not matter elsewhere
+      - name: VS Code, for the extensions
+        env:
+          CODE: ${{ matrix.code }}
+        run: |
+          mkdir "$RUNNER_TEMP/code" && cd "$RUNNER_TEMP/code"
+          curl -fsSL "https://update.code.visualstudio.com/latest/$CODE/stable" -o vscode.bin
+          case $CODE in linux*) tar xzf vscode.bin ;; *) 7z x -y vscode.bin > /dev/null || unzip -q vscode.bin ;; esac
+          bin=$(find "$PWD" -type f -path '*bin/code' | head -1)
+          chmod +x "$bin"
+          dir=$(dirname "$bin")
+          if command -v cygpath > /dev/null; then dir=$(cygpath -w "$dir"); fi
+          echo "$dir" >> "$GITHUB_PATH"
+      - env:
+          TOOLS: ${{ inputs.tools }}
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" .github/scripts/check-tools.py ./9flow-go.exe $TOOLS

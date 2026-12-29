@@ -35,6 +35,7 @@ Coding agents and AI apps each want their own provider, format and key. 9FlowGo 
 - **Automatic failover.** Use several accounts per provider, with a separate cooldown for each model.
 - **Combos.** Put models behind one name: try them in order, take turns, let a small model choose, or merge several answers.
 - **Setup for 28 coding tools.** Configured from the dashboard, or with a guide. [See the list](#works-with).
+- **Installs them too.** 19 coding tools and [Odysseus](https://github.com/odysseus-dev/odysseus) are one click away, or one command: no Node.js to set up and no administrator rights. Update and remove them in the same place.
 - **Usage and quota.** Requests, tokens, estimated cost, a live provider map, and the quota each account has left.
 - **Token Saver.** Shortens tool output and prompts before they are sent.
 - **Prompt Injection.** Give a model your own instructions and use it under a new name, or add them to every request.
@@ -63,9 +64,29 @@ Not on the list? Add any OpenAI- or Anthropic-compatible endpoint with its addre
 
 ## Works with
 
-Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Amp CLI, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, Oh My Pi.
+Claude Code, OpenAI Codex, Cursor, Cline, GitHub Copilot, OpenCode, Kilo Code, Roo Code, Continue, Factory Droid, Qwen Code, Grok Build, Devin CLI, Antigravity, Kiro, Claude Cowork, Odysseus, Crush, ForgeCode, Hermes Agent, OpenClaw, DeepSeek TUI, OpenDesign, CodeWhale, Smelt, jcode, Pi, Oh My Pi.
 
-Any other app that lets you set an OpenAI, Anthropic or Gemini address works too.
+Any other app that lets you set an OpenAI, Anthropic or Gemini address works too. Amp CLI can be installed from 9FlowGo, but it only works with an Amp account.
+
+<details>
+<summary>Installing tools from 9FlowGo</summary>
+
+Open a tool in **CLI Tools** and press **Install**, or use the terminal, also while 9FlowGo is not running:
+
+```bash
+9flow-go tools                  # choose from a menu
+9flow-go tools install claude
+9flow-go tools update           # everything 9FlowGo installed
+9flow-go tools remove claude    # add --data to delete its settings and conversations too
+```
+
+- The programs come from their makers: npm, GitHub releases, or the project's own installer.
+- They go to `~/.9flow-go/tools`, and their commands work in every new terminal. Hermes Agent and Odysseus have folders of their own, and Odysseus is installed from the dashboard and needs Python 3.11 or later.
+- Settings and conversations stay where each tool keeps them. If you remove 9FlowGo together with its data, the programs in its folder go too.
+- A tool you installed yourself is never touched.
+- It works on the computer 9FlowGo runs on, not from another device and not in a container.
+
+</details>
 
 ## Benchmark
 
@@ -92,6 +113,15 @@ curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | 
 ```powershell
 irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
+
+**Docker**
+
+```bash
+docker run -d --name 9flow-go -p 127.0.0.1:20128:20128 -v 9flow-go-data:/app/data \
+  -e INITIAL_PASSWORD=choose-your-own ghcr.io/keyzerra/9flowgo:latest
+```
+
+Open <http://127.0.0.1:20128> and continue with [step 3](#3-connect). [More about Docker](DOCKER.md), with Compose, updates and servers.
 
 **macOS:** there is no ready-made program yet. It follows once it has been tried on a Mac. Until then, build it from source as described below.
 
@@ -137,6 +167,7 @@ There is nothing to set up first. The database and the secrets are created in `~
 |---|---|
 | Open the dashboard | Opens it in your browser |
 | Terminal menu | Providers, API keys, combos, CLI tools and settings without a browser |
+| Coding tools | Installs, updates or removes Claude Code, Codex and others |
 | Hide to the system tray | Keeps 9FlowGo running after the terminal is closed |
 | Exit | Stops 9FlowGo |
 
@@ -147,7 +178,7 @@ On a server, or as a service, use `9flow-go serve`. It runs without the menu and
 1. Choose **Open the dashboard**, or open <http://127.0.0.1:20128>, and sign in with the password `123456`. It is accepted from this computer only. Change it in **Settings**.
 2. Connect a provider in **Providers**.
 3. Create a key in **Endpoint & Key**.
-4. Set up your tool in **CLI Tools**, or use the address yourself:
+4. Set up your tool in **CLI Tools**, which can install it as well, or use the address yourself:
 
 ```bash
 curl http://127.0.0.1:20128/v1/chat/completions \
@@ -212,6 +243,7 @@ Everything else is set in the dashboard. The [technical reference](docs/referens
 | `9flow-go connect <url>` | Point the coding tools on this computer at a 9FlowGo server |
 | `9flow-go reset-password` | Go back to the first dashboard password |
 | `9flow-go import-9router` | Bring your data from 9Router |
+| `9flow-go tools` | Install, update or remove coding tools from a menu, or with `tools install claude`, `tools update`, `tools remove claude` |
 | `9flow-go uninstall` | Take 9FlowGo off this computer |
 | `9flow-go --help` | Every command |
 
@@ -257,7 +289,7 @@ OpenRouter is an online service with its own billing. 9FlowGo runs on your compu
 
 ### Can I run it on a server for a team?
 
-Yes, with `9flow-go serve`. Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML. If you allow it, they can sign in with their key to see its usage, limits and models, and nothing else.
+Yes, with `9flow-go serve` or [Docker](DOCKER.md). Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML. If you allow it, they can sign in with their key to see its usage, limits and models, and nothing else.
 
 ## Development
 

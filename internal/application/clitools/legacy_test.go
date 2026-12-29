@@ -41,7 +41,9 @@ func noLegacy(t *testing.T, when string, files map[string]string) {
 func TestLegacyConfigs(t *testing.T) {
 	ctx := context.Background()
 	for _, tl := range tools {
-		if tl.id == "cowork" { // names no provider
+		switch tl.id {
+		case "cowork", // names no provider
+			"forge", "smelt", "codewhale": // see TestDeadFilesGo
 			continue
 		}
 		t.Run(tl.id, func(t *testing.T) {

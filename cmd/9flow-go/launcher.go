@@ -221,6 +221,7 @@ func (l *launcher) client() (*cli.Client, error) {
 const (
 	openChoice = iota
 	menuChoice
+	toolsChoice
 	hideChoice
 	stopChoice
 	updateChoice
@@ -238,6 +239,10 @@ func (l *launcher) menu() error {
 			{Label: "Terminal menu", Note: "providers, API keys, combos, CLI tools, settings"},
 		}}
 		choices := []int{openChoice, menuChoice}
+		if terminalTools(l.cfg.DataDir) != nil {
+			v.Rows = append(v.Rows, cli.Row{Label: "Coding tools", Note: "install, update or remove Claude Code, Codex and others"})
+			choices = append(choices, toolsChoice)
+		}
 		if l.attached {
 			v.Back = "leave"
 			v.Rows = append(v.Rows, cli.Row{Label: "Stop 9FlowGo"}, cli.Row{Label: "Leave", Note: "9FlowGo keeps running"})
@@ -283,6 +288,8 @@ func (l *launcher) menu() error {
 			if errors.As(err, &gone) {
 				return gone.Err
 			}
+		case toolsChoice:
+			err = cli.ToolsMenu(l.ui, terminalTools(l.cfg.DataDir), l.svc, "back")
 		case hideChoice:
 			return l.hide()
 		case updateChoice:
@@ -330,7 +337,7 @@ func (l *launcher) terminalMenu() error {
 	if err != nil {
 		return err
 	}
-	return cli.Menu(l.ui, c, l.svc, "back", tray.OpenBrowser, l.uninstall)
+	return cli.Menu(l.ui, c, l.svc, terminalTools(l.cfg.DataDir), "back", tray.OpenBrowser, l.uninstall)
 }
 
 // uninstall runs from the menu. A gateway of its own is ended by this process,

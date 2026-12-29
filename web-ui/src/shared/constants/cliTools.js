@@ -224,6 +224,15 @@ export const CLI_TOOLS = {
     description: "Claude Desktop Cowork (third-party inference)",
     configType: "custom",
   },
+  odysseus: {
+    id: "odysseus",
+    name: "Odysseus",
+    icon: "sailing",
+    color: "#D97757",
+    description: "Self-hosted AI workspace: chat, agents, research, documents",
+    configType: "custom",
+    docsUrl: "https://github.com/odysseus-dev/odysseus/blob/main/website/setup.md",
+  },
   hermes: {
     id: "hermes",
     name: "Hermes Agent",
@@ -349,27 +358,13 @@ export const CLI_TOOLS = {
     docsUrl: "/docs?section=cli-tools&tool=amp",
     configType: "guide",
     defaultCommand: "amp",
-    modelAliases: ["g25p", "g25f", "cs45", "g54"],
+    // Tried 29 Dec 2026: Amp reads no other address or key, it asks for its own account.
     notes: [
-      { type: "info", text: "Use 9FlowGo model aliases to keep Amp shorthand mappings stable across provider updates." },
-      { type: "warning", text: "Suggested shorthand examples: g25p → gemini/gemini-2.5-pro, g25f → gemini/gemini-2.5-flash, cs45 → cc/claude-sonnet-4-5-20250929." },
+      { type: "warning", text: "Amp only works with an Amp account and its own models. It cannot use 9FlowGo." },
     ],
     guideSteps: [
-      { step: 1, title: "Install Amp", desc: "Install the Amp CLI using the package manager supported by your environment." },
-      { step: 2, title: "API Key", type: "apiKeySelector" },
-      { step: 3, title: "Base URL", value: "{{baseUrl}}", copyable: true },
-      { step: 4, title: "Select Model", type: "modelSelector" },
-      { step: 5, title: "Add Shorthands", desc: "Map Amp shorthand names such as g25p or cs45 to 9FlowGo aliases in your local config." },
+      { step: 2, title: "Sign in", desc: "Start amp in a terminal and sign in with your Amp account." },
     ],
-    codeBlock: {
-      language: "bash",
-      code: `export OPENAI_API_KEY="{{apiKey}}"
-export OPENAI_BASE_URL="{{baseUrl}}"
-amp --model "{{model}}"
-# Example shorthand aliases you can map locally:
-# g25p -> gemini/gemini-2.5-pro
-# cs45 -> cc/claude-sonnet-4-5-20250929`,
-    },
   },
   qwen: {
     id: "qwen",
@@ -398,7 +393,6 @@ amp --model "{{model}}"
       { id: "gemini-3-flash", name: "Gemini 3 Flash", alias: "gemini-3-flash", envKey: "OPENAI_MODEL", defaultValue: "gemini-3-flash" },
     ],
     guideSteps: [
-      { step: 1, title: "Install Qwen Code", desc: "npm install -g @qwen-code/qwen-code" },
       { step: 2, title: "API Key", type: "apiKeySelector" },
       { step: 3, title: "Base URL", value: "{{baseUrl}}", copyable: true },
       { step: 4, title: "Select Model", type: "modelSelector" },
@@ -506,14 +500,12 @@ amp --model "{{model}}"
       { type: "warning", text: "Install the Devin CLI and run `devin auth login` — without it, the provider returns a spawn error on first request." },
     ],
     guideSteps: [
-      { step: 1, title: "Install Devin CLI", desc: "Install via the official installer at cli.devin.ai.", docsUrl: "https://cli.devin.ai" },
       { step: 2, title: "Authenticate", desc: "Log in once so the binary stores its own credentials." },
       { step: 3, title: "Use the provider", desc: "Pick any Devin CLI model under the Providers tab — no API key field needed." },
     ],
     codeBlock: {
       language: "bash",
-      code: `# Install Devin CLI (see https://cli.devin.ai for options)
-devin auth login
+      code: `devin auth login
 
 # Verify detection (optional)
 devin --version`,
@@ -614,7 +606,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "ForgeCode uses ~/.forge/config.toml. 9FlowGo updates the [openai] section with your baseUrl, apiKey, and model.",
+        text: "ForgeCode uses ~/.forge/.forge.toml. 9FlowGo adds itself as a provider there and selects your model for new sessions.",
       },
     ],
   },
@@ -629,7 +621,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "Smelt uses ~/.smelt/config.json for OpenAI-compatible endpoint configuration.",
+        text: "Smelt uses ~/.config/smelt/init.lua (%APPDATA%\\smelt on Windows). 9FlowGo adds a block of its own at the end.",
       },
     ],
   },
@@ -644,7 +636,7 @@ gemini extensions install https://github.com/manalkaff/opendesign
     notes: [
       {
         type: "info",
-        text: "CodeWhale uses ~/.codewhale/config.toml. 9FlowGo configures the [openai] provider with your base_url, api_key, and model.",
+        text: "CodeWhale uses ~/.codewhale/config.toml. 9FlowGo adds itself as a provider and selects it with your model.",
       },
     ],
   },

@@ -25,6 +25,33 @@ func TestListenOptions(t *testing.T) {
 	}
 }
 
+// Asking a command for help must never run it.
+func TestCommandOptions(t *testing.T) {
+	for _, k := range []string{"PORT", "HOSTNAME", hostChosen} {
+		t.Setenv(k, "")
+	}
+	for _, cmd := range []string{"serve", "tray", "reset-password", "autostart", "xai"} {
+		for _, h := range []string{"-h", "--help", "help"} {
+			if got, err := commandOptions([]string{cmd, h}); err != nil || !slices.Equal(got, []string{"help"}) {
+				t.Errorf("%s %s = %v, %v", cmd, h, got, err)
+			}
+		}
+	}
+	for _, same := range [][]string{nil, {"serve"}, {"reset-password"}, {"autostart", "enable"}, {"xai", "video", "--help"}, {"connect", "--help"}, {"show", "claude"}} {
+		if got, err := commandOptions(same); err != nil || !slices.Equal(got, same) {
+			t.Errorf("%v = %v, %v", same, got, err)
+		}
+	}
+	for _, bad := range [][]string{{"reset-password", "now"}, {"reset-password", "--port", "1"}, {"serve", "--prot", "1"}, {"serve", "-p"}, {"tray", "x"}} {
+		if got, err := commandOptions(bad); err == nil {
+			t.Errorf("%v accepted as %v", bad, got)
+		}
+	}
+	if got, err := commandOptions([]string{"serve", "--port", "20200"}); err != nil || !slices.Equal(got, []string{"serve"}) || os.Getenv("PORT") != "20200" {
+		t.Errorf("serve --port: %v, %v, port %q", got, err, os.Getenv("PORT"))
+	}
+}
+
 func TestListenHost(t *testing.T) {
 	name, err := os.Hostname()
 	if err != nil {

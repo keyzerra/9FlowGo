@@ -189,3 +189,27 @@ func (s *seenHeaders) add(r *http.Request) {
 }
 
 func (s *seenHeaders) hdrs() []string { return s.list() }
+
+// Gemini clients list models too, and one model comes with its limits.
+func TestModelListsForClients(t *testing.T) {
+	h, _ := modelsHarness(t)
+	h.mustAdmin("POST", "/api/connections", map[string]any{"provider": "acme", "name": "c", "apiKey": "good"}, 201)
+	resp, b := h.do("GET", "/v1beta/models", "", nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(b), `"name":"models/ac/a-1"`) || !strings.Contains(string(b), "generateContent") {
+		t.Errorf("%d %s", resp.StatusCode, b)
+	}
+	if resp, b = h.do("GET", "/v1/models/ac/a-1", "", nil); resp.StatusCode != 200 || !strings.Contains(string(b), `"id":"ac/a-1"`) {
+		t.Errorf("%d %s", resp.StatusCode, b)
+	}
+}
+
+// The price list has long-prompt tiers, which the editor sends back unchanged.
+func TestPricingAcceptsItsOwnList(t *testing.T) {
+	h, _ := modelsHarness(t)
+	long := map[string]any{"threshold": 1, "input": 9}
+	h.mustAdmin("PATCH", "/api/pricing", map[string]any{"acme": map[string]any{"a-1": map[string]any{"input": 2, "long_context": long}}}, 200)
+	if v := h.mustAdmin("GET", "/api/pricing", nil, 200); v["acme"] == nil {
+		t.Errorf("%v", v)
+	}
+	h.mustAdmin("PATCH", "/api/pricing", map[string]any{"acme": map[string]any{"a-1": map[string]any{"foo": 2}}}, 400)
+}

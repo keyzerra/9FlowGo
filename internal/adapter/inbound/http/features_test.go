@@ -259,6 +259,7 @@ func TestMediaEndpoints(t *testing.T) {
 type fakeOAuth struct {
 	*httptest.Server
 	refreshes atomic.Int32
+	slowDown  bool
 }
 
 func newFakeOAuth(t *testing.T) *fakeOAuth {
@@ -273,10 +274,14 @@ func newFakeOAuth(t *testing.T) *fakeOAuth {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/device":
-			io.WriteString(w, `{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://example.test/activate","expires_in":600,"interval":1}`)
+			io.WriteString(w, `{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://example.test/activate","expires_in":600,"interval":5}`)
 		case "/token":
 			switch r.Form.Get("grant_type") {
 			case "urn:ietf:params:oauth:grant-type:device_code":
+				if f.slowDown {
+					io.WriteString(w, `{"error":"slow_down"}`)
+					return
+				}
 				io.WriteString(w, `{"access_token":"access-1","refresh_token":"r1","expires_in":3600}`)
 			case "authorization_code":
 				if r.Form.Get("code") != "the-code" || r.Form.Get("code_verifier") == "" {
@@ -354,6 +359,18 @@ func TestOAuthDeviceFlowAndRefreshOn401(t *testing.T) {
 	h.chat("", "oa/m", "hi", nil)
 	if oa.refreshes.Load() != 1 || calls.Load() != 3 {
 		t.Fatalf("refreshed token not persisted: refreshes=%d calls=%d", oa.refreshes.Load(), calls.Load())
+	}
+}
+
+func TestOAuthCompatPollTellsTheBrowserToSlowDown(t *testing.T) {
+	oa := newFakeOAuth(t)
+	oa.slowDown = true
+	h := oauthHarness(t, oa, "http://127.0.0.1")
+
+	d := h.mustAdmin("GET", "/api/oauth/oa/device-code", nil, 200)
+	p := h.mustAdmin("POST", "/api/oauth/oa/poll", map[string]any{"deviceCode": d["device_code"]}, 200)
+	if p["pending"] != true || p["interval"] != float64(10) {
+		t.Fatalf("pending poll must carry the new interval: %v", p)
 	}
 }
 

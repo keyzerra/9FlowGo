@@ -13,6 +13,7 @@ import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
 import { useHeaderTitleStore } from "@/store/headerTitleStore";
 import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS } from "@/shared/constants/providers";
+import { CLI_TOOLS } from "@/shared/constants/cliTools";
 import { getProviderIconSrc } from "@/shared/utils/providerIcon";
 import { translate } from "@/i18n/runtime";
 
@@ -34,6 +35,8 @@ const getPageInfo = (rawPath, named) => {
   if (mediaDetailMatch) {
     const kindId = mediaDetailMatch[1];
     const providerId = mediaDetailMatch[2];
+    // Not a provider: it has no icon, and no list page above it.
+    if (kindId === "combo") return { title: "Media Combo", description: "", icon: "layers", breadcrumbs: [] };
     const kindConfig = MEDIA_PROVIDER_KINDS.find((k) => k.id === kindId);
     const provider = AI_PROVIDERS[providerId];
     return {
@@ -125,6 +128,7 @@ const getPageInfo = (rawPath, named) => {
       title: "MITM Proxy",
       description: "Intercept CLI tool traffic and route through 9FlowGo",
       icon: "security",
+      back: { label: "Back to CLI Tools", href: "/dashboard/cli-tools" },
       breadcrumbs: [],
     };
   if (pathname.includes("/token-saver"))
@@ -132,6 +136,18 @@ const getPageInfo = (rawPath, named) => {
       title: "Token Saver",
       description: "Compress prompts and outputs to save tokens",
       icon: "savings",
+      breadcrumbs: [],
+    };
+  // One tool: its own logo, name and description, and the way back.
+  const tool = CLI_TOOLS[pathname.match(/\/cli-tools\/([^/]+)$/)?.[1]];
+  if (tool)
+    return {
+      title: tool.name,
+      isName: true,
+      description: tool.description,
+      image: tool.image,
+      icon: tool.icon || "terminal",
+      back: { label: "Back to CLI Tools", href: "/dashboard/cli-tools" },
       breadcrumbs: [],
     };
   if (pathname.includes("/cli-tools"))
@@ -258,8 +274,9 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
 
   // Memoize page info to prevent unnecessary recalculations
   const pageInfo = useMemo(() => getPageInfo(pathname, named), [pathname, named]);
-  const { title, description, icon, breadcrumbs } = pageInfo;
+  const { title, isName, description, icon, back, breadcrumbs } = pageInfo;
   const current = breadcrumbs[breadcrumbs.length - 1];
+  const logo = pageInfo.image || current?.image;
   const trail = breadcrumbs.slice(0, -1);
 
   useEffect(() => {
@@ -290,22 +307,29 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
 
   return (
     <header className="kz-header-wrap">
-      <div className={`kz-header lg-surface ${finding && canFind ? "is-finding" : ""}`}>
+      <div className={`kz-header lg-surface ${finding && canFind ? "is-finding" : ""} ${back ? "has-back" : ""}`}>
         {showMenuButton && (
           <button type="button" onClick={onMenuClick} className="kz-icon-btn kz-header-menu" aria-label="Open navigation">
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
           </button>
         )}
 
+        {back && (
+          <Link href={back.href} className="kz-icon-btn kz-header-back" aria-label={back.label} title={back.label}>
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </Link>
+        )}
+
         <div className="kz-header-title">
-          {current?.image ? (
+          {logo ? (
             <span className="kz-icon-tile kz-header-icon is-logo">
               <ProviderIcon
-                src={current.image}
+                key={logo}
+                src={logo}
                 alt=""
-                size={24}
-                className="size-6 rounded object-contain"
-                fallbackText={current.label.slice(0, 2).toUpperCase()}
+                size={back ? 30 : 24}
+                className={`${back ? "size-[30px] rounded-[7px]" : "size-6 rounded"} object-contain`}
+                fallbackText={title.slice(0, 2).toUpperCase()}
               />
             </span>
           ) : icon ? (
@@ -324,7 +348,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
                 ))}
               </nav>
             )}
-            {title && <h1>{translate(title)}</h1>}
+            {title && (isName ? <h1 translate="no" data-i18n-skip="true">{title}</h1> : <h1>{translate(title)}</h1>)}
             {trail.length === 0 && description && <p>{translate(description)}</p>}
           </div>
         </div>

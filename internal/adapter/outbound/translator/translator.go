@@ -168,7 +168,7 @@ func (Translator) TranslateResponse(from, to shared.Format, model string, body [
 	}
 	u := usageOf[from](v)
 	if from == to {
-		return body, u, nil
+		return countsAsNumbers(body), u, nil
 	}
 	pivot := v
 	if from != shared.FormatOpenAI {
@@ -238,7 +238,8 @@ func openAIUsage(v map[string]any) usage.TokenUsage {
 	if u == nil {
 		return usage.TokenUsage{}
 	}
-	t := usage.TokenUsage{Prompt: asInt(u["prompt_tokens"]), Completion: asInt(u["completion_tokens"])}
+	t := usage.TokenUsage{Prompt: asInt(u["prompt_tokens"]), Completion: asInt(u["completion_tokens"]),
+		Reasoning: asInt(asMap(u["completion_tokens_details"])["reasoning_tokens"])}
 	if d := asMap(u["prompt_tokens_details"]); d != nil {
 		t.CacheRead = asInt(d["cached_tokens"])
 		t.Prompt -= t.CacheRead
@@ -247,6 +248,25 @@ func openAIUsage(v map[string]any) usage.TokenUsage {
 		}
 	}
 	return t
+}
+
+// claudeDelta takes over the usage of a message_delta event. Its numbers are
+// totals; services other than Anthropic may give the input only here.
+func claudeDelta(t *usage.TokenUsage, u map[string]any) {
+	n := claudeUsage(u)
+	t.Completion = n.Completion
+	if n.Prompt > 0 {
+		t.Prompt = n.Prompt
+	}
+	if n.CacheRead > 0 {
+		t.CacheRead = n.CacheRead
+	}
+	if n.CacheWrite > 0 {
+		t.CacheWrite = n.CacheWrite
+	}
+	if n.CacheWrite1h > 0 {
+		t.CacheWrite1h = n.CacheWrite1h
+	}
 }
 
 func claudeUsage(u map[string]any) usage.TokenUsage {
@@ -268,6 +288,9 @@ func openAIUsageObject(u usage.TokenUsage) map[string]any {
 	obj := map[string]any{"prompt_tokens": prompt, "completion_tokens": u.Completion, "total_tokens": prompt + u.Completion}
 	if u.CacheRead > 0 {
 		obj["prompt_tokens_details"] = map[string]any{"cached_tokens": u.CacheRead}
+	}
+	if u.Reasoning > 0 {
+		obj["completion_tokens_details"] = map[string]any{"reasoning_tokens": u.Reasoning}
 	}
 	return obj
 }

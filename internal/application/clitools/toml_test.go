@@ -81,7 +81,11 @@ func TestTOMLMatchesTomllib(t *testing.T) {
 func TestTOMLToolsKeepFilesValid(t *testing.T) {
 	const user = "# c\nmodel_providers = { o = { name = \"O\" } }\nagents.max_threads = 4\nproviders = { p = { base_url = \"u\" } }\nsubagents.x = 1\nmodels.y = 2\nkeep = [\n  \"a\",\n]\n"
 	for tool, path := range map[string]string{"codex": ".codex/config.toml", "deepseek-tui": ".deepseek/config.toml", "jcode": ".jcode/config.toml",
-		"grok-build": ".grok/config.toml", "forge": ".forge/config.toml", "codewhale": ".codewhale/config.toml"} {
+		"grok-build": ".grok/config.toml", "forge": ".forge/.forge.toml", "codewhale": ".codewhale/config.toml"} {
+		user := user
+		if tool == "forge" { // there it is always a list
+			user = strings.Replace(user, "providers = { p = { base_url = \"u\" } }", "providers = [ { id = \"p\", url = \"u\" } ]", 1)
+		}
 		b := newBox(t, map[string]string{path: user})
 		const body = `{"baseUrl":"http://x","apiKey":"k","model":"a/b","models":["a/b"],"subagentModels":{"explore":"a/e"}}`
 		check := func(step string) {
@@ -104,7 +108,7 @@ func TestTOMLToolsKeepFilesValid(t *testing.T) {
 
 		// A broken file: applying gives the tool one it can read.
 		_ = b.s.Files.Write(filepath.Join(b.s.Env.Home, path), []byte("a = = b\n"))
-		if _, err := b.s.DashboardReset(tool, ""); err == nil && tool != "forge" && tool != "codewhale" {
+		if _, err := b.s.DashboardReset(tool, ""); err == nil {
 			t.Errorf("%s: resetting a broken file must say so", tool)
 		}
 		b.apply(tool, body)

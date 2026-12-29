@@ -143,7 +143,8 @@ func (s *Service) DeleteCodexProfile(name string) error {
 }
 
 // ---------------- Hermes profiles ----------------
-// ~/.hermes is the "default" profile, ~/.hermes/profiles/<name> a named one
+// The root (Env.hermesRoot) is the "default" profile, profiles/<name> in it a
+// named one
 // (a directory counts only when it holds a Hermes identity file).
 
 var (
@@ -168,10 +169,10 @@ type HermesProfile struct {
 	BaseURL     *string `json:"baseUrl"`
 }
 
-func (s *Service) hermesRoot() string { return filepath.Join(s.Env.Home, ".hermes") }
+func (s *Service) hermesRoot() string { return s.Env.hermesRoot() }
 
 // ForHermesProfile returns a service whose Hermes tool targets profile
-// ("" or "default" = ~/.hermes).
+// ("" or "default" = the root).
 func (s *Service) ForHermesProfile(profile string) (*Service, error) {
 	profile = strings.TrimSpace(profile)
 	if profile == "" || profile == "default" {

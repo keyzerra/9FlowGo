@@ -91,3 +91,31 @@ func TestDevicePollingRespectsInterval(t *testing.T) {
 	}
 	_ = shared.ErrNotFound
 }
+
+func TestDevicePollHonorsAdvertisedSlowDown(t *testing.T) {
+	clk := &fakeClock{t: time.Unix(1000, 0)}
+	fc := &fakeClient{answers: []error{port.SlowDownError{RetryAfter: 30 * time.Second}}}
+	s := &Service{Client: fc, Providers: providers{}, Connections: &memConns{}, Clock: clk,
+		NewID: func() string { return "id1" }}
+	d, err := s.StartDevice(context.Background(), "p", "n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.PollDevice(context.Background(), d.FlowID); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.DeviceInterval(d.FlowID); got != 30 {
+		t.Fatalf("advertised interval ignored: %d", got)
+	}
+	clk.t = clk.t.Add(10 * time.Second)
+	if fc.polls != 1 {
+		t.Fatalf("polled before the advertised interval: %d", fc.polls)
+	}
+	clk.t = clk.t.Add(20 * time.Second)
+	if _, _, err := s.PollDevice(context.Background(), d.FlowID); err != nil {
+		t.Fatal(err)
+	}
+	if fc.polls != 2 {
+		t.Fatalf("never polled after the advertised interval: %d", fc.polls)
+	}
+}

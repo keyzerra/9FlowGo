@@ -390,7 +390,11 @@ func (s *Server) oauthCompatPost(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, map[string]any{"success": false, "error": oauthMessage(err),
 				"errorDescription": oauthMessage(err), "pending": false, "fatal": true})
 		case status != oauthflow.StatusComplete:
-			writeJSON(w, http.StatusOK, map[string]any{"success": false, "error": "authorization_pending", "pending": true})
+			pending := map[string]any{"success": false, "error": "authorization_pending", "pending": true}
+			if secs := s.OAuth.DeviceInterval(in.DeviceCode); secs > 0 {
+				pending["interval"] = secs
+			}
+			writeJSON(w, http.StatusOK, pending)
 		default:
 			writeJSON(w, http.StatusOK, loginConnection(c))
 		}

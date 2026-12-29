@@ -50,6 +50,9 @@ type AliasStore interface {
 
 // Manager controls the proxy process from the gateway.
 type Manager struct {
+	// LocalBase is this gateway's own address (optional).
+	LocalBase string
+
 	dir       Dir
 	settings  port.SettingsRepository
 	aliases   AliasStore
@@ -376,11 +379,15 @@ func (m *Manager) Status(context.Context) port.MITMStatus {
 func (m *Manager) routerBase(ctx context.Context) string {
 	st, err := m.settings.Get(ctx)
 	raw := strings.TrimSpace(st.MITMRouterBaseURL)
-	if err != nil || raw == "" {
-		return DefaultRouterBase
+	local := m.LocalBase
+	if local == "" {
+		local = DefaultRouterBase
+	}
+	if err != nil || raw == "" || raw == DefaultRouterBase { // nobody chose it
+		return local
 	}
 	if u, err := url.Parse(raw); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return DefaultRouterBase
+		return local
 	}
 	return strings.TrimRight(raw, "/")
 }

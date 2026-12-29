@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/upstream"
 	"github.com/keyzerra/9FlowGo/internal/application/port"
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
 	"github.com/keyzerra/9FlowGo/internal/domain/connection"
@@ -28,8 +29,6 @@ type probe struct {
 	accept            []int // error statuses that still prove the credential
 	softMessage       map[int]string
 }
-
-const nousProbeModel = "poolside/laguna-xs-2.1:free"
 
 // oauthProbes check signed-in accounts. A provider in refreshProbes is checked
 // by renewing its token instead.
@@ -50,7 +49,7 @@ var oauthProbes = map[string]probe{
 	"kimchi":      {url: "https://api.cast.ai/v1/llm/openai/supported-providers", headers: map[string]string{"User-Agent": "kimchi/0.1.40"}},
 	"muse":        {url: "https://api.meta.ai/v1/models", headers: map[string]string{"x-api-version": "1.0.0"}},
 	"nous": {method: http.MethodPost, url: "https://inference-api.nousresearch.com/v1/chat/completions",
-		body: `{"model":"` + nousProbeModel + `","messages":[{"role":"user","content":"ping"}],"max_tokens":1,"stream":false}`},
+		body: `{"model":"` + upstream.NousValidationModel + `","messages":[{"role":"user","content":"ping"}],"max_tokens":1,"stream":false}`},
 	"opencode-go":  {url: "https://opencode.ai/console/api/user", headers: map[string]string{"User-Agent": "opencode/1.18.31"}},
 	"opencode-zen": {url: "https://opencode.ai/console/api/user", headers: map[string]string{"User-Agent": "opencode/1.18.31"}},
 	"grok-cli": {url: "https://cli-chat-proxy.grok.com/v1/user", headers: map[string]string{"x-xai-token-auth": "xai-grok-cli",
@@ -81,6 +80,9 @@ func (s *ChatService) probeOAuth(ctx context.Context, p catalog.Provider, conn *
 	pr, found := oauthProbes[p.ID]
 	if !found {
 		return 0, false
+	}
+	if p.ID == "nous" {
+		pr.body = strings.Replace(pr.body, upstream.NousValidationModel, upstream.NousFreeModel(ctx, nil), 1)
 	}
 	secret := callSecret(p, conn)
 	if p.ID == "cline" && strings.HasPrefix(secret, "eyJ") {
