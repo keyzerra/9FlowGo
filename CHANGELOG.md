@@ -1,4 +1,4 @@
-# Unreleased
+# v0.1.6 (2026-12-29)
 
 ## Features
 - **Odysseus** in CLI Tools: 9FlowGo installs [Odysseus](https://github.com/odysseus-dev/odysseus) with a username and password you choose, and starts, stops, opens, updates and uninstalls it. An update keeps your chats and account, and the former version comes back if the new one does not start. It needs Python 3.11 or later. Already have one? Sign in to it once. Then choose a model and press Apply. It then has all models of 9FlowGo, and new chats start with the chosen one. Reset takes 9FlowGo out again. The password is not stored.
@@ -9,6 +9,7 @@
 - **Claude Cowork** can use combos you already have. One whose name does not begin with `claude-`, which Claude Desktop asks for, can be copied under such a name.
 - **A short tour** greets new users: seven steps open the pages that matter and point at them in the menu. It can be skipped at any time, and started again from the menu at the top right.
 - **Playground** has a new look: the input stands in the middle with questions to begin with, and answers are easier to read.
+- **Docker image** for ordinary and ARM processors: `ghcr.io/keyzerra/9flowgo`. `INITIAL_PASSWORD` has to be set, and [DOCKER.md](https://github.com/keyzerra/9FlowGo/blob/main/DOCKER.md) tells the rest. Coding tools cannot be installed from inside a container.
 - **Coding tools from the terminal**: `9flow-go tools` opens a menu to install, update and remove them, also while 9FlowGo is not running. For scripts: `tools list`, `tools install claude`, `tools update`, `tools remove claude`. The start menu and the terminal menus offer it too.
 - **Where a tool goes** is said before it is installed, and on its page afterwards: the program in 9FlowGo's folder, its settings where its makers keep them.
 - **MITM page** redesigned: the models of Antigravity are grouped by family instead of one long list, and there is a way back.
