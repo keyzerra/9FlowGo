@@ -114,6 +114,15 @@ curl -fsSL https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.sh | 
 irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 ```
 
+**Docker**
+
+```bash
+docker run -d --name 9flow-go -p 127.0.0.1:20128:20128 -v 9flow-go-data:/app/data \
+  -e INITIAL_PASSWORD=choose-your-own ghcr.io/keyzerra/9flowgo:latest
+```
+
+Open <http://127.0.0.1:20128> and continue with [step 3](#3-connect). [More about Docker](DOCKER.md), with Compose, updates and servers.
+
 **macOS:** there is no ready-made program yet. It follows once it has been tried on a Mac. Until then, build it from source as described below.
 
 The installer picks the file for your computer, compares its checksum, and makes `9flow-go` available in every new terminal. It needs no administrator rights. Later versions can be installed from the menu or the dashboard.
@@ -280,7 +289,7 @@ OpenRouter is an online service with its own billing. 9FlowGo runs on your compu
 
 ### Can I run it on a server for a team?
 
-Yes, with `9flow-go serve`. Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML. If you allow it, they can sign in with their key to see its usage, limits and models, and nothing else.
+Yes, with `9flow-go serve` or [Docker](DOCKER.md). Give each person an API key with its own models and budget, and protect the dashboard with a password, OIDC or SAML. If you allow it, they can sign in with their key to see its usage, limits and models, and nothing else.
 
 ## Development
 
