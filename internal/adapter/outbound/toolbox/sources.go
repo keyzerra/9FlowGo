@@ -117,7 +117,19 @@ func (m *Manager) npmInstall(ctx context.Context, id string, s spec, dir string)
 	if err := os.WriteFile(filepath.Join(dir, "package.json"), pkgJSON, 0o644); err != nil {
 		return "", nil, err
 	}
-	if err := m.run(ctx, id, dir, env, m.node(), npm, "install", s.npm+"@latest", "--no-audit", "--no-fund", "--loglevel=http"); err != nil {
+	args := []string{npm, "install", s.npm + "@latest", "--no-audit", "--no-fund", "--loglevel=http"}
+	if s.oneBuild {
+		args = append(args, "--omit=optional")
+		// The script downloads to the temporary folder. In here it counts for the
+		// progress, and the program is moved instead of copied.
+		tmp := filepath.Join(dir, "tmp")
+		if err := os.Mkdir(tmp, 0o700); err != nil {
+			return "", nil, err
+		}
+		defer os.RemoveAll(tmp)
+		env = append(env, "TMPDIR="+tmp, "TEMP="+tmp, "TMP="+tmp)
+	}
+	if err := m.run(ctx, id, dir, env, m.node(), args...); err != nil {
 		return "", nil, err
 	}
 	_ = os.RemoveAll(filepath.Join(m.Root, "cache"))
