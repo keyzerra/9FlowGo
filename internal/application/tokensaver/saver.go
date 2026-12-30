@@ -133,7 +133,7 @@ func (s *Saver) Apply(ctx context.Context, in Input) Output {
 		out.Body = body
 		return out
 	}
-	anySaver := in.Enabled && (st.RTKEnabled || st.HeadroomEnabled || st.CavemanEnabled || st.PonytailEnabled)
+	anySaver := in.Enabled && (st.RTKEnabled || st.HeadroomEnabled || st.CavemanEnabled || st.AnswerFirstEnabled || st.PonytailEnabled)
 	if !anySaver && !st.REAAllowEnabled && !st.PxpipeEnabled {
 		return Output{Body: body}
 	}
@@ -172,6 +172,9 @@ func (s *Saver) Apply(ctx context.Context, in Input) Output {
 			InjectSystemPrompt(work, format, p)
 			flag("CAVEMAN:%s", st.CavemanLevel)
 		}
+	} else if in.Enabled && st.AnswerFirstEnabled { // caveman puts it first too
+		InjectSystemPrompt(work, format, AnswerFirstPrompt())
+		flag("ANSWERFIRST")
 	}
 	if in.Enabled && st.PonytailEnabled {
 		if p := PonytailPrompt(st.PonytailLevel); p != "" {

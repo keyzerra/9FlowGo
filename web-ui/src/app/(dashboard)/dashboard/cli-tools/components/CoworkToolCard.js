@@ -367,7 +367,7 @@ export default function CoworkToolCard({
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="secondary" size="sm" onClick={() => setMarketplaceOpen(true)}>+ Browse</Button>
                     <Button variant="secondary" size="sm" onClick={() => { setAddMcpForm({ name: "", url: "" }); setAddMcpOpen(true); }}>+ Custom</Button>
-                    <a href="https://mcp.so" target="_blank" rel="noopener noreferrer" className="px-1 text-xs text-text-muted underline underline-offset-2 hover:text-text-main">Find MCPs →</a>
+                    <a href="https://mcp.so" target="_blank" rel="noopener noreferrer" className="px-1 text-xs text-text-muted hover:text-text-main font-medium">Find MCPs →</a>
                   </div>
                 </section>
 
@@ -388,7 +388,7 @@ export default function CoworkToolCard({
                         control={<Toggle checked={localPlugins.includes("browsermcp")} title="Browser Control (Browser MCP)" onChange={(on) => setLocal("browsermcp", on)} />}
                       >
                         <span>Works in the Chrome you have open, in place of Cowork&apos;s own browser tools.</span>{" "}
-                        <a href={browserDef.extensionUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text-main">Install Chrome extension</a>
+                        <a href={browserDef.extensionUrl} target="_blank" rel="noopener noreferrer" className="hover:text-text-main font-medium">Install Chrome extension</a>
                       </Option>
                     )}
                   </Options>
@@ -407,7 +407,7 @@ export default function CoworkToolCard({
                           control={<Toggle checked={localPlugins.includes(p.name)} title={p.title} onChange={(on) => setLocal(p.name, on)} />}
                         >
                           <span>{p.description}</span>{" "}
-                          {p.extensionUrl && <a href={p.extensionUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text-main">Install Chrome extension</a>}
+                          {p.extensionUrl && <a href={p.extensionUrl} target="_blank" rel="noopener noreferrer" className="hover:text-text-main font-medium">Install Chrome extension</a>}
                         </Option>
                       ))}
                     </Options>

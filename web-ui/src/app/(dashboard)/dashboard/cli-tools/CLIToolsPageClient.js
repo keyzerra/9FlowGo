@@ -10,16 +10,16 @@ import ToolSummaryCard from "./components/ToolSummaryCard";
 const ALL_STATUSES_URL = "/api/cli-tools/all-statuses";
 const INSTALLER_URL = "/api/cli-tools/installer";
 
-// Whether a tool is left that can be installed here. The server offers it only
-// in a browser on its own computer.
-async function canInstall() {
+// The tools 9FlowGo can install and that are not here. The server tells it only
+// to a browser on its own computer.
+async function missingTools() {
   try {
     const res = await fetch(INSTALLER_URL);
-    if (!res.ok) return false;
-    const { tools } = await res.json();
-    return Object.values(tools || {}).some((t) => t.kind === "install" && !t.installed && !t.reason);
+    if (!res.ok) return [];
+    const { available, tools } = await res.json();
+    return available ? Object.entries(tools || {}).filter(([, t]) => t.kind === "install" && !t.installed) : [];
   } catch {
-    return false;
+    return [];
   }
 }
 
@@ -32,11 +32,13 @@ export default function CLIToolsPageClient() {
     let mounted = true;
     (async () => {
       try {
-        const [res, offer] = await Promise.all([fetch(ALL_STATUSES_URL), canInstall()]);
+        const [res, missing] = await Promise.all([fetch(ALL_STATUSES_URL), missingTools()]);
         const statuses = res.ok ? await res.json() : {};
         if (!mounted) return;
+        // Settings of an earlier installation do not make a tool installed.
+        for (const [id] of missing) if (statuses[id]) statuses[id] = { ...statuses[id], installed: false };
         setToolStatuses(statuses);
-        setInstallable(offer);
+        setInstallable(missing.some(([, t]) => !t.reason));
       } catch (error) {
         console.log("Error fetching tool statuses:", error);
       } finally {

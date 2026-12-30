@@ -356,7 +356,7 @@ export default function OdysseusToolCard({ tool, baseUrl, apiKeys, activeProvide
               <div className="flex flex-col gap-2 text-sm">
                 <p className="text-text-muted">With Docker:</p>
                 <code className="block whitespace-pre-wrap rounded-lg px-3 py-2 font-mono text-xs lg-inset [overflow-wrap:anywhere]">{"git clone https://github.com/odysseus-dev/odysseus.git\ncd odysseus\ncp .env.example .env\ndocker compose up -d"}</code>
-                <a href={tool.docsUrl} target="_blank" rel="noopener noreferrer" className="w-fit text-xs text-primary hover:underline">Setup guide for other systems</a>
+                <a href={tool.docsUrl} target="_blank" rel="noopener noreferrer" className="w-fit text-xs text-primary hover:opacity-80">Setup guide for other systems</a>
               </div>
             )}
           </form>

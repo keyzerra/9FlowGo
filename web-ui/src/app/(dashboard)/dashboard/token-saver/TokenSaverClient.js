@@ -98,6 +98,7 @@ export default function TokenSaverClient() {
   const logPollRef = useRef(null);
   const [cavemanEnabled, setCavemanEnabled] = useState(false);
   const [cavemanLevel, setCavemanLevel] = useState("full");
+  const [answerFirstEnabled, setAnswerFirstEnabled] = useState(false);
   const [ponytailEnabled, setPonytailEnabled] = useState(false);
   const [ponytailLevel, setPonytailLevel] = useState("full");
   const [reaAllowEnabled, setReaAllowEnabled] = useState(false);
@@ -161,9 +162,17 @@ export default function TokenSaverClient() {
     }
   };
 
+  // Both shape the reply, so turning one on turns the other off.
   const handleCavemanEnabled = (value) => {
     setCavemanEnabled(value);
-    patchSetting({ cavemanEnabled: value });
+    if (value) setAnswerFirstEnabled(false);
+    patchSetting(value ? { cavemanEnabled: true, answerFirstEnabled: false } : { cavemanEnabled: false });
+  };
+
+  const handleAnswerFirstEnabled = (value) => {
+    setAnswerFirstEnabled(value);
+    if (value) setCavemanEnabled(false);
+    patchSetting(value ? { answerFirstEnabled: true, cavemanEnabled: false } : { answerFirstEnabled: false });
   };
 
   const handleHeadroomEnabled = (value) => {
@@ -489,6 +498,7 @@ export default function TokenSaverClient() {
           setKompress(data.headroomKompress !== false);
           setCavemanEnabled(!!data.cavemanEnabled);
           setCavemanLevel(data.cavemanLevel || "full");
+          setAnswerFirstEnabled(!!data.answerFirstEnabled && !data.cavemanEnabled);
           setPonytailEnabled(!!data.ponytailEnabled);
           setPonytailLevel(data.ponytailLevel || "full");
           setReaAllowEnabled(!!data.reaAllowEnabled);
@@ -596,7 +606,7 @@ export default function TokenSaverClient() {
                         type="button"
                         onClick={() => handleRemoveExtra(extra)}
                         disabled={removingExtra === extra}
-                        className="ml-1 text-error underline hover:opacity-80 disabled:opacity-50"
+                        className="ml-1 text-error hover:opacity-80 disabled:opacity-50 font-medium"
                         title={`${translate("Uninstall")} [${extra}]`}
                       >
                         {removingExtra === extra ? "Uninstalling…" : "Uninstall"}
@@ -668,7 +678,7 @@ export default function TokenSaverClient() {
           icon="chat"
           title="Compress LLM output"
           source={{ label: "Caveman", href: "https://github.com/JuliusBrussee/caveman" }}
-          description="Terse-style system prompt → ~65% fewer output tokens (up to 87%)"
+          description="Very short replies in telegram style; facts, numbers and warnings stay"
           checked={cavemanEnabled}
           onChange={() => handleCavemanEnabled(!cavemanEnabled)}
         >
@@ -676,6 +686,13 @@ export default function TokenSaverClient() {
             <LevelPicker label="Caveman level" levels={visibleCavemanLevels} value={cavemanLevel} onChange={handleCavemanLevel} />
           )}
         </SaverRow>
+        <SaverRow
+          icon="vertical_align_top"
+          title="Answer first"
+          description="Replies start with the answer, in normal sentences without small talk or a recap. Takes turns with Caveman: turning on one turns off the other."
+          checked={answerFirstEnabled}
+          onChange={() => handleAnswerFirstEnabled(!answerFirstEnabled)}
+        />
         <SaverRow
           icon="code"
           title="Lazy senior dev"
@@ -710,7 +727,7 @@ export default function TokenSaverClient() {
                   href="https://github.com/teamchong/pxpipe"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-normal text-primary underline hover:opacity-80"
+                  className="text-xs font-normal text-primary hover:opacity-80"
                 >
                   (PXPIPE)
                 </a>
@@ -721,13 +738,13 @@ export default function TokenSaverClient() {
               <button
                 type="button"
                 onClick={() => setShowPxpipeModal(true)}
-                className="text-xs text-primary underline hover:opacity-80"
+                className="text-xs text-primary hover:opacity-80 font-medium"
               >
                 {pxpipeStatus.installed ? "Manage" : "Setup"}
               </button>
               <a
                 href="/dashboard/pxpipe"
-                className="text-xs text-primary underline hover:opacity-80"
+                className="text-xs text-primary hover:opacity-80 font-medium"
               >
                 Dashboard
               </a>

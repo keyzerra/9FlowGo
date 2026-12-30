@@ -146,7 +146,7 @@ export default function CustomConfigCard({ providerId }) {
             <button
               type="button"
               onClick={() => setRows((prev) => [...prev, { name: "", value: "" }])}
-              className="flex items-center gap-1 text-xs text-primary hover:underline"
+              className="flex items-center gap-1 text-xs text-primary hover:opacity-80"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>
               Add header

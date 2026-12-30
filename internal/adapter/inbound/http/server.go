@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/keyzerra/9FlowGo/internal/adapter/outbound/terminal"
@@ -35,6 +36,12 @@ type Server struct {
 	// Shutdown, when set together with SHUTDOWN_SECRET (and not in
 	// production), lets POST /api/shutdown stop the process (dev tooling).
 	Shutdown func()
+
+	// settingsMu makes one settings change wait for another: each reads all
+	// settings, changes some and stores all of them.
+	settingsMu sync.Mutex
+	// openCodeMu does the same for the config of OpenCode.
+	openCodeMu sync.Mutex
 
 	loopback    loopbackServers // fixed-port OAuth callback listeners
 	oauthLogins oauthSessions   // logins started by the original dashboard

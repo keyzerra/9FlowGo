@@ -9,6 +9,7 @@ import { restrictToVerticalAxis, restrictToParentElement } from "@dnd-kit/modifi
 import { Card, Button, Modal, Input, CardSkeleton, ModelSelectModal, ConfirmModal, CapacityBadges, Select, Toggle, Badge, SmartPolicyModal } from "@/shared/components";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import { useModelCaps } from "@/shared/hooks/useModelCaps";
+import ProviderIcon from "@/shared/components/ProviderIcon";
 import { aggregateComboCapabilities } from "open-sse/providers/capabilities.js";
 import { resolveProviderId, AI_PROVIDERS } from "@/shared/constants/providers";
 import { translate } from "@/i18n/runtime";
@@ -49,11 +50,12 @@ function normalizeCapEntry(entry) {
   return { ...EMPTY_CAP_ENTRY };
 }
 
-const STRATEGY_OPTIONS = [
-  { value: "fallback", label: "Fallback — try in order" },
-  { value: "round-robin", label: "Round Robin — rotate" },
-  { value: "smart", label: "Smart Router — System One" },
-  { value: "fusion", label: "Fusion — panel + judge" },
+const STRATEGIES = [
+  { value: "fallback", icon: "arrow_forward", label: "Fallback", text: "Tries models in order; next on failure." },
+  { value: "round-robin", icon: "sync", label: "Round Robin", text: "Rotates models across requests." },
+  { value: "fastest", icon: "bolt", label: "Fastest", text: "Starts new conversations with the fastest model." },
+  { value: "smart", icon: "auto_awesome", label: "Smart Router", text: "Picks the best model first and keeps the cache warm." },
+  { value: "fusion", icon: "hub", label: "Fusion", text: "All models in parallel plus a judge; best quality, highest cost." },
 ];
 
 function getPolicyBadgeLabel(strategy = {}) {
@@ -75,6 +77,7 @@ export default function CombosPage() {
   const [editingCombo, setEditingCombo] = useState(null);
   const [activeProviders, setActiveProviders] = useState([]);
   const [comboStrategies, setComboStrategies] = useState({});
+  const [comboSpeeds, setComboSpeeds] = useState({});
   const [capacityAdapter, setCapacityAdapter] = useState(EMPTY_CAPACITY_ADAPTER);
   const { getCaps } = useModelCaps();
   const [confirmState, setConfirmState] = useState(null);
@@ -87,6 +90,26 @@ export default function CombosPage() {
   useEffect(() => {
     fetchData();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Measured speeds, only while a combo uses them.
+  const anyFastest = combos.some((c) => comboStrategies[c.name]?.fallbackStrategy === "fastest");
+  useEffect(() => {
+    if (!anyFastest) return;
+    let gone = false;
+    const load = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch("/api/combos/speeds");
+        const data = res.ok ? await res.json() : null;
+        if (data && !gone) setComboSpeeds(data.speeds || {});
+      } catch {
+        // the next round tries again
+      }
+    };
+    load();
+    const timer = setInterval(load, 10000);
+    return () => { gone = true; clearInterval(timer); };
+  }, [anyFastest, comboStrategies, combos]);
 
   // Drop stale selection when the combo list changes (delete / refresh).
   useEffect(() => {
@@ -456,18 +479,13 @@ export default function CombosPage() {
 
       {/* Strategy guide */}
       <div className="kz-strategy-strip" aria-label="Strategy guide">
-        {[
-          { icon: "arrow_forward", name: "Fallback", text: "Tries models in order; next on failure." },
-          { icon: "sync", name: "Round Robin", text: "Rotates models across requests." },
-          { icon: "auto_awesome", name: "Smart Router", text: "Picks the best model first and keeps the cache warm." },
-          { icon: "hub", name: "Fusion", text: "All models in parallel plus a judge; best quality, highest cost." },
-        ].map((s) => (
-          <div key={s.name} className="kz-strategy">
-            <span className="material-symbols-outlined" aria-hidden="true">{s.icon}</span>
-            <div className="min-w-0">
-              <p className="text-[13px] font-medium text-text-main">{s.name}</p>
-              <p className="text-[11px] leading-snug text-text-muted">{s.text}</p>
-            </div>
+        {STRATEGIES.map((s) => (
+          <div key={s.value} className="kz-strategy">
+            <p className="kz-strategy-name">
+              <span className="material-symbols-outlined" aria-hidden="true">{s.icon}</span>
+              <span>{s.label}</span>
+            </p>
+            <p className="kz-strategy-text">{s.text}</p>
           </div>
         ))}
       </div>
@@ -518,7 +536,7 @@ export default function CombosPage() {
                 <>
                   <div className="w-[200px] min-w-0 shrink">
                     <Select
-                      options={STRATEGY_OPTIONS}
+                      options={STRATEGIES}
                       value=""
                       placeholder="Set strategy…"
                       disabled={bulkBusy}
@@ -582,6 +600,7 @@ export default function CombosPage() {
                   onEdit={() => setEditingCombo(combo)}
                   onDelete={() => handleDelete(combo.id)}
                   strategy={comboStrategies[combo.name] || {}}
+                  speeds={comboSpeeds[combo.name]}
                   onSetStrategy={(patch) => handleSetComboStrategy(combo.name, patch)}
                   selected={selectedIds.includes(combo.id)}
                   onToggleSelect={() => toggleSelect(combo.id)}
@@ -641,7 +660,7 @@ const fmtK = (n) => {
   if (!n) return "?";
   if (n >= 1000000) {
     const m = n / 1000000;
-    return `${Number.isInteger(m) ? m : m.toFixed(1)}M`;
+    return `${Number(m.toFixed(1))}M`;
   }
   return `${Math.round(n / 1000)}k`;
 };
@@ -668,7 +687,89 @@ function getRouterModelStatus(routerModel, activeProviders) {
   return { ready: false, label: "Not configured", providerId };
 }
 
-function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], copied, onCopy, onEdit, onDelete, strategy = {}, onSetStrategy, selected = false, onToggleSelect }) {
+const MEMBERS_SHOWN = 3;
+
+function MemberTime({ ms, best }) {
+  if (!ms) return null;
+  return (
+    <span className={`kz-member-time ${ms === best ? "is-best" : ""}`} title={translate("Estimated time for an answer of about 300 tokens")}>
+      {ms === best && <span className="material-symbols-outlined" aria-hidden="true">bolt</span>}
+      {(ms / 1000).toFixed(1)}s
+    </span>
+  );
+}
+
+// ComboMembers shows a combo's models on one line, however many there are. Its
+// button opens the whole list, with providers and capabilities.
+function ComboMembers({ models, speeds, comboByName, getCaps }) {
+  const [open, setOpen] = useState(false);
+  if (models.length === 0) return <p className="mt-1.5 text-xs text-text-muted">{translate("No models")}</p>;
+  const times = (speeds || []).map((s) => s.ms).filter((ms) => ms > 0);
+  const best = Math.min(...times);
+  const members = models.map((model, index) => {
+    const nested = comboByName[model];
+    const slash = model.indexOf("/");
+    const providerId = slash > 0 && !nested ? resolveProviderId(model.slice(0, slash)) : "";
+    const provider = AI_PROVIDERS[providerId];
+    return {
+      model,
+      nested,
+      name: slash > 0 ? model.slice(slash + 1) : model,
+      by: nested ? translate("Combo") : provider?.name || (slash > 0 ? model.slice(0, slash) : ""),
+      ms: speeds?.[index]?.ms || 0,
+      logo: providerId ? (
+        <ProviderIcon
+          providerId={providerId}
+          alt=""
+          size={18}
+          className="kz-member-logo"
+          fallbackText={provider?.textIcon || providerId.slice(0, 2).toUpperCase()}
+          fallbackColor={provider?.color}
+        />
+      ) : (
+        <span className="material-symbols-outlined kz-member-logo" aria-hidden="true">layers</span>
+      ),
+    };
+  });
+  const hidden = models.length - MEMBERS_SHOWN;
+  // The line starts with the fastest ones, where that decides.
+  const line = times.length ? [...members].sort((a, b) => (a.ms || Infinity) - (b.ms || Infinity)) : members;
+  return (
+    <>
+      <div className="kz-members-line" data-i18n-skip="true">
+        {!open && line.slice(0, MEMBERS_SHOWN).map((m, index) => (
+          <span key={index} className="kz-member" title={m.model}>
+            {m.logo}
+            <span className="kz-member-name">{m.name}</span>
+            <MemberTime ms={m.ms} best={best} />
+          </span>
+        ))}
+        <button type="button" className="kz-members-more" aria-expanded={open} title={translate(open ? "Hide details" : "Show details")} aria-label={translate(open ? "Hide details" : "Show details")} onClick={() => setOpen(!open)}>
+          {open ? `${models.length} ${translate("models")}` : hidden > 0 && `+${hidden}`}
+          <span className="material-symbols-outlined" aria-hidden="true">{open ? "expand_less" : "expand_more"}</span>
+        </button>
+      </div>
+      {open && (
+        <ul className="kz-members" data-i18n-skip="true">
+          {members.map((m, index) => (
+            <li key={index} title={m.model}>
+              {m.logo}
+              <span className="kz-member-name">{m.name}</span>
+              <span className="kz-member-by">{m.by}</span>
+              <CapacityBadges caps={m.nested ? aggregateComboCapabilities(m.nested, comboByName, getCaps) : getCaps?.(m.model)} size={14} colorOverride="text-text-muted" />
+              <MemberTime ms={m.ms} best={best} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {speeds && times.length === 0 && (
+        <p className="mt-1.5 text-[11px] text-text-muted">{translate("Speed is measured as you use this combo")}</p>
+      )}
+    </>
+  );
+}
+
+function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], copied, onCopy, onEdit, onDelete, strategy = {}, speeds, onSetStrategy, selected = false, onToggleSelect }) {
   const [showJudgeSelect, setShowJudgeSelect] = useState(false);
   const [showRouterSelect, setShowRouterSelect] = useState(false);
   const [showPolicyModal, setShowPolicyModal] = useState(false);
@@ -677,6 +778,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
   const routerModel = strategy.routerModel || "";
   const isFusion = current === "fusion";
   const isSmart = current === "smart";
+  const isFastest = current === "fastest";
   // The synced catalog is server-only, so resolving here would fall back to the
   // generic patterns and under-report the limits. getCaps carries the server's
   // answer for /api/models.
@@ -698,45 +800,28 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
           <div className="kz-icon-tile">
             <span className="material-symbols-outlined">layers</span>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium" data-i18n-skip="true">{combo.name}</p>
-            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
-              {combo.models.length === 0 ? (
-                <span className="text-xs text-text-muted italic">No models</span>
-              ) : (
-                combo.models.slice(0, 3).map((model, index) => (
-                  <code key={index} className="kz-model-chip">
-                    <span>{model}</span>
-                    <CapacityBadges caps={
-                      comboByName[model]
-                        ? aggregateComboCapabilities(comboByName[model], comboByName, getCaps)
-                        : getCaps?.(model)
-                    } />
-                  </code>
-                ))
-              )}
-              {combo.models.length > 3 && (
-                <span className="text-[10px] text-text-muted">+{combo.models.length - 3} {translate("more")}</span>
+          <div className="kz-combo-main">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <p className="min-w-0 truncate text-sm font-medium" data-i18n-skip="true">{combo.name}</p>
+              {comboCaps && (
+                <p className="kz-combo-limits">
+                  <span>{translate("Context")} <b>{fmtK(comboCaps.contextWindow)}</b></span>
+                  <span>{translate("Max output")} <b>{fmtK(comboCaps.maxOutput)}</b></span>
+                </p>
               )}
             </div>
-            {comboCaps && (
-              <div className="mt-1 flex items-center gap-2 text-[10px] text-text-muted">
-                <span>ctx {fmtK(comboCaps.contextWindow)}</span>
-                <span className="opacity-40">·</span>
-                <span>max {fmtK(comboCaps.maxOutput)}</span>
-              </div>
-            )}
+            <ComboMembers models={combo.models} speeds={isFastest ? speeds || [] : undefined} comboByName={comboByName} getCaps={getCaps} />
             {/* Fusion: judge picker (Auto = first model) */}
             {isFusion && (
               <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-medium text-text-muted">Judge</span>
                 <button
                   onClick={() => setShowJudgeSelect(true)}
-                  className="inline-flex max-w-full items-center gap-1 rounded border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-[11px] text-primary hover:border-primary hover:bg-primary/5 transition-colors"
+                  className="inline-flex max-w-full items-center gap-1 rounded border border-border/70 bg-black/[0.02] dark:bg-white/[0.02] px-2 py-0.5 text-[11px] text-text-main hover:border-primary/50 hover:bg-primary/5 transition-colors"
                   title="Pick the model that fuses panel answers"
                 >
                   <span className="material-symbols-outlined text-[13px]">gavel</span>
-                  <span className="truncate">{judge || `${translate("Auto")} — ${combo.models[0] || translate("first model")}`}</span>
+                  <span className="truncate">{judge || `${translate("Auto")} (${combo.models[0] || translate("first model")})`}</span>
                 </button>
                 {judge && (
                   <button
@@ -758,11 +843,11 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
                   <span className="text-[11px] font-medium text-text-muted">Router</span>
                   <button
                     onClick={() => setShowRouterSelect(true)}
-                    className="inline-flex max-w-full items-center gap-1 rounded border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-[11px] text-primary hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="inline-flex max-w-full items-center gap-1 rounded border border-border/70 bg-black/[0.02] dark:bg-white/[0.02] px-2 py-0.5 text-[11px] text-text-main hover:border-primary/50 hover:bg-primary/5 transition-colors"
                     title="Pick the System One model that decides model routing"
                   >
                     <span className="material-symbols-outlined text-[13px]">psychology</span>
-                    <span className="truncate">{routerModel || `${translate("Auto")} — oc/jev-1.13-free`}</span>
+                    <span className="truncate">{routerModel || `${translate("Auto")} (oc/jev-1.13-free)`}</span>
                   </button>
                   {routerStatus.ready ? (
                     <Badge variant="success" size="sm" dot>{routerStatus.label}</Badge>
@@ -771,7 +856,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
                       <Badge variant="error" size="sm" dot>{routerStatus.label}</Badge>
                       <Link
                         href={`/dashboard/media-providers/systemone/${routerStatus.providerId}`}
-                        className="text-[10px] text-primary hover:underline font-medium"
+                        className="text-[10px] text-primary font-medium hover:opacity-80"
                         title="Configure in Media Providers"
                       >
                         Configure
@@ -806,7 +891,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
           {/* Strategy selector — always visible */}
           <div className="min-w-0 flex-1 sm:w-[200px] sm:flex-none">
             <Select
-              options={STRATEGY_OPTIONS}
+              options={STRATEGIES}
               value={current}
               onChange={(e) => onSetStrategy({ fallbackStrategy: e.target.value })}
               selectClassName="py-1.5 text-xs"

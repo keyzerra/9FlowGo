@@ -202,7 +202,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
                 type="button"
                 onClick={handleNewProfile}
                 disabled={busy}
-                className="flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50"
+                className="flex items-center gap-1 text-xs text-primary disabled:opacity-50 hover:opacity-80"
               >
                 <span className="material-symbols-outlined text-[14px]">add</span>
                 {translate("New profile")}

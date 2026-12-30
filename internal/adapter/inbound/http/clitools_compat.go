@@ -47,6 +47,10 @@ func (s *Server) cliCompat(w http.ResponseWriter, r *http.Request) bool {
 	if name == "cowork" && !s.coworkAllowed(w, r) {
 		return true
 	}
+	if name == "opencode" && r.Method != http.MethodGet {
+		s.openCodeMu.Lock()
+		defer s.openCodeMu.Unlock()
+	}
 	svc := s.CLITools
 	pick := func(profile string) bool {
 		if name != "hermes" || profile == "" || profile == "default" {
@@ -111,6 +115,7 @@ func (s *Server) cliCompat(w http.ResponseWriter, r *http.Request) bool {
 }
 
 func (s *Server) registerCLIToolsCompat(mux *http.ServeMux) {
+	s.registerOpenCodeMCP(mux)
 	mux.HandleFunc("PATCH /api/cli-tools/opencode-settings", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Clear any `json:"clearActiveModel"`
@@ -119,6 +124,8 @@ func (s *Server) registerCLIToolsCompat(mux *http.ServeMux) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Invalid JSON body"})
 			return
 		}
+		s.openCodeMu.Lock()
+		defer s.openCodeMu.Unlock()
 		out, err := s.CLITools.ClearOpenCodeModel(in.Clear == true)
 		if err != nil {
 			writeCLIError(w, "opencode", err)

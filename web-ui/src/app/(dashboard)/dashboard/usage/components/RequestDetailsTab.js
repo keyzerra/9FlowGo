@@ -230,7 +230,7 @@ export default function RequestDetailsTab() {
                   <td colSpan="8" className="p-8 text-center text-text-muted">
                     <p>No request details found</p>
                     <p className="mt-1 text-xs">
-                      Requests are listed here once <a href="/dashboard/profile#observability" className="text-primary underline">Observability</a> is on in Settings.
+                      Requests are listed here once <a href="/dashboard/profile#observability" className="text-primary font-medium">Observability</a> is on in Settings.
                     </p>
                   </td>
                 </tr>

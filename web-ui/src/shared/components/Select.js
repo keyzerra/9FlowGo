@@ -39,6 +39,7 @@ export default function Select({
       <div className="relative">
         <select
           {...selectProps}
+          data-icon={options.find((option) => option.value === value)?.icon}
           id={selectId}
           value={value}
           onChange={onChange}
@@ -62,7 +63,7 @@ export default function Select({
             {placeholder}
           </option>
           {options.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option key={option.value} value={option.value} data-icon={option.icon}>
               {option.label}
             </option>
           ))}

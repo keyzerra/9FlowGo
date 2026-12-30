@@ -105,7 +105,7 @@ export default function MediaProviderDetailPage() {
                   href={provider.notice.apiKeyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-primary inline-flex items-center gap-1 hover:opacity-80"
                 >
                   <span className="material-symbols-outlined text-sm">open_in_new</span>
                   Get API Key
@@ -166,7 +166,7 @@ export default function MediaProviderDetailPage() {
       ) : kind === "stt" && OAUTH_PROVIDERS[id] ? (
         <Card>
           <p className="text-sm text-text-muted mb-3">This service shares your existing OAuth connections.</p>
-          <Link href={`/dashboard/providers/${id}`} className="text-primary hover:underline">Manage OAuth connections →</Link>
+          <Link href={`/dashboard/providers/${id}`} className="text-primary hover:opacity-80">Manage OAuth connections →</Link>
         </Card>
       ) : (
         <ConnectionsCard

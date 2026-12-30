@@ -1169,7 +1169,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
             ))}
             <p className="flex flex-wrap gap-4 text-sm">
               {providerInfo.notice.consent.links.map((link) => (
-                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{link.label}</a>
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="font-medium">{link.label}</a>
               ))}
             </p>
             <div className="flex justify-end gap-2">

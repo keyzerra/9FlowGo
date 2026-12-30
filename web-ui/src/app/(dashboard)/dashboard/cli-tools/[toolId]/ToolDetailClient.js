@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { CardSkeleton } from "@/shared/components";
+import { Button, Card, CardSkeleton } from "@/shared/components";
 import { CLI_TOOLS } from "@/shared/constants/cliTools";
 import { getModelsByProviderId, PROVIDER_ID_TO_ALIAS } from "@/shared/constants/models";
 import {
@@ -31,6 +31,9 @@ export default function ToolDetailClient({ toolId }) {
   const [tailscaleUrl, setTailscaleUrl] = useState("");
   const [apiKeys, setApiKeys] = useState([]);
   const [changes, setChanges] = useState(0); // installs and removals, to look again
+  // Settings of an earlier installation can be there without the program.
+  const [presence, setPresence] = useState(toolId === "odysseus" ? "here" : "");
+  const [showAnyway, setShowAnyway] = useState(false);
   const lookAgain = useCallback(() => setChanges((n) => n + 1), []);
 
   useEffect(() => {
@@ -203,8 +206,21 @@ export default function ToolDetailClient({ toolId }) {
   return (
     <div className="kz-tool-page flex w-full flex-col gap-4">
       {!loading && !OWN_ACCOUNT.includes(toolId) && <BeforeYouStart needsProvider={getActiveProviders().length === 0} needsKey={requireApiKey && apiKeys.length === 0} />}
-      {toolId !== "odysseus" && <ToolInstaller tool={tool} onChange={lookAgain} />}
-      {loading ? <CardSkeleton /> : <div key={changes} className="contents">{renderToolCard()}</div>}
+      {toolId !== "odysseus" && <ToolInstaller tool={tool} onChange={lookAgain} onPresence={setPresence} />}
+      {loading || !presence ? <CardSkeleton /> : presence === "here" || (presence === "missing" && showAnyway) ? (
+        <div key={changes} className="contents">{renderToolCard()}</div>
+      ) : (
+        <Card padding="sm" className="kz-tool-card">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-text-muted">
+              {presence === "installing" ? "Its settings appear here once it is installed." : "Install the tool first. Its settings appear here after that."}
+            </p>
+            {presence === "missing" && (
+              <Button variant="ghost" size="sm" onClick={() => setShowAnyway(true)}>Show the settings anyway</Button>
+            )}
+          </div>
+        </Card>
+      )}
       <ToolDocs tool={tool} />
     </div>
   );

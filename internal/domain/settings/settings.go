@@ -70,6 +70,7 @@ type Settings struct {
 	HeadroomKompress             *bool         `json:"headroomKompress,omitempty"` // nil = on
 	CavemanEnabled               bool          `json:"cavemanEnabled"`
 	CavemanLevel                 string        `json:"cavemanLevel"`
+	AnswerFirstEnabled           bool          `json:"answerFirstEnabled"` // 9FlowGo only; caveman wins over it
 	PonytailEnabled              bool          `json:"ponytailEnabled"`
 	PonytailLevel                string        `json:"ponytailLevel"`
 	CustomPromptEnabled          bool          `json:"customPromptEnabled"`

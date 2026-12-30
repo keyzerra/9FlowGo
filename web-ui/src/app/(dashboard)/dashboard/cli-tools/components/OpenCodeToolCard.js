@@ -7,6 +7,7 @@ import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
 import ApiKeySelect from "./ApiKeySelect";
 import { matchKnownEndpoint } from "./cliEndpointMatch";
+import OpenCodeMcp from "./OpenCodeMcp";
 
 export default function OpenCodeToolCard({ tool, isExpanded, baseUrl, apiKeys, activeProviders, cloudEnabled, initialStatus, tunnelEnabled, tunnelPublicUrl, tailscaleEnabled, tailscaleUrl }) {
   const [status, setStatus] = useState(initialStatus || null);
@@ -221,6 +222,7 @@ export default function OpenCodeToolCard({ tool, isExpanded, baseUrl, apiKeys, a
   };
 
   return (
+    <>
     <Card padding="sm" className="kz-tool-card">
       <ToolSectionHeader>
         {configStatus === "configured" && <span className="kz-tag kz-tag-success text-[11px]">Connected</span>}
@@ -446,5 +448,9 @@ export default function OpenCodeToolCard({ tool, isExpanded, baseUrl, apiKeys, a
         configs={getManualConfigs()}
       />
     </Card>
+    {isExpanded && !checking && status?.installed && (
+      <Card padding="sm" className="kz-tool-card"><OpenCodeMcp /></Card>
+    )}
+    </>
   );
 }

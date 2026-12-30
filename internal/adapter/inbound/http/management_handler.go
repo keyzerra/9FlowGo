@@ -1,6 +1,8 @@
 package http
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -10,6 +12,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/access"
 	"github.com/keyzerra/9FlowGo/internal/domain/connection"
 	"github.com/keyzerra/9FlowGo/internal/domain/settings"
+	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 	"github.com/keyzerra/9FlowGo/internal/domain/usage"
 )
 
@@ -130,6 +133,13 @@ func (s *Server) registerManagement(mux *http.ServeMux) {
 		s.writeSettings(w, r, st) // 9router shape, see settings_compat.go
 	})
 	mux.HandleFunc("PUT /api/settings", func(w http.ResponseWriter, r *http.Request) {
+		var body json.RawMessage
+		if err := decode(r, &body); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		s.settingsMu.Lock()
+		defer s.settingsMu.Unlock()
 		st, err := s.Settings.Get(r.Context())
 		if err != nil {
 			writeDomainError(w, err)
@@ -137,8 +147,8 @@ func (s *Server) registerManagement(mux *http.ServeMux) {
 		}
 		protected := st.MITMSudoEncrypted
 		// Decode over the current value: omitted fields keep their setting.
-		if err := decode(r, &st); err != nil {
-			writeDomainError(w, err)
+		if err := json.Unmarshal(body, &st); err != nil {
+			writeDomainError(w, errors.Join(shared.ErrInvalid, err))
 			return
 		}
 		st.MITMSudoEncrypted = protected // never set from a request

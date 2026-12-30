@@ -198,6 +198,9 @@ func (s *Service) DashboardStatus(name string) (map[string]any, error) {
 	case "codex":
 		out["config"] = orNull(string(text))
 	case "opencode":
+		if o, ok := raw.(map[string]any); ok {
+			delete(o, "mcp") // it may hold keys; the page has OpenCodeMCPs for it
+		}
 		prov := at(raw, "provider", ProviderKey)
 		models := []string{}
 		if m, ok := at(prov, "models").(map[string]any); ok {

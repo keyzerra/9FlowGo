@@ -103,8 +103,9 @@ type ChatService struct {
 	selector   routing.AccountSelector
 	planner    *routing.ComboPlanner
 	sticky     *routing.StickySessions
-	selectMu   sync.Mutex // serializes account selection + bookkeeping (JS: selectionMutex)
-	refreshMu  sync.Mutex // one refresh at a time per process
+	speeds     *routing.Speeds // of the models, for "fastest" combos
+	selectMu   sync.Mutex      // serializes account selection + bookkeeping (JS: selectionMutex)
+	refreshMu  sync.Mutex      // one refresh at a time per process
 	rotation   poolRotation
 	probes     quotaProbes
 	activity   *Activity
@@ -120,7 +121,7 @@ func NewChatService(d Deps, planner *routing.ComboPlanner) *ChatService {
 		d.Executor = trackedExecutor{next: d.Executor, act: act}
 	}
 	return &ChatService{d: d, activity: act, classifier: routing.NewErrorClassifier(), planner: planner,
-		sticky: routing.NewStickySessions(2 * time.Hour)}
+		sticky: routing.NewStickySessions(2 * time.Hour), speeds: routing.NewSpeeds()}
 }
 
 // Activity exposes the providers with calls in flight.
@@ -129,7 +130,7 @@ func (s *ChatService) Activity() *Activity { return s.activity }
 // Planner exposes the combo planner so management can reset rotation state.
 func (s *ChatService) Planner() *routing.ComboPlanner { return s.planner }
 
-// Sticky exposes the smart-combo session store so management can reset it.
+// Sticky exposes the session store of smart and fastest combos so management can reset it.
 func (s *ChatService) Sticky() *routing.StickySessions { return s.sticky }
 
 // request carries per-request state through combo recursion.
@@ -702,6 +703,7 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 
 	// Multi-endpoint providers: use the transport matching the client format
 	// (or the model's target format) so the request needs no translation.
+	asked := ref.String()
 	level, hasLevel := "", false
 	if !ownSuffix[p.Executor] {
 		ref.Model, level, hasLevel = translator.SplitThinkingSuffix(ref.Model)
@@ -722,6 +724,7 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 	}
 	console := s.startAttempt(req, ref, p, conn)
 	detail := s.newDetail(req, ref, connID, stream)
+	detail.asked = asked
 	defer func() {
 		if failed != nil && ctx.Err() == nil {
 			secret := ""
@@ -922,6 +925,7 @@ func (s *ChatService) attempt(ctx context.Context, req *request, ref catalog.Mod
 	rec.Tokens = tokens
 	s.recordUsage(rec, console.tag, 0)
 	detail.save(resp.Status, tokens, 0)
+	detail.timed(tokens, 0)
 	if rl != nil {
 		rl.Converted(out)
 	}
@@ -936,8 +940,8 @@ func (s *ChatService) pipeStream(up io.ReadCloser, tr port.StreamTranslator, rec
 	go func() {
 		defer up.Close()
 		var werr error
-		var ttft time.Duration
-		var chars int // of the answer, in case the provider reports no usage
+		var ttft, text time.Duration // until the first event, until the first text
+		var chars int                // of the answer, in case the provider reports no usage
 		err := readSSE(up, func(ev port.SSEEvent) error {
 			if ttft == 0 {
 				ttft = max(s.d.Clock.Now().Sub(rec.Timestamp), time.Millisecond)
@@ -956,6 +960,9 @@ func (s *ChatService) pipeStream(up io.ReadCloser, tr port.StreamTranslator, rec
 				if v, ok := ev.Object(); ok { // once, for the translator as well
 					ev.JSON = v
 					chars += answerChars(v)
+					if text == 0 && chars > 0 {
+						text = max(s.d.Clock.Now().Sub(detail.started), time.Millisecond)
+					}
 				}
 			}
 			out, err := tr.Event(ev)
@@ -983,6 +990,9 @@ func (s *ChatService) pipeStream(up io.ReadCloser, tr port.StreamTranslator, rec
 		}
 		s.recordUsage(rec, console.tag, ttft)
 		detail.save(rec.Status, rec.Tokens, ttft)
+		if err == nil && werr == nil && text > 0 {
+			detail.timed(rec.Tokens, text)
+		}
 		if err != nil {
 			pw.CloseWithError(err)
 			return

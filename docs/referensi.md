@@ -28,7 +28,7 @@ dengan OpenAI sebagai format poros.
 Semua endpoint juga tersedia di bawah `/api/v1` (dan `/api/v1beta`).
 
 **Routing**
-- Combo `fallback`, `round-robin` (sticky limit), `smart` (model System One memilih anggota, sticky per sesi), `fusion` (panel paralel + juri); combo bersarang dengan deteksi siklus
+- Combo `fallback`, `round-robin` (sticky limit), `fastest` (kecepatan terukur, sticky per sesi), `smart` (model System One memilih anggota, sticky per sesi), `fusion` (panel paralel + juri); combo bersarang dengan deteksi siklus
 - Account fallback `fill-first` / `round-robin`, cooldown per model, backoff eksponensial, aturan error deklaratif (porting `ERROR_RULES`)
 - Model alias, Provider Node custom (OpenAI-, Responses- atau Anthropic-compatible)
 
@@ -42,7 +42,7 @@ Semua endpoint juga tersedia di bawah `/api/v1` (dan `/api/v1beta`).
 - Pencatatan usage (token, biaya, latensi) + harga per model
 - Dashboard web tertanam di `/` dengan login password, OIDC, atau SAML 2.0 (sesi cookie HttpOnly)
 - Proxy pool (http/https/socks5) per koneksi atau per provider, mode strict tanpa jalan langsung; relay serverless milik sendiri (Vercel, Cloudflare Workers, Deno Deploy, Netlify) termasuk auto-deploy; relay buatan 9FlowGo memakai secret, relay lama dari 9router (tanpa secret) tetap bisa dipakai
-- Token Saver: kompresi output tool (RTK), proxy Headroom, prompt ringkas Caveman/Ponytail, custom system prompt + few-shot, REA guidance, pxpipe (konteks besar format Claude dirender jadi PNG padat)
+- Token Saver: kompresi output tool (RTK), proxy Headroom, prompt ringkas Caveman/Ponytail, jawaban di depan, custom system prompt + few-shot, REA guidance, pxpipe (konteks besar format Claude dirender jadi PNG padat)
 - Tunnel publik via cloudflared atau Tailscale Funnel, dengan installer (cloudflared diverifikasi SHA-256) dan registrasi URL stabil opsional
 - Penulis konfigurasi untuk 19 CLI (Claude Code, Codex, OpenCode, Droid, Crush, Cline, Kilo, OpenClaw, Hermes, Cowork, DeepSeek TUI, jcode, Grok Build, Pi, OMP, Forge, Smelt, CodeWhale, Copilot)
 - Menu di terminal: `9flow-go` menyalakan gateway sebagai proses anak (token admin acak, hanya di memori) lalu menawarkan dashboard, menu terminal, dan system tray. Kalau gateway sudah berjalan, menu menempel ke sana. Tanpa terminal, atau dengan `9flow-go serve`, hanya gateway yang berjalan. Opsi `--port` dan `--host` ditulis sebelum perintah
@@ -52,7 +52,7 @@ Semua endpoint juga tersedia di bawah `/api/v1` (dan `/api/v1beta`).
 - Cek versi (`9flow-go --version`, `GET /api/version`) dan self-update terverifikasi (SHA-256, opsional ed25519)
 - Manajemen model: disable/enable, model custom, status cooldown, sinkron katalog models.dev, tes model; tes/validasi koneksi provider, override header per provider, preset combo
 - Translator console (deteksi format, konversi, dry run, kirim), console log 200 baris, request logger opsional (`ENABLE_REQUEST_LOGS=true`)
-- MCP bridge stdio→SSE untuk server MCP lokal (Cowork), file skill `SKILL.md` di `/skills/{id}/SKILL.md`
+- MCP bridge stdio→SSE untuk server MCP lokal (Cowork), file skill `SKILL.md` di `/skills/{id}/SKILL.md` (sumbernya folder `skills/`, juga bisa dipasang dengan `npx skills add keyzerra/9FlowGo`)
 - Kontrol proses Headroom lokal, monitor pxpipe, backup/restore database, watchdog tunnel (restart otomatis saat proses mati, jaringan berganti, atau bangun dari sleep)
 - MITM proxy lokal untuk IDE (Antigravity, Kiro; GitHub Copilot hanya lewat API): CA lokal, entri hosts per tool, dan pemetaan model ke provider mana pun (tab *MITM*)
 - Impor kredensial GitLab Duo (personal access token) dan Xiaomi MiMo (API key, termasuk auto-import dari `auth.json` lokal)
@@ -176,6 +176,8 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 | `GET /api/providers` | Katalog provider (termasuk `options` dan flag `oauth`) |
 | `GET/POST /api/connections`, `PATCH/DELETE /api/connections/{id}`, `POST /api/connections/{id}/reset` | Akun provider (secret dan option sensitif selalu di-mask) |
 | `GET/POST /api/combos`, `PUT/DELETE /api/combos/{id}` | Combo (`strategy`, `config`) |
+| `GET/POST /api/cli-tools/opencode-mcp`, `PATCH/DELETE /api/cli-tools/opencode-mcp/{name}` | MCP di konfigurasi global OpenCode, hanya dari komputer ini. Nilai header dan variabel tidak pernah dikirim balik |
+| `GET /api/combos/speeds` | Kecepatan terukur anggota combo `fastest` (`ms` untuk jawaban sekitar 300 token; 0 = belum terukur) |
 | `GET /api/models/alias`, `PUT/DELETE /api/models/alias/{alias}` | Model alias |
 | `GET/POST /api/provider-nodes`, `PUT/DELETE /api/provider-nodes/{id}` | Endpoint custom |
 | `GET/POST /api/keys`, `PATCH/DELETE /api/keys/{id}` | Local API key |
@@ -209,7 +211,7 @@ Login dilakukan dari dashboard, atau lewat `POST /api/oauth/{provider}/authorize
 | `GET /api/auth/status`, `POST /api/auth/login\|logout\|password`, `GET/PUT /api/auth/config`, `GET /api/auth/oidc/login\|callback`, `GET /api/auth/saml/login\|metadata`, `POST /api/auth/saml/acs` | Login dashboard |
 
 Pengaturan baru di `PUT /api/settings`: `outboundProxyEnabled/Url/NoProxy`, `providerStrategies.{p}.proxyPoolId`,
-`rtkEnabled`, `headroomEnabled/Url/CompressUserMessages/TimeoutMs`, `cavemanEnabled/Level`, `ponytailEnabled/Level`,
+`rtkEnabled`, `headroomEnabled/Url/CompressUserMessages/TimeoutMs`, `cavemanEnabled/Level`, `answerFirstEnabled`, `ponytailEnabled/Level`,
 `customPromptEnabled`, `customPrompt`, `customPromptConfig` (hanya disimpan untuk backup, tidak dipakai), `reaAllowEnabled`, `pxpipeEnabled/MinChars/TimeoutMs`,
 `tunnelDashboardAccess`. `PUT /api/auth/config` menerima `mode` (`password`, `sso`, `both`; `oidc` = alias `sso`)
 dan blok `saml` (`entryPoint`, `idpEntityId`, `idpCert`, `spEntityId`, `loginLabel`, `attributeEmail`, `attributeName`,

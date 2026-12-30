@@ -10,12 +10,13 @@ const (
 	ComboRoundRobin ComboStrategy = "round-robin" // rotate the starting member
 	ComboSmart      ComboStrategy = "smart"       // a router model picks the best member
 	ComboFusion     ComboStrategy = "fusion"      // panel answers in parallel, a judge fuses them
+	ComboFastest    ComboStrategy = "fastest"     // the member that answered fastest lately (9FlowGo only)
 )
 
 // Valid reports whether s is a known combo strategy (empty = inherit).
 func (s ComboStrategy) Valid() bool {
 	switch s {
-	case "", ComboFallback, ComboRoundRobin, ComboSmart, ComboFusion:
+	case "", ComboFallback, ComboRoundRobin, ComboSmart, ComboFusion, ComboFastest:
 		return true
 	}
 	return false

@@ -1389,7 +1389,7 @@ export default function ProfilePage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         download="9router-sp-metadata.xml"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-80"
                       >
                         <span className="material-symbols-outlined text-[16px]">download</span>
                         Download XML

@@ -372,6 +372,8 @@ func (s *Server) patchSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	s.settingsMu.Lock() // the body is in: a slow client holds up nobody
+	defer s.settingsMu.Unlock()
 	// Never assigned from a request (9router PROTECTED_SETTING_KEYS).
 	delete(body, "password")
 	delete(body, "mitmSudoEncrypted")

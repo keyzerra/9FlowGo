@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"regexp"
 
+	"github.com/keyzerra/9FlowGo/internal/application/gateway"
 	"github.com/keyzerra/9FlowGo/internal/application/management"
 	"github.com/keyzerra/9FlowGo/internal/domain/combo"
 	"github.com/keyzerra/9FlowGo/internal/domain/routing"
@@ -149,6 +150,22 @@ func (s *Server) registerCombosCompat(mux *http.ServeMux) {
 			return
 		}
 		writeJSON(w, http.StatusCreated, compatCombo(c))
+	})
+
+	// 9FlowGo only: how fast the models of "fastest" combos answer.
+	mux.HandleFunc("GET /api/combos/speeds", func(w http.ResponseWriter, r *http.Request) {
+		cs, err := s.Combos.List(r.Context())
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Failed to fetch combos"})
+			return
+		}
+		out := map[string][]gateway.MemberSpeed{}
+		for _, c := range cs {
+			if c.Strategy == routing.ComboFastest {
+				out[c.Name] = s.Chat.ComboSpeeds(r.Context(), c)
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"speeds": out})
 	})
 
 	mux.HandleFunc("GET /api/combos/{id}", func(w http.ResponseWriter, r *http.Request) {

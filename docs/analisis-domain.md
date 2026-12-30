@@ -42,7 +42,7 @@ Istilah berikut dipakai dengan arti yang sama di kode, dashboard, dan dokumentas
 | Cooldown, lock | Masa sebuah akun tidak dipakai, untuk satu model atau semuanya | `Connection.Locks` |
 | Backoff level | Tingkat jeda yang membesar bila batas tercapai berulang kali | `Connection.BackoffLevel` |
 | Combo | Beberapa model di balik satu nama | `combo.Combo` |
-| Combo strategy | Cara memakai anggota combo: `fallback`, `round-robin`, `smart`, `fusion` | `routing.ComboStrategy` |
+| Combo strategy | Cara memakai anggota combo: `fallback`, `round-robin`, `fastest`, `smart`, `fusion` | `routing.ComboStrategy` |
 | Account strategy | Cara memilih akun: `fill-first` atau `round-robin` | `routing.AccountStrategy` |
 | Credential error | Kegagalan karena akunnya; akun lain layak dicoba | `FallbackDecision.ShouldFallback` |
 | Request error | Kegagalan karena permintaannya; akun tetap sehat | `FallbackDecision.RequestScoped` |

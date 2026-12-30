@@ -558,6 +558,7 @@ type comboRow struct {
 var strategies = []Row{
 	{"fallback", "the next model when one fails"},
 	{"round-robin", "models take turns"},
+	{"fastest", "the model that answers fastest"},
 	{"smart", "a router model picks per request"},
 	{"fusion", "all answer, a judge combines"},
 }

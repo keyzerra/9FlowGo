@@ -113,9 +113,12 @@ func (s *ChatService) runCombo(ctx context.Context, req *request, cb *combo.Comb
 func (s *ChatService) tryCombo(ctx context.Context, req *request, r comboRun) (*ChatResult, error) {
 	var order []string
 	forget := func(string) {}
-	if r.strategy == routing.ComboSmart {
+	switch r.strategy {
+	case routing.ComboSmart:
 		order, forget = s.smartOrder(ctx, req, r)
-	} else {
+	case routing.ComboFastest:
+		order, forget = s.fastestOrder(ctx, req, r)
+	default:
 		order = s.planner.Order(r.name, r.models, r.strategy, r.sticky)
 	}
 	capable := len(order)

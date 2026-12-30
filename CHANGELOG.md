@@ -1,3 +1,17 @@
+# Unreleased
+
+## Features
+- **Fastest** is a new strategy for combos. 9FlowGo measures how long each model takes, from the first word to the writing speed, and starts a new conversation with the fastest one. A conversation stays on its model, which keeps the prompt cache, unless that model fails or another is more than twice as fast. Each combo shows the times it measured. They are measured again after a restart, so the first conversations try each model once.
+- **Answer first** in Token Saver: replies begin with the answer, in normal sentences and without small talk or a recap. It is easier to read than Caveman, and the two take turns.
+- **Caveman** uses the text of its version 3. It now protects words like "not" and "only", keeps error messages and code exact, and writes warnings, questions and anything saved to a file in full sentences.
+- **MCP servers for OpenCode** can be added, turned off and removed on its page in CLI Tools, without opening OpenCode: online ones by URL, or a program on your computer. Those you added in OpenCode are listed too. OpenCode 2 notices a change within seconds. MCPs of a single project are not shown.
+- **Skills** can be installed in your coding tools with `npx skills add keyzerra/9FlowGo`. The command is on the Skills page.
+
+## Fixes
+- **OpenCode and Kilo Code** take about a third of the room. npm fetched the program for four kinds of Linux system, some 900 MB, of which one is used. Update an installed one to free the space.
+- **CLI Tools** no longer shows the settings of a tool, or calls it connected, while its program is not installed. Settings left by an earlier installation used to be enough for that.
+- **Settings** changed at almost the same moment are all kept. The later change used to undo the one before it.
+
 # v0.1.7 (2026-12-30)
 
 ## Features

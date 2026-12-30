@@ -67,7 +67,7 @@ func TestTunnelGuards(t *testing.T) {
 	// As in 9router's dashboardGuard.js: a signed-in admin may set up the CLI
 	// tools from anywhere, except Cowork (and MITM, which has its own tests).
 	for path, want := range map[string]int{"/api/cli-tools/all-statuses": 200, "/api/cli-tools/claude-settings": 200, "/api/cli-tools/codex-profiles": 200,
-		"/api/cli-tools/cowork-settings": 403, "/api/cli-tools/cowork": 403} {
+		"/api/cli-tools/cowork-settings": 403, "/api/cli-tools/cowork": 403, "/api/cli-tools/opencode-mcp": 403} {
 		if code := h.doHost("GET", path, "tun.example.com", nil); code != want {
 			t.Errorf("%s through a tunnel: %d, want %d", path, code, want)
 		}

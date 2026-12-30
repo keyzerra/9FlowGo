@@ -1,2 +1,12 @@
 9FlowGo contains code and design from 9Router, Copyright (c) 2024-2026 decolua
 and contributors, used under the MIT License. See LICENSE-9ROUTER.
+
+The Caveman prompts in internal/application/tokensaver/prompts.json are adapted
+from Caveman (https://github.com/JuliusBrussee/caveman), Copyright 2026 Julius
+Brussee, licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). They were shortened and merged for
+use as system prompts.
+
+The "Answer first" prompt follows ideas from i-have-adhd
+(https://github.com/ayghri/i-have-adhd), Copyright (c) 2026 Ayoub Ghriss, and its
+adaptation answer-first, Copyright (c) 2026 Charlie Hills, both MIT License.

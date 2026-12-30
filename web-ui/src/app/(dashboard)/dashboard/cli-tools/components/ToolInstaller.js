@@ -279,9 +279,11 @@ export function InstallerPanel({ icon, running, installed, title, version, newer
 }
 
 // Installs, updates and removes one tool. onChange runs after each change, so
-// that the tool's own card looks again.
-export default function ToolInstaller({ tool, onChange }) {
+// that the tool's own card looks again. onPresence tells whether the program is
+// "here", "missing" or "installing"; what cannot be told counts as here.
+export default function ToolInstaller({ tool, onChange, onPresence }) {
   const [state, setState] = useState(null);
+  const [looked, setLooked] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(""); // which question is open: install, update or uninstall
@@ -296,7 +298,7 @@ export default function ToolInstaller({ tool, onChange }) {
 
   useEffect(() => {
     let mounted = true;
-    load().then((s) => { if (mounted) setState(s); }).catch(() => {});
+    load().then((s) => { if (mounted) setState(s); }).catch(() => {}).finally(() => { if (mounted) setLooked(true); });
     return () => { mounted = false; };
   }, [load]);
 
@@ -313,6 +315,15 @@ export default function ToolInstaller({ tool, onChange }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [running, load, onChange]);
+
+  const missing = state?.kind === "install" && !state.installed;
+  const presence = useRef("");
+  useEffect(() => {
+    // An update takes the program away for a moment: its settings stay in view.
+    if (!looked || (running && presence.current === "here")) return;
+    presence.current = missing ? (running ? "installing" : "missing") : "here";
+    onPresence?.(presence.current);
+  }, [looked, missing, running, onPresence]);
 
   const latestUrl = `${API}?latest=${encodeURIComponent(tool.id)}`;
   const newer = useNewer(state?.managed && !running ? latestUrl : "", state?.version);

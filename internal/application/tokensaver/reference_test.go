@@ -83,7 +83,7 @@ func goFormat(f shared.Format, body map[string]any) (shared.Format, map[string]a
 
 func TestPromptsMatchReference(t *testing.T) {
 	ref := loadReference(t)
-	if !reflect.DeepEqual(ref.Prompts.Caveman, prompts.Caveman) || !reflect.DeepEqual(ref.Prompts.Ponytail, prompts.Ponytail) {
+	if !reflect.DeepEqual(ref.Prompts.Ponytail, prompts.Ponytail) {
 		t.Fatal("prompts.json differs from the original")
 	}
 }
@@ -106,7 +106,8 @@ func TestRTKMatchesReference(t *testing.T) {
 }
 
 func TestInjectionMatchesReference(t *testing.T) {
-	for _, c := range loadReference(t).Inject {
+	ref := loadReference(t)
+	for _, c := range ref.Inject {
 		f, body := goFormat(c.Format, c.Body)
 		switch c.Step {
 		case "rtk":
@@ -114,7 +115,7 @@ func TestInjectionMatchesReference(t *testing.T) {
 				t.Errorf("%s: RTK did not run", c.Name)
 			}
 		case "caveman":
-			InjectSystemPrompt(body, f, CavemanPrompt("ultra"))
+			InjectSystemPrompt(body, f, ref.Prompts.Caveman["ultra"]) // 9FlowGo has a newer text
 		case "ponytailTwice":
 			InjectSystemPrompt(body, f, PonytailPrompt("full"))
 			InjectSystemPrompt(body, f, PonytailPrompt("full"))

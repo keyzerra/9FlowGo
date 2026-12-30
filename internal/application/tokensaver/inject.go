@@ -8,8 +8,11 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/domain/shared"
 )
 
-// prompts.json holds the caveman and ponytail system prompts per level,
-// extracted verbatim from the original (open-sse/rtk/*Prompts.js).
+// prompts.json holds the system prompts per level. Ponytail is verbatim from
+// the original (open-sse/rtk/ponytailPrompt.js). Caveman follows version 3 of its
+// skills, which the original does not have yet: github.com/JuliusBrussee/caveman
+// at 95227c7 (caveman, ultracave, megacave), without what only a chat command
+// needs. No prompt may hold a blank line: hasPrompt splits there.
 //
 //go:embed prompts.json
 var promptsJSON []byte
@@ -17,6 +20,8 @@ var promptsJSON []byte
 var prompts struct {
 	Caveman  map[string]string `json:"caveman"`
 	Ponytail map[string]string `json:"ponytail"`
+	// AnswerFirst is ours; the idea is from github.com/ayghri/i-have-adhd.
+	AnswerFirst string `json:"answerFirst"`
 }
 
 func init() {
@@ -28,6 +33,9 @@ func init() {
 // CavemanPrompt / PonytailPrompt return the prompt for a level ("" if unknown).
 func CavemanPrompt(level string) string  { return prompts.Caveman[level] }
 func PonytailPrompt(level string) string { return prompts.Ponytail[level] }
+
+// AnswerFirstPrompt asks for the answer in the first sentence.
+func AnswerFirstPrompt() string { return prompts.AnswerFirst }
 
 const sep = "\n\n"
 

@@ -129,7 +129,7 @@ export default function PricingSettingsPage() {
           <h2 className="text-xl font-semibold">Current Pricing Overview</h2>
           <button
             onClick={() => setShowModal(true)}
-            className="text-primary hover:underline text-sm"
+            className="text-primary text-sm hover:opacity-80"
           >
             View Full Details
           </button>

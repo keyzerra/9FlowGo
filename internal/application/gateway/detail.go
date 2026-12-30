@@ -9,6 +9,7 @@ import (
 
 	"github.com/keyzerra/9FlowGo/internal/application/tokensaver"
 	"github.com/keyzerra/9FlowGo/internal/domain/catalog"
+	"github.com/keyzerra/9FlowGo/internal/domain/routing"
 	"github.com/keyzerra/9FlowGo/internal/domain/usage"
 )
 
@@ -20,6 +21,7 @@ type requestDetail struct {
 	s       *ChatService
 	req     *request
 	started time.Time
+	asked   string // the model with its reasoning level: levels differ in speed
 	d       usage.Detail
 }
 
@@ -55,6 +57,12 @@ func (r *requestDetail) save(status int, tokens usage.TokenUsage, ttft time.Dura
 	if err := r.s.d.Usage.SaveDetail(ctx, d, keep); err != nil {
 		r.s.d.Logger.Error("save request detail", "err", err)
 	}
+}
+
+// timed notes how fast the model answered; first is 0 for a JSON answer.
+func (r *requestDetail) timed(tokens usage.TokenUsage, first time.Duration) {
+	now := r.s.d.Clock.Now()
+	r.s.speeds.Add(r.asked, routing.SpeedSample{First: first, Total: now.Sub(r.started), Tokens: tokens.Completion}, now)
 }
 
 // inputEstimate guesses the prompt size at ~4 characters per token.

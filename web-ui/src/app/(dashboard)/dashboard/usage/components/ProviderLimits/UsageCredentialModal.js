@@ -109,7 +109,7 @@ export default function UsageCredentialModal({
             href={credential.helpUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:opacity-80"
           >
             {credential.helpLabel || "Where to get this key"}
             <span className="material-symbols-outlined text-[14px]">open_in_new</span>

@@ -119,7 +119,7 @@ export default function TerminalClient() {
               {error?.status === 401 && (
                 <>
                   <span>The terminal always needs a signed-in session.</span>
-                  <span>Turn on Require login in <Link href="/dashboard/profile" className="underline">Settings</Link>, then sign in.</span>
+                  <span>Turn on Require login in <Link href="/dashboard/profile" className="font-medium">Settings</Link>, then sign in.</span>
                 </>
               )}
               {error?.status === 403 && "Dashboard access through the tunnel is turned off."}
