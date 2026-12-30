@@ -4,6 +4,8 @@ import { Button } from "@/shared/components";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import {
   SKILLS,
+  SKILLS_INSTALL,
+  SKILLS_SITE_URL,
   SKILLS_TREE_URL,
   getSkillRawUrl,
   getSkillBlobUrl,
@@ -32,6 +34,34 @@ function EntryPanel({ skill }) {
           <code>{prompt}</code>
           <Button size="sm" icon={copied ? "check" : "content_copy"} onClick={() => copy(prompt)}>
             {copied ? "Copied" : "Copy prompt"}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function InstallPanel() {
+  const { copied, copy } = useCopyToClipboard(2000);
+  return (
+    <section className="lg-surface kz-panel" aria-label="Install in your coding tools">
+      <div className="flex flex-col gap-5 p-6">
+        <div className="flex items-start gap-4">
+          <div className="kz-icon-tile kz-icon-tile-lg">
+            <span className="material-symbols-outlined" aria-hidden="true">download</span>
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-medium tracking-[-0.01em]">Install in your coding tools</h2>
+            <p className="mt-1 max-w-2xl text-sm text-text-muted">
+              Run this in a terminal and choose the skills and tools. It needs Node.js.{" "}
+              <a href={SKILLS_SITE_URL} target="_blank" rel="noreferrer" className="font-medium text-text-main hover:opacity-80">About skills.sh</a>
+            </p>
+          </div>
+        </div>
+        <div className="kz-prompt">
+          <code>{SKILLS_INSTALL}</code>
+          <Button size="sm" icon={copied ? "check" : "content_copy"} onClick={() => copy(SKILLS_INSTALL)}>
+            {copied ? "Copied" : "Copy command"}
           </Button>
         </div>
       </div>
@@ -76,6 +106,7 @@ export default function SkillsPage() {
   return (
     <div className="flex flex-col gap-8">
       {entry && <EntryPanel skill={entry} />}
+      <InstallPanel />
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -87,7 +118,7 @@ export default function SkillsPage() {
             href={SKILLS_TREE_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-text-main underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-text-main hover:opacity-80"
           >
             View all on GitHub
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>

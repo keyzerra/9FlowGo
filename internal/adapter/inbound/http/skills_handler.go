@@ -1,18 +1,18 @@
 package http
 
 import (
-	"embed"
 	"net/http"
 	"regexp"
 	"strings"
-)
 
-//go:embed skills
-var skillFiles embed.FS
+	"github.com/keyzerra/9FlowGo/skills"
+)
 
 // skillList describes the agent skills (from 9router
 // src/shared/constants/skills.js). The SKILL.md files are served by
-// 9FlowGo itself instead of pointing at a GitHub repository.
+// 9FlowGo itself instead of pointing at a GitHub repository. The files in the
+// skills folder beside this one only point to the new place: dashboards up to
+// v0.1.7 link to them on GitHub.
 var skillList = []map[string]any{
 	{"id": "9flow-go", "name": "9FlowGo (Entry)", "description": "Setup and index of every capability skill. Start here.", "endpoint": nil, "icon": "hub", "isEntry": true},
 	{"id": "9flow-go-chat", "name": "Chat", "description": "Chat / code generation in OpenAI, Anthropic, Responses or Gemini format with streaming.", "endpoint": "/v1/chat/completions", "icon": "chat"},
@@ -36,7 +36,7 @@ func (s *Server) registerSkills(mux, admin *http.ServeMux) {
 			http.NotFound(w, r)
 			return
 		}
-		b, err := skillFiles.ReadFile("skills/" + id + "/SKILL.md")
+		b, err := skills.Files.ReadFile(id + "/SKILL.md")
 		if err != nil {
 			http.NotFound(w, r)
 			return

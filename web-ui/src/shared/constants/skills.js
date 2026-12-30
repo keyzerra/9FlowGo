@@ -3,7 +3,11 @@
 
 const REPO = "keyzerra/9FlowGo";
 const BRANCH = "main";
-const SKILL_PATH = "internal/adapter/inbound/http/skills";
+const SKILL_PATH = "skills";
+
+// Installs the skills into the coding tools found on the computer (skills.sh).
+export const SKILLS_INSTALL = `npx skills add ${REPO}`;
+export const SKILLS_SITE_URL = "https://www.skills.sh/docs";
 
 export const SKILLS_RAW_BASE = `https://raw.githubusercontent.com/${REPO}/refs/heads/${BRANCH}/${SKILL_PATH}`;
 export const SKILLS_TREE_URL = `https://github.com/${REPO}/tree/${BRANCH}/${SKILL_PATH}`;
