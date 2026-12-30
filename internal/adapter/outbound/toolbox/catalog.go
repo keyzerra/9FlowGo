@@ -39,9 +39,10 @@ type release struct {
 // name themselves; "oh-my-pi", "smelt" and "jcode" on npm belong to others.
 var specs = map[string]spec{
 	// Its own updater would install a second copy with the system's npm.
-	"claude":     {npm: "@anthropic-ai/claude-code", bins: []string{"claude"}, env: []string{"DISABLE_AUTOUPDATER=1"}},
-	"codex":      {npm: "@openai/codex", bins: []string{"codex"}},
-	"opencode":   {npm: "opencode-ai", bins: []string{"opencode"}},
+	"claude": {npm: "@anthropic-ai/claude-code", bins: []string{"claude"}, env: []string{"DISABLE_AUTOUPDATER=1"}},
+	"codex":  {npm: "@openai/codex", bins: []string{"codex"}},
+	// Version 2 moved here from "opencode-ai", which stays at 1.x.
+	"opencode":   {npm: "@opencode/cli", bins: []string{"opencode"}},
 	"openclaw":   {npm: "openclaw", bins: []string{"openclaw"}},
 	"droid":      {npm: "droid", bins: []string{"droid"}},
 	"cline":      {npm: "cline", bins: []string{"cline"}},
