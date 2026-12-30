@@ -907,7 +907,7 @@ export default function APIPageClient() {
           </div>
           {/* Tailscale */}
           <div className="kz-endpoint-row">
-            <EndpointLabel icon="vpn_lock" title="Tailscale" hint="Private tailnet address" active={tsEnabled} />
+            <EndpointLabel icon="vpn_lock" title="Tailscale" hint="Public URL via Tailscale Funnel" active={tsEnabled} />
             {tsEnabled && !tsLoading && tsReachable ? (
               <>
                 <Input value={`${tsUrl}/v1`} readOnly aria-label="Tailscale endpoint URL" className="flex-1 font-mono text-sm" inputClassName="h-9 py-0" />
