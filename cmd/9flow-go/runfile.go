@@ -19,6 +19,8 @@ type runFile struct {
 	PID  int    `json:"pid"`
 	Addr string `json:"addr"`
 	Stop string `json:"stop"`
+	// Version is that of the running program, which an update may have replaced.
+	Version string `json:"version,omitempty"`
 }
 
 func runPath(dataDir string) string { return filepath.Join(dataDir, "9flow-go.run") }
@@ -28,7 +30,7 @@ func newRunFile(addr string) (runFile, error) {
 	if _, err := rand.Read(b); err != nil {
 		return runFile{}, err
 	}
-	return runFile{PID: os.Getpid(), Addr: addr, Stop: hex.EncodeToString(b)}, nil
+	return runFile{PID: os.Getpid(), Addr: addr, Stop: hex.EncodeToString(b), Version: version}, nil
 }
 
 func (r runFile) write(dataDir string) error {

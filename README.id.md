@@ -244,6 +244,7 @@ Selebihnya diatur di dashboard. Semua variabel dan rute API ada di [referensi te
 | `9flow-go reset-password` | Kembali ke kata sandi dashboard pertama |
 | `9flow-go import-9router` | Memindahkan data dari 9Router |
 | `9flow-go tools` | Memasang, memperbarui, atau menghapus alat koding lewat menu, atau dengan `tools install claude`, `tools update`, `tools remove claude` |
+| `9flow-go doctor` | Mencari masalah pada akun, combo, alat koding, dan koneksi, lalu memberi tahu cara memperbaikinya. Tidak mengubah apa pun |
 | `9flow-go uninstall` | Menghapus 9FlowGo dari komputer ini |
 | `9flow-go --help` | Semua perintah |
 
@@ -312,7 +313,7 @@ Pemeriksaan itu ada di `.github/scripts/check.py`, dan juga berjalan untuk setia
 | `web-ui` | Dashboard (Next.js, diekspor dan ditanam di dalam program) |
 | `bench` | Benchmark terhadap 9Router |
 
-Laporan bug, ide, dan pull request diterima di [Issues](https://github.com/keyzerra/9FlowGo/issues). Untuk perubahan besar, mohon buka issue lebih dulu.
+Ada yang tidak berfungsi? `9flow-go doctor` mencari penyebabnya; laporannya tidak memuat key dan menyamarkan alamat email, jadi bisa disertakan di issue. Laporan bug, ide, dan pull request diterima di [Issues](https://github.com/keyzerra/9FlowGo/issues). Untuk perubahan besar, mohon buka issue lebih dulu.
 
 Konfigurasi alat yang ditulis 9FlowGo memakai kunci `9flowgo`. Pengaturan yang dibuat dengan 9Router (kunci `9router`) tetap dikenali, dan pindah ke nama baru pada Apply berikutnya.
 

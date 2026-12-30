@@ -91,6 +91,8 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 			os.Exit(130)
 		}()
 		return cli.ToolsMenu(ui, box, svc, "exit")
+	case "doctor":
+		return runDoctor(cfg, svc, args)
 	case "uninstall":
 		return runUninstall(cfg, svc, args)
 	case "":

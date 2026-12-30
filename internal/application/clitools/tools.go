@@ -207,6 +207,9 @@ func anyProviderOn(o *object, key, port string) bool {
 	return false
 }
 
+// KeyHint is how a Status shows the key s.
+func KeyHint(s string) string { return mask(s) }
+
 func mask(s string) string {
 	if s == "" {
 		return ""

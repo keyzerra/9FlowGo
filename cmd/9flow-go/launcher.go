@@ -22,6 +22,7 @@ import (
 	"github.com/keyzerra/9FlowGo/internal/adapter/inbound/cli"
 	"github.com/keyzerra/9FlowGo/internal/adapter/inbound/tray"
 	"github.com/keyzerra/9FlowGo/internal/application/clitools"
+	"github.com/keyzerra/9FlowGo/internal/application/doctor"
 )
 
 // launch is what `9flow-go` does in a terminal (9router cli.js): it starts the
@@ -222,6 +223,7 @@ const (
 	openChoice = iota
 	menuChoice
 	toolsChoice
+	doctorChoice
 	hideChoice
 	stopChoice
 	updateChoice
@@ -243,6 +245,8 @@ func (l *launcher) menu() error {
 			v.Rows = append(v.Rows, cli.Row{Label: "Coding tools", Note: "install, update or remove Claude Code, Codex and others"})
 			choices = append(choices, toolsChoice)
 		}
+		v.Rows = append(v.Rows, cli.Row{Label: "Check for problems", Note: "accounts, combos, coding tools and the connection"})
+		choices = append(choices, doctorChoice)
 		if l.attached {
 			v.Back = "leave"
 			v.Rows = append(v.Rows, cli.Row{Label: "Stop 9FlowGo"}, cli.Row{Label: "Leave", Note: "9FlowGo keeps running"})
@@ -290,6 +294,13 @@ func (l *launcher) menu() error {
 			}
 		case toolsChoice:
 			err = cli.ToolsMenu(l.ui, terminalTools(l.cfg.DataDir), l.svc, "back")
+		case doctorChoice:
+			l.ui.Page("Check for problems")
+			done := l.ui.Busy("Looking…")
+			found := doctor.Examine(gatherFacts(l.cfg, l.svc, true))
+			done()
+			cli.Findings(l.ui, found)
+			err = l.ui.Pause()
 		case hideChoice:
 			return l.hide()
 		case updateChoice:

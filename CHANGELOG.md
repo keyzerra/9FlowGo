@@ -1,3 +1,8 @@
+# Unreleased
+
+## Features
+- **`9flow-go doctor`** looks for problems and says what to do about each: the data folder, the gateway and its port, expired or refused accounts, combos without an account, and coding tools that point at the wrong address or use an API key that no longer works. It changes nothing and leaves out keys and most of each e-mail address, so the report can be shown to others. `--json` is for scripts. It is in the start menu too, as "Check for problems".
+
 # v0.1.6 (2026-12-29)
 
 ## Features

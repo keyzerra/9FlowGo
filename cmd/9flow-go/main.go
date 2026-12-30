@@ -308,6 +308,7 @@ const helpText = "9FlowGo - High Performance AI Routing Infrastructure\n\n" +
 	"       9flow-go connect <server-url> [...]     point local CLI tools at a 9FlowGo server (--help for options)\n" +
 	"       9flow-go show [tool...] [--json]        show the router settings in local CLI tool configs\n" +
 	"       9flow-go tools [install|update|remove TOOL]  install, update or remove coding tools (--help for more)\n" +
+	"       9flow-go doctor                         look for problems and say what to do about them (--help for options)\n" +
 	"       9flow-go menu [--server URL]            the terminal menus of a running 9FlowGo\n" +
 	"       9flow-go xai video --prompt \"...\"       generate a video through the local gateway\n" +
 	"       9flow-go tray                           run the gateway with a system tray icon\n" +
@@ -349,7 +350,7 @@ func main() {
 		case mitm.ServerCommand: // started elevated by the MITM manager
 			os.Exit(mitm.RunServer(cfg.DataDir))
 		case "serve":
-		case "connect", "show", "menu", "xai", "tray", "autostart", "tools", "uninstall":
+		case "connect", "show", "menu", "xai", "tray", "autostart", "tools", "uninstall", "doctor":
 			if err := runCLI(cfg, log, args[0], args[1:]); err != nil && !errors.Is(err, flag.ErrHelp) {
 				fmt.Fprintln(os.Stderr, "error:", err)
 				os.Exit(1)

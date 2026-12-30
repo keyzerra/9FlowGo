@@ -77,7 +77,7 @@ internal/
 │   ├── port/         antarmuka ke dunia luar
 │   ├── gateway/      menjalankan permintaan AI
 │   ├── management/   mengelola akun, combo, key, pemakaian
-│   └── …             dashauth, oauthflow, tunnel, clitools, tokensaver
+│   └── …             dashauth, oauthflow, tunnel, clitools, tokensaver, doctor
 └── adapter/
     ├── inbound/      http, cli, tray
     └── outbound/     sqlite, upstream, translator, catalog, oauth, …

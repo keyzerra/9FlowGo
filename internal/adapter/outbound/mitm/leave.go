@@ -21,3 +21,16 @@ func RemoveCert(dataDir, password string) error {
 	m := offline(dataDir)
 	return m.sys.uninstallCert(password, m.dir.rootCert())
 }
+
+// Redirected lists the tools whose hosts this computer sends to itself. Only
+// while the proxy runs can they reach their servers.
+func Redirected() []string {
+	var out []string
+	on := newSystem().dnsStatus()
+	for _, t := range tools {
+		if on[t] {
+			out = append(out, t)
+		}
+	}
+	return out
+}

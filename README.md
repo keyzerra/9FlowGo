@@ -244,6 +244,7 @@ Everything else is set in the dashboard. The [technical reference](docs/referens
 | `9flow-go reset-password` | Go back to the first dashboard password |
 | `9flow-go import-9router` | Bring your data from 9Router |
 | `9flow-go tools` | Install, update or remove coding tools from a menu, or with `tools install claude`, `tools update`, `tools remove claude` |
+| `9flow-go doctor` | Look for problems with accounts, combos, coding tools and the connection, and say what to do about them. It changes nothing |
 | `9flow-go uninstall` | Take 9FlowGo off this computer |
 | `9flow-go --help` | Every command |
 
@@ -312,7 +313,7 @@ To publish a version, set it in `web-ui/package.json`, describe it in `CHANGELOG
 | `web-ui` | The dashboard (Next.js, exported and embedded in the binary) |
 | `bench` | The benchmark against 9Router |
 
-Bug reports, ideas and pull requests are welcome in [Issues](https://github.com/keyzerra/9FlowGo/issues). For a larger change, please open an issue first.
+Something does not work? `9flow-go doctor` looks for the cause; its report leaves out keys and most of each e-mail address, so you can put it in an issue. Bug reports, ideas and pull requests are welcome in [Issues](https://github.com/keyzerra/9FlowGo/issues). For a larger change, please open an issue first.
 
 Tool configurations written by 9FlowGo use the key `9flowgo`. Settings made with 9Router (key `9router`) are still recognised, and move to the new name on the next Apply.
 
