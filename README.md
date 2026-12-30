@@ -14,6 +14,8 @@ A self-hosted AI gateway and LLM router in one Go binary. Connect Claude Code, C
 ![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Support on Saweria](https://img.shields.io/badge/support-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
+**[Website](https://9flowgo.keyzerra.com)** · **[Docs](https://9flowgo.keyzerra.com/docs/)**
+
 [Quick start](#quick-start) · [Providers](#providers) · [Benchmark](#benchmark) · [Configuration](#configuration) · [FAQ](#faq) · [Changelog](CHANGELOG.md) · [Bahasa Indonesia](README.id.md)
 
 [Domain analysis](docs/analisis-domain.md) · [Hexagonal architecture](docs/arsitektur-hexagonal.md) · [Refactoring to Go](docs/refactoring-golang.md) (in Indonesian)
@@ -99,6 +101,8 @@ The gain is in memory and in serving many requests at once. For one person sendi
 **[Full results, method, and where 9Router is ahead →](docs/benchmark.md)**
 
 ## Quick start
+
+Step-by-step guides for each tool are in the [docs](https://9flowgo.keyzerra.com/docs/).
 
 ### 1. Install
 

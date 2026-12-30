@@ -14,6 +14,8 @@ AI gateway dan LLM router yang berjalan di komputer Anda sendiri, dalam satu pro
 ![Linux, Windows](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-1d3c3a)
 [![Dukung di Saweria](https://img.shields.io/badge/dukung-Saweria-1d3c3a)](https://saweria.co/keyzerra)
 
+**[Situs web](https://9flowgo.keyzerra.com/id/)** · **[Panduan](https://9flowgo.keyzerra.com/id/docs/)**
+
 [Mulai cepat](#mulai-cepat) · [Provider](#provider) · [Benchmark](#benchmark) · [Pengaturan](#pengaturan) · [Tanya jawab](#tanya-jawab) · [Catatan versi](CHANGELOG.md) · [English](README.md)
 
 [Analisis domain](docs/analisis-domain.md) · [Arsitektur hexagonal](docs/arsitektur-hexagonal.md) · [Refactoring ke Go](docs/refactoring-golang.md)
@@ -99,6 +101,8 @@ Keunggulannya ada pada memori dan saat melayani banyak permintaan sekaligus. Unt
 **[Hasil lengkap, cara pengujian, dan bagian yang dimenangkan 9Router →](docs/benchmark.md)** (bahasa Inggris)
 
 ## Mulai cepat
+
+Panduan langkah demi langkah untuk tiap alat ada di [situs web](https://9flowgo.keyzerra.com/id/docs/).
 
 ### 1. Pasang
 
