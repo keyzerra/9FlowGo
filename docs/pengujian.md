@@ -56,7 +56,7 @@ irm https://raw.githubusercontent.com/keyzerra/9FlowGo/main/install.ps1 | iex
 | Halaman *Terminal*: jalankan perintah, lalu Ctrl+C pada `ping -t 127.0.0.1` | Shell terbuka (PowerShell di Windows), dan Ctrl+C hanya menghentikan perintahnya |
 | Sambungkan satu provider, kirim satu permintaan | Jawabannya datang dan muncul di Usage |
 | *Hide to the system tray*, lalu tutup terminal | Ikon K muncul di tray. *Open dashboard* dan *Quit* berfungsi |
-| Aktifkan *Start at login*, lalu restart komputer | 9FlowGo menyala sendiri |
+| Aktifkan *Start at login*, lalu restart komputer | 9FlowGo menyala sendiri. Di Windows tidak ada jendela terminal yang tertinggal |
 | `9flow-go uninstall` | Animasinya tampil, dan setelah itu perintahnya tidak ada lagi |
 
 Untuk mencoba rilis percobaan, isi `FLOWGO_VERSION` dengan nomornya sebelum memasang.

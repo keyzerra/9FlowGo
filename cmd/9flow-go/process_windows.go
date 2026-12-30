@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"strings"
 	"syscall"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -77,4 +78,37 @@ func removeProgram(exe string) error {
 // background lets c outlive the console, without a window of its own.
 func background(c *exec.Cmd) {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NEW_PROCESS_GROUP | windows.CREATE_NO_WINDOW}
+}
+
+// windowLeft marks the copy that leaveOwnWindow started.
+const windowLeft = "FLOWGO_WINDOW_LEFT"
+
+// leaveOwnWindow starts the tray again without a window when Windows opened one
+// for this program alone, as it does at login. The window showed the log, and
+// closing it ended 9FlowGo. In a terminal, which the shell shares, all stays.
+func leaveOwnWindow() (bool, error) {
+	left := os.Getenv(windowLeft) != ""
+	_ = os.Unsetenv(windowLeft)
+	if left || !ownWindow() {
+		return false, nil
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return false, err
+	}
+	c := exec.Command(exe, "tray")
+	c.Env = append(os.Environ(), windowLeft+"=1")
+	background(c)
+	return true, c.Start()
+}
+
+// ownWindow reports whether this is the only program in a console with a window.
+func ownWindow() bool {
+	kernel := windows.NewLazySystemDLL("kernel32.dll")
+	if w, _, _ := kernel.NewProc("GetConsoleWindow").Call(); w == 0 {
+		return false
+	}
+	var ids [2]uint32
+	n, _, _ := kernel.NewProc("GetConsoleProcessList").Call(uintptr(unsafe.Pointer(&ids[0])), uintptr(len(ids)))
+	return n == 1
 }

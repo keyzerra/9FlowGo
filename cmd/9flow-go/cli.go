@@ -101,6 +101,9 @@ func runCLI(cfg config, log *slog.Logger, cmd string, args []string) error {
 		if !tray.Supported {
 			return tray.Run("", nil)
 		}
+		if moved, err := leaveOwnWindow(); moved || err != nil {
+			return err
+		}
 		signal.Ignore(syscall.SIGHUP) // closing the terminal does not end the tray
 		return tray.Run(local, func(ctx context.Context) { serveCtx(ctx, cfg, log) })
 	case "autostart":

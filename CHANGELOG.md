@@ -6,6 +6,8 @@
 ## Fixes
 - **Endpoint** no longer calls the Tailscale address private. It uses Tailscale Funnel, so anyone who knows the address can open the sign-in page.
 - **CLI Tools** installs and updates OpenCode from its new npm package, `@opencode/cli`. The old one, `opencode-ai`, stays at version 1, so OpenCode was called up to date while version 2 was out. Update moves an older installation over.
+- **Start at login** on Windows no longer leaves a terminal window with the log open. Closing that window also stopped 9FlowGo. It now runs with only its tray icon, and nothing has to be turned on again.
+- **Odysseus and Headroom** on Windows run without a terminal window of their own.
 
 # v0.1.6 (2026-12-29)
 

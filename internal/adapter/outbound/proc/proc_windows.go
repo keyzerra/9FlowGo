@@ -25,9 +25,11 @@ func Alive(pid int) bool {
 // Terminate asks the process to end.
 func Terminate(p *os.Process) error { return p.Kill() }
 
-// Detach lets the process outlive 9FlowGo.
+// Detach lets the process outlive 9FlowGo. It gets a console without a window:
+// with none at all, Windows opens a window for every program it starts, and the
+// python.exe of a virtual environment starts another one.
 func Detach(cmd *exec.Cmd) {
-	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008 | 0x00000200} // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000 | 0x00000200} // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
 }
 
 // Hide keeps a console window from opening.

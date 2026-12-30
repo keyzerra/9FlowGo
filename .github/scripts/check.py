@@ -282,6 +282,17 @@ def _():
     stop(); start("tray"); time.sleep(3)
     assert answers()
 
+@step("At login no window stays open")
+def _():
+    if not WINDOWS: return
+    stop()
+    # Windows gives a program started at login a console window of its own.
+    p = subprocess.Popen([APP, "tray"], env=env, creationflags=subprocess.CREATE_NEW_CONSOLE)
+    assert p.wait(20) == 0, p.returncode  # the window closes with it
+    until("the program to answer", answers)
+    time.sleep(2)
+    assert answers(), "it ended with the window"
+
 @step("Uninstall")
 def _():
     out = run(APP, "uninstall", "--yes")

@@ -57,3 +57,6 @@ func background(c *exec.Cmd) {
 	}
 	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 }
+
+// leaveOwnWindow matters on Windows only: elsewhere no terminal opens at login.
+func leaveOwnWindow() (bool, error) { return false, nil }
