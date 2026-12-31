@@ -8,10 +8,10 @@ import { modelName, seconds } from "./modelName";
 
 const RESULT = { a: "beat", b: "lost to", tie: "tied with", bad: "and" };
 
-function Model({ id, icon = false }) {
+function Model({ id, icon = false, dim = false }) {
   const m = modelName(id);
   return (
-    <span className="kz-arena-model">
+    <span className={`kz-arena-model ${dim ? "is-dim" : ""}`}>
       {icon && (
         <ProviderIcon src={`/providers/${m.icon}.png`} alt="" size={28} className="size-7 shrink-0 rounded-md object-contain" fallbackText={m.provider.slice(0, 2).toUpperCase()} />
       )}
@@ -20,9 +20,9 @@ function Model({ id, icon = false }) {
   );
 }
 
-Model.propTypes = { id: PropTypes.string.isRequired, icon: PropTypes.bool };
+Model.propTypes = { id: PropTypes.string.isRequired, icon: PropTypes.bool, dim: PropTypes.bool };
 
-export default function Leaderboard({ board, onDelete, onStart }) {
+export default function Leaderboard({ board, onDelete, onStart, onChallenge }) {
   const [clearing, setClearing] = useState(false);
   if (!board.total) {
     return (
@@ -40,7 +40,7 @@ export default function Leaderboard({ board, onDelete, onStart }) {
           <table className="kz-arena-table">
             <thead>
               <tr>
-                <th>#</th><th>Model</th><th>Rating</th><th>Won</th><th>Lost</th><th>Tied</th><th>Win rate</th><th>Avg. time</th>
+                <th>#</th><th>Model</th><th>Rating</th><th>Won</th><th>Lost</th><th>Tied</th><th>Win rate</th><th>Avg. time</th><th><span className="sr-only">Battle</span></th>
               </tr>
             </thead>
             <tbody>
@@ -59,6 +59,11 @@ export default function Leaderboard({ board, onDelete, onStart }) {
                       {rate === null ? "—" : <span className="kz-arena-rate"><i><i style={{ width: `${rate}%` }} /></i>{rate}%</span>}
                     </td>
                     <td>{seconds(s.avgMs)}</td>
+                    <td>
+                      <button type="button" className="kz-icon-btn" disabled={!onChallenge} onClick={() => onChallenge(s.model)} title="Battle with this model" aria-label="Battle with this model">
+                        <span className="material-symbols-outlined" aria-hidden="true">swords</span>
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -78,9 +83,9 @@ export default function Leaderboard({ board, onDelete, onStart }) {
         <ul className="kz-arena-history">
           {board.battles.map((b) => (
             <li key={b.id}>
-              <Model id={b.modelA} />
+              <Model id={b.modelA} icon dim={b.outcome === "b" || b.outcome === "bad"} />
               <span>{RESULT[b.outcome]}</span>
-              <Model id={b.modelB} />
+              <Model id={b.modelB} icon dim={b.outcome === "a" || b.outcome === "bad"} />
               <small>{b.outcome === "bad" ? "Both bad, " : ""}{new Date(b.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</small>
               <button type="button" className="kz-icon-btn is-danger" onClick={() => onDelete(b.id)} title="Remove this battle" aria-label="Remove this battle">
                 <span className="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -103,4 +108,4 @@ export default function Leaderboard({ board, onDelete, onStart }) {
   );
 }
 
-Leaderboard.propTypes = { board: PropTypes.object.isRequired, onDelete: PropTypes.func.isRequired, onStart: PropTypes.func.isRequired };
+Leaderboard.propTypes = { board: PropTypes.object.isRequired, onDelete: PropTypes.func.isRequired, onStart: PropTypes.func.isRequired, onChallenge: PropTypes.func };

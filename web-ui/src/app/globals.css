@@ -2815,43 +2815,72 @@ html:not(.dark) .kz-quota-card { --ok: #3b9468; --low: #c98a1b; --out: #c4502f; 
 .kz-arena-setup, .kz-arena-none { padding: 2rem; }
 .kz-arena-setup h2, .kz-arena-none h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 .kz-arena-setup > p, .kz-arena-none > p { max-width: 38rem; margin: 0.625rem 0 1.5rem; font-size: 0.875rem; line-height: 1.6; color: var(--color-text-muted); }
-.kz-arena-slots { display: grid; max-width: 38rem; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.125rem; }
-.kz-arena-slot { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--kz-line); border-radius: 14px; text-align: left; background-color: var(--kz-box); }
+.kz-arena-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+.kz-arena-slot { display: flex; min-width: 0; align-items: center; padding-right: 0.5rem; border: 1px solid var(--kz-line); border-radius: 14px; background-color: var(--kz-box); }
 .kz-arena-slot:hover { background-color: var(--kz-box-head); }
-.kz-arena-slot > span:first-child { min-width: 0; flex: 1; }
-.kz-arena-slot small { display: block; font-size: 0.75rem; color: var(--color-text-muted); }
+.kz-arena-slot > button:first-child { display: flex; min-width: 0; flex: 1; align-items: center; gap: 0.875rem; padding: 0.75rem 0.5rem 0.75rem 1rem; border-radius: 14px; text-align: left; }
+.kz-arena-slot > button:first-child > .material-symbols-outlined { width: 28px; font-size: 24px; text-align: center; color: var(--color-text-muted); }
+.kz-arena-slot > button > span:last-child { min-width: 0; flex: 1; }
+.kz-arena-slot small { display: block; overflow: hidden; font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); }
 .kz-arena-slot b { display: block; overflow: hidden; font-size: 0.9375rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-main); }
-.kz-arena-slot .material-symbols-outlined { font-size: 18px; color: var(--color-text-muted); }
-.kz-arena-choice { right: 0; left: 0; min-width: 0; }
-.kz-arena-examples { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--kz-line); }
-.kz-arena-examples button { padding: 0.375rem 0.75rem; border: 1px solid var(--kz-line); border-radius: 10px; font-size: 0.8125rem; text-align: left; color: var(--color-text-muted); }
-.kz-arena-examples button:hover { background-color: var(--kz-box-head); color: var(--color-text-main); }
-.kz-arena-turn { display: flex; flex-direction: column; gap: 0.75rem; }
+.kz-arena-slot .kz-icon-btn .material-symbols-outlined { font-size: 18px; }
+.kz-arena textarea { min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; field-sizing: content; background: transparent; box-shadow: none; font-size: 0.9375rem; line-height: 1.5; color: var(--color-text-main); }
+.kz-arena-ask { border: 1px solid var(--kz-line); border-radius: 14px; background-color: var(--kz-box); }
+.kz-arena-ask:focus-within { border-color: color-mix(in srgb, var(--color-text-main) 40%, transparent); }
+.kz-arena-ask textarea { display: block; width: 100%; min-height: 6.5rem; max-height: 20rem; padding: 0.875rem 1rem; }
+.kz-arena-ask > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.625rem 0.625rem 1rem; }
+.kz-arena-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+.kz-arena-examples > span { margin-right: 0.25rem; }
+.kz-arena-examples button { padding: 0.375rem 0.75rem; border: 1px solid var(--kz-line); border-radius: 10px; text-align: left; }
+.kz-arena-examples button:is(:hover, [aria-pressed="true"]) { background-color: var(--kz-box-head); color: var(--color-text-main); }
+.kz-arena-turn { display: flex; scroll-margin-top: 0.25rem; flex-direction: column; gap: 0.75rem; }
 .kz-arena-prompt { max-width: 46rem; align-self: center; padding: 0.625rem 1rem; border-radius: 14px; background-color: var(--kz-box-head); font-size: 0.9375rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-text-main); }
+/* A follow-up takes the screen at once, so it can be scrolled to while still empty. */
+.kz-arena-turn + .kz-arena-turn:not(:has(+ .kz-arena-turn)) { min-height: calc(100dvh - 11.5rem); }
 .kz-arena-pair { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.875rem; }
 .kz-arena-answer { border-radius: 16px; transition: box-shadow 0.3s ease; }
 .kz-arena-answer.is-winner { box-shadow: 0 0 0 2px var(--color-primary); }
 .kz-arena-answer header { display: flex; min-height: 3.25rem; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-bottom: 1px solid var(--kz-line); }
 .kz-arena-answer header > b { display: grid; flex: none; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 8px; background-color: var(--kz-act); font-size: 0.875rem; font-weight: 500; color: var(--color-text-main); }
 .kz-arena-answer header > span { min-width: 0; flex: 1; overflow: hidden; font-size: 0.875rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-main); }
+.kz-arena-answer header > .kz-arena-status { flex: none; font-size: 0.8125rem; color: var(--color-text-muted); }
+.kz-arena-answer header > .is-error { color: var(--kz-log-err); }
 .kz-arena-answer header small { display: block; font-size: 0.75rem; color: var(--color-text-muted); }
 .kz-arena-answer header em { font-size: 0.9375rem; font-style: normal; font-weight: 500; line-height: 1.25; text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-main); }
 .kz-arena-answer header em .is-up { color: var(--kz-log-ok); }
 .kz-arena-answer header em .is-down { color: var(--kz-log-err); }
 .kz-arena-text { padding: 1rem; font-size: 0.9375rem; line-height: 1.65; overflow-wrap: anywhere; color: var(--color-text-main); }
-.kz-arena-text.is-live { min-height: 6rem; white-space: pre-wrap; }
-.kz-arena-wait { color: var(--color-text-muted); }
+/* The latest thoughts: six whole lines, the end of the text in view. */
+.kz-arena-thoughts { font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; color: var(--color-text-muted); }
+.kz-arena-thoughts > div { display: flex; height: 9em; flex-direction: column; overflow: hidden; }
+.kz-arena-thoughts[data-i18n-skip] > div { justify-content: flex-end; }
+.kz-arena-status { display: inline-flex; flex: none; align-items: center; gap: 0.4375rem; font-size: 0.8125rem; font-weight: 400; white-space: nowrap; color: var(--color-text-muted); }
+.kz-arena-status i { width: 7px; height: 7px; border-radius: 50%; background-color: currentColor; }
+.kz-arena-status time { min-width: 2.25rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--color-text-main); }
+.kz-arena-status.is-writing i, .kz-arena-status.is-done i { background-color: var(--kz-log-ok); }
+.kz-arena-status.is-error { color: var(--kz-log-err); }
+@media (prefers-reduced-motion: no-preference) {
+  .kz-arena-status:is(.is-waiting, .is-thinking, .is-writing) i { animation: kz-arena-live 0.8s ease-in-out infinite alternate; }
+  @keyframes kz-arena-live { to { opacity: 0.25; } }
+}
+.kz-arena-switch { display: none; }
+/* Long answers scroll in their own column: both and the vote stay in view.
+   A phone has no room for that and shows one answer on the page itself. */
+@media (min-width: 768px) {
+  .kz-arena-answer > .kz-md { max-height: max(16rem, calc(100dvh - 29.5rem)); overflow-y: auto; }
+  .kz-arena-prompt { max-height: 7.5rem; overflow-y: auto; }
+}
+.kz-arena-text:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-text-main) 40%, transparent); outline-offset: -2px; }
 .kz-arena-error { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; font-size: 0.875rem; color: var(--kz-log-err); }
 .kz-arena-answer footer { padding: 0.625rem 1rem; border-top: 1px solid var(--kz-line); font-size: 0.75rem; color: var(--color-text-muted); }
-.kz-arena-dock { position: sticky; bottom: -1rem; z-index: 10; display: flex; flex-direction: column; gap: 0.625rem; margin-top: auto; padding-bottom: 0.25rem; }
-.kz-arena-votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
-.kz-arena-dock .kz-arena-votes .lg-btn { background-clip: padding-box; box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.5); }
-.kz-arena-dock .kz-arena-votes .lg-btn { background-color: var(--color-bg); }
-.kz-arena-dock .kz-arena-votes .lg-btn.bg-primary { background-image: linear-gradient(var(--kz-act), var(--kz-act)); }
-.kz-arena-dock .kz-arena-votes .lg-btn.bg-primary:hover { background-color: var(--color-bg); background-image: linear-gradient(var(--kz-act-hover), var(--kz-act-hover)); }
-.kz-arena-dock form { display: flex; align-items: flex-end; gap: 0.75rem; padding: 0.625rem 0.625rem 0.625rem 1rem; border-radius: 18px; background-color: var(--color-surface); }
-.kz-arena-dock form textarea { min-width: 0; flex: 1; max-height: 14rem; padding: 0.375rem 0; border: 0; border-radius: 0; outline: none; resize: none; field-sizing: content; background: transparent; box-shadow: none; font-size: 0.9375rem; line-height: 1.5; color: var(--color-text-main); }
-.kz-arena-blocked { font-size: 0.8125rem; text-align: center; color: var(--color-text-muted); }
+.kz-arena-dock { position: sticky; bottom: -1rem; z-index: 10; display: flex; flex-direction: column; gap: 0.625rem; margin-top: auto; padding: 0.75rem; border-radius: 18px; background-color: var(--color-surface); }
+.kz-arena-line { display: flex; flex-wrap: wrap; min-height: 2rem; align-items: center; gap: 0.5rem; padding-left: 0.375rem; font-size: 0.875rem; color: var(--color-text-main); }
+.kz-arena-line > span:first-child { min-width: 12rem; flex: 1; }
+.kz-arena-votes { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.6fr; gap: 0.5rem; }
+.kz-arena-dock form { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.3125rem 0.3125rem 0.3125rem 0.875rem; border-radius: 12px; background-color: var(--kz-box); }
+.kz-arena-dock form textarea { flex: 1; max-height: 10rem; padding: 0.3125rem 0; }
+.kz-arena-dock form .material-symbols-outlined { font-size: 18px; }
+.kz-arena-blocked { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--color-text-muted); }
 .kz-arena-blocked a { font-weight: 500; color: var(--color-text-main); }
 .kz-arena-table { width: 100%; min-width: 44rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--color-text-main); }
 .kz-arena-table th { padding: 0.75rem 0.75rem; border-bottom: 1px solid var(--kz-line); font-size: 0.8125rem; font-weight: 500; text-align: right; white-space: nowrap; color: var(--color-text-muted); }
@@ -2865,6 +2894,8 @@ html:not(.dark) .kz-quota-card { --ok: #3b9468; --low: #c98a1b; --out: #c4502f; 
 .kz-arena-model > span { min-width: 0; line-height: 1.3; }
 .kz-arena-model b { display: block; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .kz-arena-model small { display: block; font-size: 0.75rem; color: var(--color-text-muted); }
+.kz-arena-model.is-dim { opacity: 0.6; }
+.kz-arena-table .material-symbols-outlined { font-size: 18px; }
 .kz-arena-rate { display: inline-flex; align-items: center; gap: 0.625rem; }
 .kz-arena-rate > i { width: 4rem; height: 5px; overflow: hidden; border-radius: 3px; background-color: color-mix(in srgb, var(--color-text-main) 13%, transparent); }
 .kz-arena-rate > i > i { display: block; height: 100%; border-radius: 3px; background-color: var(--color-text-main); }
@@ -2958,8 +2989,20 @@ html:not(.dark) .kz-quota-card { --ok: #3b9468; --low: #c98a1b; --out: #c4502f; 
 .kz-md :is(th, td) { padding: 0.375rem 0.625rem; border: 1px solid var(--kz-line); text-align: left; }
 @media (max-width: 767px) {
   .kz-arena-setup, .kz-arena-none { padding: 1.25rem; }
+  /* One answer at a time, with a switch that shows what both are doing. */
   .kz-arena-pair { grid-template-columns: minmax(0, 1fr); }
-  .kz-arena-votes .lg-btn { flex: 1 1 40%; }
+  .kz-arena-turn { scroll-margin-top: 3.75rem; }
+  .kz-arena-pair[data-facing="a"] > [data-side="b"], .kz-arena-pair[data-facing="b"] > [data-side="a"] { display: none; }
+  .kz-arena-switch { position: sticky; top: 0; z-index: 9; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--kz-line); border-radius: 14px; background-color: var(--color-surface); }
+  .kz-arena-switch button { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 0.75rem; border-radius: 10px; font-size: 0.875rem; color: var(--color-text-main); }
+  .kz-arena-switch button[aria-pressed="true"] { background-color: var(--kz-act); }
+  .kz-arena-switch b { font-weight: 500; }
+  .kz-arena-answer header .kz-arena-status { display: none; }
+  .kz-arena-votes { grid-template-columns: 1fr 1fr; }
+  .kz-arena-votes > :last-child { grid-row: 1; grid-column: 2; }
+  .kz-arena-ask .lg-btn { flex: 1 1 100%; }
+  .kz-arena-ask > div { padding-inline: 0.625rem; }
+  .kz-arena-history .kz-arena-model > :first-child:not(:last-child) { display: none; }
   .kz-arena-history li { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
   .kz-arena-history li > small { grid-row: 2; grid-column: 1 / -1; }
 }
@@ -4478,8 +4521,9 @@ button.kz-key-fact:hover { color: var(--color-text-main); }
   .kz-arena-table :is(th, td) { padding-inline: 0.3125rem; }
   .kz-arena-table :is(th, td):first-child { width: 1.75rem; padding-left: 0.75rem; }
   .kz-arena-table td:nth-child(2), .kz-arena-table td:nth-child(2) * { overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
-  .kz-arena-table :is(th, td):nth-child(7) { padding-right: 0.75rem; }
-  .kz-arena-table :is(th, td):nth-child(8), .kz-arena-rate > i { display: none; }
+  /* Rank, model, rating, win rate and the button fit; the rest needs width. */
+  .kz-arena-table :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(8)), .kz-arena-rate > i { display: none; }
+  .kz-arena-table :is(th, td):last-child { width: 2.75rem; padding-right: 0.5rem; }
   /* Cached, cache write and latency are in the Detail panel. */
   .kz-details { min-width: 0; }
   .kz-details tr > :is(:nth-child(4), :nth-child(5), :nth-child(7)) { display: none; }
