@@ -297,6 +297,7 @@ func extraProviders() []catalog.Provider {
 		kimchiProvider(),
 		freepiProvider(),
 		freepiAPIProvider(),
+		agentasticProvider(),
 		miniMaxCodeProvider("minimax-code", "mm", "MiniMax Code", "agent.minimax.cn"),
 		miniMaxCodeProvider("minimax-code-global", "mmg", "MiniMax Code (Global)", "agent.minimax.io"),
 		qoderProvider(QoderIntl),

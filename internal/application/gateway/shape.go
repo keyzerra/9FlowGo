@@ -19,6 +19,9 @@ import (
 const (
 	defaultMaxTokens = 64000
 	minToolTokens    = 32000 // below this, tool arguments get cut off
+	// Agentastic spends the whole answer on thinking, so a request that leaves
+	// it fewer than 16 tokens is refused rather than truncated.
+	minAgentasticTokens = 16
 )
 
 // plainExecutors take the translated body as it is; the others shape it
@@ -654,8 +657,23 @@ func (s *ChatService) shapeForModel(p catalog.Provider, src, dst shared.Format, 
 		prepareClaude(p, body)
 	}
 	setMaxTokens(src, dst, client, body, caps)
+	if p.ID == "agentastic" {
+		liftTinyOutputLimit(body)
+	}
 	if p.Custom && dst == shared.FormatOpenAI {
 		jsonSchemaAsPrompt(body)
 	}
 	return body
+}
+
+// liftTinyOutputLimit raises an output limit the provider would refuse to a
+// floor it accepts, in whichever field carries it.
+func liftTinyOutputLimit(body map[string]any) {
+	for _, k := range []string{"max_tokens", "max_output_tokens", "max_completion_tokens"} {
+		if n, present := body[k]; present {
+			if v := number(n); v > 0 && v < minAgentasticTokens {
+				body[k] = float64(minAgentasticTokens)
+			}
+		}
+	}
 }

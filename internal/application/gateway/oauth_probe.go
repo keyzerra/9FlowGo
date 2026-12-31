@@ -45,6 +45,7 @@ var oauthProbes = map[string]probe{
 	"kilocode":    {url: "https://api.kilo.ai/api/profile"},
 	"cline":       {url: "https://api.cline.bot/api/v1/users/me"},
 	"freepi":      {url: "https://api.freepi.ai/me"},
+	"agentastic":  {url: "https://api.agentastic.ai/v1/user", headers: map[string]string{"User-Agent": "agentastic-cli/0.28.1"}},
 	"gitlab":      {url: "https://gitlab.com/api/v4/user"},
 	"kimchi":      {url: "https://api.cast.ai/v1/llm/openai/supported-providers", headers: map[string]string{"User-Agent": "kimchi/0.1.40"}},
 	"muse":        {url: "https://api.meta.ai/v1/models", headers: map[string]string{"x-api-version": "1.0.0"}},

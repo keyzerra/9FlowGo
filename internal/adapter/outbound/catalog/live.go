@@ -4,6 +4,7 @@ package catalog
 // in /v1/models (9router src/shared/utils/selectableModels.js).
 var LiveCatalogs = map[string]bool{
 	"adaption":            true,
+	"agentastic":          true,
 	"agnes":               true,
 	"alicode":             true,
 	"alicode-intl":        true,

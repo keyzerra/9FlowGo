@@ -1,3 +1,10 @@
+# Unreleased
+
+## Features
+- **Agentastic** is a new provider. Sign in with your Agentastic account from its page on Providers, and its models arrive without pasting a key. It answers the OpenAI Responses API, so Claude Code, Codex, and the rest can point at it as they do at any other provider.
+- **Agentastic's free models are the only ones offered by default.** Its list answers with models a paid plan covers, and asking for one of those is refused until the account pays for it. They are switched off on the first listing and appear under "Disabled models", where turning one on keeps it on.
+- **Very short answers from Agentastic are asked for more room.** The provider spends the whole answer on thinking, so a request that leaves it fewer than 16 tokens is refused rather than shortened. 9FlowGo now asks for that many, which is what the "Test" button on a model was hitting.
+
 # v0.1.8 (2026-12-31)
 
 ## Features

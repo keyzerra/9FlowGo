@@ -44,6 +44,8 @@ func (h refreshHTTP) refreshByProvider(ctx context.Context, provider string, cre
 		return h.refreshTraeToken(ctx, creds.RefreshToken)
 	case "cline", "clinepass":
 		return h.refreshClineToken(ctx, provider, creds.RefreshToken)
+	case "agentastic":
+		return h.refreshAgentasticToken(ctx, creds.RefreshToken)
 	case "zed":
 		return h.refreshZedToken()
 	case "qoder", "qoder-cn":

@@ -64,6 +64,10 @@ type ModelsService struct {
 	liveMu sync.Mutex
 	live   map[string]liveModels    // by connection id
 	asking map[string]chan struct{} // closed with the answer
+	// paidHidden remembers a provider whose plan-bound models were already
+	// switched off, so the answer is not written again on every listing.
+	paidMu     sync.Mutex
+	paidHidden map[string]bool
 }
 
 type liveModels struct {

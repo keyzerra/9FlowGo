@@ -540,3 +540,63 @@ func mintNousAgentKey(ctx context.Context, h refreshHTTP, accessToken string) no
 	}
 	return nousAgentKey{AgentKey: keyResp.APIKey, AgentKeyID: keyResp.KeyID, ExpiresAt: keyResp.ExpiresAt}
 }
+
+// ── Agentastic ───────────────────────────────────────────────────────────────
+// Supabase rotates the refresh token, so every renewal has to keep the new one;
+// a used token answers refresh_token_already_used and signing in again is the
+// only way back.
+func (h refreshHTTP) refreshAgentasticToken(ctx context.Context, refreshToken string) *RefreshResult {
+	if refreshToken == "" {
+		return nil
+	}
+	key := "agentastic:" + refreshToken
+	return h.dedup.Do(key, func() *RefreshResult {
+		var tokens map[string]any
+		status, err := h.postJSON(ctx, firstNonEmpty(builtinOAuthByID["agentastic"].tokenUrl,
+			"https://auth.agentastic.ai/auth/v1/token")+"?grant_type=refresh_token",
+			map[string]any{"refresh_token": refreshToken}, &tokens, agentasticHeaders)
+		if err != nil || status >= 400 {
+			if r := unrecoverableRefresh(status, tokens, err); r != nil {
+				return r
+			}
+			return nil
+		}
+		access := strToken(tokens["access_token"])
+		if access == "" {
+			return nil
+		}
+		refresh := strToken(tokens["refresh_token"])
+		if refresh == "" {
+			refresh = refreshToken
+		}
+		secs := int64(60000)
+		if e, ok := numToken(tokens["expires_in"]); ok && e > 0 {
+			secs = e
+		}
+		res := &RefreshResult{Creds: CredentialOps{AccessToken: access, RefreshToken: refresh,
+			ExpiresIn: secs, ExpiresAt: time.Now().Add(time.Duration(secs) * time.Second), HasExpiresAt: true}}
+		return res
+	}, h.now)
+}
+
+// unrecoverableRefresh reports a failure no retry can fix: Supabase answers a
+// spent refresh token rather than a temporary one.
+func unrecoverableRefresh(status int, tokens map[string]any, err error) *RefreshResult {
+	if err == nil && status < 400 {
+		return nil
+	}
+	code := strToken(tokens["error_code"])
+	if code == "" {
+		code = strToken(tokens["error"])
+	}
+	msg := strings.ToLower(strToken(tokens["msg"]) + strToken(tokens["error_description"]) + strToken(tokens["error"]))
+	used := code == "refresh_token_already_used" || strings.Contains(msg, "already used") ||
+		strings.Contains(msg, "refresh_token_not_found")
+	if !used {
+		return nil
+	}
+	if code == "" {
+		code = "refresh_token_already_used"
+	}
+	return &RefreshResult{Error: "unrecoverable_refresh_error", Code: code, Status: status}
+}

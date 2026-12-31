@@ -133,6 +133,48 @@ func (s *ModelsService) Remember(connID, provider string, models any) {
 		s.live = map[string]liveModels{}
 	}
 	s.live[connID] = liveModels{rows: rows, at: time.Now()}
+	s.disablePaidRows(connID, provider, rows)
+}
+
+// disablePaidRows switches off the models a list marks as belonging to a paid
+// plan, once per connection: the plan is a property of the account, so a user
+// who turns one back on keeps it on until the plan changes. A provider that
+// does not say which tier a model is on is left alone.
+func (s *ModelsService) disablePaidRows(connID, provider string, rows []map[string]any) {
+	// Agentastic only: its list answers with models the account's plan does not
+	// cover, and nothing else reports a tier this way.
+	if provider != "agentastic" || s.Resolver == nil || s.Resolver.Prefs == nil {
+		return
+	}
+	var paid []string
+	for _, m := range rows {
+		tier, _ := m["access_tier"].(string)
+		off, okOff := m["accessible"].(bool)
+		if (tier != "" && tier != "free") || (okOff && !off) {
+			if id, _ := m["id"].(string); id != "" {
+				paid = append(paid, id)
+			}
+		}
+	}
+	if len(paid) == 0 {
+		return
+	}
+	// Claim the provider first: two listings at once must not write twice.
+	s.paidMu.Lock()
+	if s.paidHidden == nil {
+		s.paidHidden = map[string]bool{}
+	}
+	if s.paidHidden[provider] {
+		s.paidMu.Unlock()
+		return
+	}
+	s.paidHidden[provider] = true
+	s.paidMu.Unlock()
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = s.Resolver.Prefs.Disable(ctx, provider, paid)
+	}()
 }
 
 // AccountCatalogs returns, by provider, the models its account reports in the

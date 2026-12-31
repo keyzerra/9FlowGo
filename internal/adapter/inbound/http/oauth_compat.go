@@ -40,6 +40,7 @@ var compatLoopbacks = map[string]loopbackLogin{
 	"trae":           {addr: "127.0.0.1:0", paths: []string{"/callback", "/auth/callback"}, raw: true},
 	"windsurf":       {addr: "127.0.0.1:0", paths: []string{"/windsurf-auth-callback"}, raw: true},
 	"google-ai-plan": {addr: "127.0.0.1:0", paths: []string{"/oauth2callback", "/callback"}},
+	"agentastic":     {addr: "127.0.0.1:0", paths: []string{"/callback"}},
 }
 
 type oauthSession struct {
@@ -280,7 +281,7 @@ func (s *Server) oauthCompatGet(w http.ResponseWriter, r *http.Request) {
 			"redirectUri": redirect, "flowType": "authorization_code", "callbackPath": firstNonEmptyStr(callbackPathOf(provider), "/callback")})
 	case "start-proxy":
 		if !hasLoop {
-			fail("Proxy only supported for codex/xai/chatgpt/trae/windsurf/zed/google-ai-plan")
+			fail("Proxy only supported for codex/xai/chatgpt/trae/windsurf/zed/google-ai-plan/agentastic")
 			return
 		}
 		l, reason := s.startCompatLoop(provider)
@@ -371,7 +372,7 @@ func (s *Server) oauthCompatPost(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if _, ok := compatLoopbacks[provider]; !ok {
-			fail("register-session only supported for trae/windsurf/zed/google-ai-plan")
+			fail("register-session only supported for providers with a local callback")
 			return
 		}
 		s.oauthLogins.register(state, provider, in.Reconnect)

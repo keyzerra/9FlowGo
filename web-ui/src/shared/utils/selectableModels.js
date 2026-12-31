@@ -51,7 +51,7 @@ export const LIVE_CATALOG_PROVIDERS = [
   "openrouter", "perplexity", "perplexity-agent", "siliconflow", "synthetic", "together",
   "tokenharbor", "vercel-ai-gateway", "volcengine-ark", "xai", "blackbox", "xiaomi-tokenplan",
   "glm", "glm-cn", "kimi", "minimax-code", "minimax-code-global", "opencode-go", "opencode-zen", "opencode", "kilocode", "freepi", "freepi-api", "alitp-intl",
-  "adaption",
+  "adaption", "agentastic",
 ];
 
 const BAD_STATUSES = new Set(["error", "expired", "failed", "invalid"]);

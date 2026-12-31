@@ -137,7 +137,9 @@ var builtinOAuthByID = map[string]builtinOAuth{
 	"qoder-cn": {deviceTokenUrl: "https://openapi.qoder.com.cn/api/v1/deviceToken/poll", userInfoUrl: "https://openapi.qoder.com.cn/api/v1/userinfo", loginUrl: "https://qoder.com.cn/device/selectAccounts", flowType: "device_code"},
 	// New entry: opendesign device flow.
 	"opendesign": {apiBaseUrl: "https://amr-api.open-design.ai/api/v1", userAgent: "open-design-cli/1.0.0", flowType: "device_code"},
-	"freepi": {apiBaseUrl: "https://api.freepi.ai", flowType: "device_code"},
+	"freepi":     {apiBaseUrl: "https://api.freepi.ai", flowType: "device_code"},
+	// Agentastic signs in through a page; see agentastic_login.go.
+	"agentastic": {authorizeUrl: "https://www.agentastic.com/signup", tokenUrl: "https://auth.agentastic.ai/auth/v1/token", flowType: "authorization_code_pkce", codeChallengeMethod: "S256", refreshLeadMs: 300000},
 	// New entry: kimchi browser-token flow.
 	"kimchi": {webAppUrl: "https://app.kimchi.dev", validationUrl: "https://api.cast.ai/v1/llm/openai/supported-providers", userInfoUrl: "https://app.kimchi.dev/api/v1/me", flowType: "browser_token"},
 	// New entry: cursor import-token flow (tokens extracted from local SQLite).

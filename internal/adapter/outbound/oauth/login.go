@@ -125,6 +125,10 @@ func flowCfg(p catalog.Provider) (builtinOAuth, bool) {
 // without an exact handler use the generic pkce/auth-code param set.
 func (c *Client) builtinAuthorizeURL(p catalog.Provider, redirectURI, state, codeChallenge string) (string, error) {
 	b, ok := flowCfg(p)
+	if p.ID == "agentastic" {
+		// The sign-in is a page: the callback rides in agent_callback.
+		return agentasticAuthorizeURL(b.authorizeUrl, redirectURI, state, codeChallenge), nil
+	}
 	if p.ID == "windsurf" {
 		if !ok {
 			return "", fmt.Errorf("provider windsurf has no built-in config")
@@ -304,6 +308,12 @@ func (c *Client) builtinExchangeFlow(ctx context.Context, p catalog.Provider, co
 	case "zed":
 		var l port.OAuthLogin
 		l, err = c.zedExchange(ctx, code, state)
+		if err == nil {
+			richResult = &l
+		}
+	case "agentastic":
+		var l port.OAuthLogin
+		l, err = c.agentasticExchange(ctx, b, code, redirectURI, verifier)
 		if err == nil {
 			richResult = &l
 		}

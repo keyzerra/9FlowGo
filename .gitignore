@@ -15,3 +15,7 @@
 # alat ukur
 /bench/bench
 /bench/results/
+
+# panduan lokal untuk agen AI, tidak ikut GitHub
+AGENTS.md
+CLAUDE.md

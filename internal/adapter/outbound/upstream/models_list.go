@@ -134,7 +134,9 @@ func (e *HTTPExecutor) listModels(ctx context.Context, call port.UpstreamCall) (
 			continue
 		}
 		entry := map[string]any{"id": id, "name": firstNonEmpty(str(m, "display_name"), str(m, "displayName"), str(m, "name"), id)}
-		for _, k := range []string{"context_length", "owned_by", "created"} {
+		// access_tier tells a plan-bound list from the rest; some providers
+		// answer with one it cannot serve.
+		for _, k := range []string{"context_length", "owned_by", "created", "access_tier", "accessible"} {
 			if v, ok := m[k]; ok {
 				entry[k] = v
 			}

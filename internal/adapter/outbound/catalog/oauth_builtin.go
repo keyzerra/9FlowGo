@@ -58,6 +58,10 @@ var builtinOAuthByID = map[string]builtinOAuth{
 	"glm":                 {tokenURL: "https://api.z.ai", deviceURL: "https://zcode.z.ai/api/v1/oauth/cli/init", flow: flowDevice},
 	"kilocode":            {tokenURL: "https://api.kilo.ai", deviceURL: "https://api.kilo.ai/api/device-auth/codes", flow: flowDevice},
 	"freepi":              {tokenURL: "https://api.freepi.ai/auth/token", deviceURL: "https://api.freepi.ai/auth/github/device", flow: flowDevice},
+	// Agentastic's sign-in is a page rather than an OAuth endpoint, so its
+	// authorize URL is built in outbound/oauth and its exchange uses
+	// grant_type=pkce.
+	"agentastic": {authorizeURL: "https://www.agentastic.com/signup", tokenURL: "https://auth.agentastic.ai/auth/v1/token", flow: flowCodePKCE},
 	// Custom-flow providers fully ported in outbound/oauth (item 1): add here so
 	// the embedded first-party config is exposed at the catalog level too.
 	"qoder":          {tokenURL: "https://openapi.qoder.sh/api/v1/deviceToken/poll", deviceURL: "https://openapi.qoder.sh/api/v1/deviceToken/poll", flow: flowDevice},

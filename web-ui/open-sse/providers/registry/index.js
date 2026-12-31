@@ -160,6 +160,7 @@ import p163 from "./freepi-api.js";
 import p164 from "./tagflow.js";
 import p165 from "./adaption.js";
 import p166 from "./system-duo.js";
+import p167 from "./agentastic.js";
 export default [
   p0,
   p1,
@@ -320,4 +321,5 @@ export default [
   p164,
   p165,
   p166,
+  p167,
 ];
