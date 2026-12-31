@@ -1,4 +1,4 @@
-# Unreleased
+# v0.1.8 (2026-12-31)
 
 ## Features
 - **Fastest** is a new strategy for combos. 9FlowGo measures how long each model takes, from the first word to the writing speed, and starts a new conversation with the fastest one. A conversation stays on its model, which keeps the prompt cache, unless that model fails or another is more than twice as fast. Each combo shows the times it measured. They are measured again after a restart, so the first conversations try each model once.
