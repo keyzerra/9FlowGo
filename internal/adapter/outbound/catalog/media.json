@@ -4350,6 +4350,93 @@
     }
   },
   {
+    "id": "adaption",
+    "alias": "adaption",
+    "name": "Adaption",
+    "category": "apikey",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm"
+    ],
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "name": "GLM 5.3 Flash",
+        "kind": ""
+      },
+      {
+        "id": "glm-5.2",
+        "name": "GLM 5.2",
+        "kind": ""
+      },
+      {
+        "id": "deepseek-v4.1-flash-1017",
+        "name": "DeepSeek V4.1 Flash",
+        "kind": ""
+      },
+      {
+        "id": "qwen4-35b-a3b",
+        "name": "Qwen 4 35B A3B",
+        "kind": ""
+      },
+      {
+        "id": "qwen3.5-397b",
+        "name": "Qwen 3.5 397B",
+        "kind": ""
+      },
+      {
+        "id": "gemma-4-31b-it",
+        "name": "Gemma 4 31B",
+        "kind": ""
+      },
+      {
+        "id": "gemma-4-26b-a4b-it",
+        "name": "Gemma 4 26B A4B",
+        "kind": ""
+      },
+      {
+        "id": "nemotron-SEA-LION-v4.8-120b-a12b",
+        "name": "Nemotron SEA-LION v4.8 120B",
+        "kind": ""
+      },
+      {
+        "id": "qwen-SEA-LION-v5-397b-a17b-plus",
+        "name": "Qwen SEA-LION v5 397B Plus",
+        "kind": ""
+      }
+    ]
+  },
+  {
+    "id": "system-duo",
+    "alias": "system-duo",
+    "name": "System Duo (vLLM-SR)",
+    "category": "freeTier",
+    "authType": "apikey",
+    "noAuth": false,
+    "serviceKinds": [
+      "llm",
+      "systemone"
+    ],
+    "models": [
+      {
+        "id": "vllm-sr/auto",
+        "name": "Auto",
+        "kind": ""
+      },
+      {
+        "id": "vllm-sr/mobius-1-flash",
+        "name": "MOBIUS-1 Flash",
+        "kind": "systemone"
+      },
+      {
+        "id": "vllm-sr/mobius-1",
+        "name": "MOBIUS-1",
+        "kind": "systemone"
+      }
+    ]
+  },
+  {
     "id": "tagflow",
     "alias": "tagflow",
     "name": "TagFlow AI",

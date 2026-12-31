@@ -17,6 +17,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -102,6 +103,20 @@ func (e *HTTPExecutor) send(ctx context.Context, call port.UpstreamCall, req *ht
 		return nil, proxyFailure(err, call.Proxy)
 	}
 	return resp, err
+}
+
+// statesItsWait are providers whose Retry-After is the exact wait. The others
+// keep the growing backoff of 9router, which knows neither of these two.
+var statesItsWait = map[string]bool{"adaption": true, "system-duo": true}
+
+// retryAfterTime reads a Retry-After header, in seconds or as a date; zero when
+// there is none.
+func retryAfterTime(v string, now time.Time) time.Time {
+	if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {
+		return now.Add(time.Duration(n) * time.Second)
+	}
+	t, _ := http.ParseTime(v)
+	return t
 }
 
 // upstreamResponse wraps an http.Response as a port.UpstreamResponse.
@@ -219,6 +234,9 @@ func (e *HTTPExecutor) executeOnce(ctx context.Context, call port.UpstreamCall) 
 		RetryAfter:  resp.Header.Get("Retry-After"),
 		Body:        resp.Body,
 	}
+	if resp.StatusCode == http.StatusTooManyRequests && statesItsWait[call.Provider.ID] {
+		out.ResetsAt = retryAfterTime(out.RetryAfter, time.Now())
+	}
 	if call.Provider.Executor == catalog.ExecutorBedrock && call.Stream && resp.StatusCode < 400 {
 		out.Body = eventStreamToSSE(resp.Body)
 		out.ContentType = "text/event-stream"
@@ -269,9 +287,22 @@ func newRequest(ctx context.Context, rawURL string, call port.UpstreamCall) (*ht
 	if call.Provider.ID == "muse" && call.Bearer {
 		req.Header.Set("x-api-version", "1.0.0") // subscription keys only
 	}
+	applySystemDuoSession(req, call)
 	applyClaudeCliVersion(req)
 	applyClaudeHeaders(req, call)
 	return req, nil
+}
+
+// applySystemDuoSession names the conversation, so that System Duo's router
+// stays with the model at work. The id is hashed, and left out when the client
+// sends none: the router then goes by how the conversation starts.
+func applySystemDuoSession(req *http.Request, call port.UpstreamCall) {
+	if call.Provider.ID != "system-duo" {
+		return
+	}
+	if id := ExtractClientSessionID(call.ClientHeaders, nil, "", true); id != "" {
+		req.Header.Set("X-Session-Id", sha16(id))
+	}
 }
 
 // applyClaudeHeaders mirrors applyClaudeRequestHeaders from claudeCloaking.js.

@@ -354,6 +354,22 @@ export const PROVIDER_CAPABILITIES = {
     "accounts/fireworks/models/kimi-k3p1-pro": VISION_1M_CAPS,
     "accounts/fireworks/models/minimax-m3p1-flash": VIDEO_1M_CAPS,
   },
+  "adaption": {
+    // Windows and images from its docs; levels measured, it answers 400 to others.
+    "glm-5.3-flash": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingCanDisable: false, thinkingLevels: FULL_EFFORT, contextWindow: 1048576, maxOutput: 32768 },
+    "glm-5.2": { reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 786432, maxOutput: 32768 },
+    "deepseek-v4.1-flash-1017": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: OPTIONAL_SPARSE_EFFORT, contextWindow: 1048576, maxOutput: 32768 },
+    "qwen4-35b-a3b": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: QWEN_EFFORT, contextWindow: 1048576, maxOutput: 32768 },
+    "qwen3.5-397b": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 131072, maxOutput: 32768 },
+    "gemma-4-31b-it": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 256000, maxOutput: 32768 },
+    "gemma-4-26b-a4b-it": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 256000, maxOutput: 32768 },
+    "nemotron-SEA-LION-v4.8-120b-a12b": { reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 262144, maxOutput: 32768 },
+    "qwen-SEA-LION-v5-397b-a17b-plus": { vision: true, reasoning: true, thinkingFormat: "openai", thinkingLevels: ["none", ...FULL_EFFORT], contextWindow: 262144, maxOutput: 32768 },
+  },
+  "system-duo": {
+    // It chooses the thinking level itself, so none is offered.
+    "vllm-sr/auto": { vision: true, contextWindow: 1000000, maxOutput: 32000 },
+  },
   "tagflow": {
     // From its own /v1/models.
     "tagflow-code-27b": { vision: true, reasoning: true, thinkingFormat: "openai", contextWindow: 262144 },

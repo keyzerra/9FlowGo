@@ -18,7 +18,7 @@ dengan OpenAI sebagai format poros.
 | `GET /v1beta/models` | Daftar model untuk klien Gemini |
 | `POST /v1beta/models/{model}:generateContent` / `:streamGenerateContent?alt=sse` | Gemini (key juga lewat `?key=`) |
 | `POST /v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions` | media (OpenAI-compatible) |
-| `POST /v1/systemone` | System One (decision model) passthrough: Cloudflare Workers AI (`cloudflare-ai`, option `accountId`), Ollama Cloud (`ollama-cloud`) |
+| `POST /v1/systemone` | System One (decision model) passthrough: Cloudflare Workers AI (`cloudflare-ai`, option `accountId`), Ollama Cloud (`ollama-cloud`), System Duo (`system-duo`) |
 | `POST /v1/videos/generations\|edits\|extensions`, `GET /v1/videos/{id}` | video |
 | `POST /v1/search`, `POST /v1/web/fetch` | web search / fetch |
 | `GET /v1/audio/voices`, `GET /v1/models/info`, `POST /v1/responses/compact` | daftar suara TTS, info model, compact |

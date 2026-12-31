@@ -459,6 +459,10 @@ func (s *Server) describeModels(provider string, models any) {
 		}
 		id, _ := m["id"].(string)
 		caps := s.ModelAdmin.Caps.Caps(provider, id)
+		// What the provider reports is better than what the name suggests.
+		if n, ok := m["context_length"].(float64); ok && n > 0 && m["contextLength"] == nil {
+			m["contextLength"] = n
+		}
 		for k, v := range map[string]any{"contextLength": caps["contextWindow"], "isVL": caps["vision"] == true,
 			"isReasoning": caps["reasoning"] == true} {
 			if _, set := m[k]; !set && v != nil {

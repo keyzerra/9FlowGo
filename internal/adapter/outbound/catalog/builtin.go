@@ -247,6 +247,13 @@ var systemOne = map[string]struct {
 			{ID: "jev-1.13-free", Name: "Jev 1.13 Free", Kind: catalog.KindSystemOne},
 		},
 	},
+	"system-duo": {
+		url: "https://app.vllm-sr.ai/v1/systemone",
+		models: []catalog.Model{
+			{ID: "vllm-sr/mobius-1-flash", Name: "MOBIUS-1 Flash", Kind: catalog.KindSystemOne},
+			{ID: "vllm-sr/mobius-1", Name: "MOBIUS-1", Kind: catalog.KindSystemOne},
+		},
+	},
 }
 
 // applySystemOne attaches the System One endpoint, its headers and its

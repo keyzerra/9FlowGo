@@ -5,12 +5,18 @@
 - **Answer first** in Token Saver: replies begin with the answer, in normal sentences and without small talk or a recap. It is easier to read than Caveman, and the two take turns.
 - **Caveman** uses the text of its version 3. It now protects words like "not" and "only", keeps error messages and code exact, and writes warnings, questions and anything saved to a file in full sentences.
 - **MCP servers for OpenCode** can be added, turned off and removed on its page in CLI Tools, without opening OpenCode: online ones by URL, or a program on your computer. Those you added in OpenCode are listed too. OpenCode 2 notices a change within seconds. MCPs of a single project are not shown.
+- **Battle Model Arena** shows what each model is doing: waiting, thinking or writing, for how many seconds, and its latest thoughts. Both always answered at the same time, but two silent columns looked as if one waited for the other. Models and prompt are now in one place, long answers scroll in their own column so that both and the vote stay on the screen, a battle can end without a vote, the ranking starts a battle with any model, and a phone shows one answer at a time with a switch.
+- **Adaption** is a new provider with nine open models, among them GLM 5.3 Flash, GLM 5.2, Qwen 4 and DeepSeek V4.1 Flash. It needs an API key, and usage is paid with Adaption credits.
+- **System Duo**, the free service of vLLM Semantic Router, is a new provider. `vllm-sr/auto` picks an open model for each request, and two MOBIUS-1 decision models answer at `/v1/systemone`. It is for research and evaluation only, and what you send is stored and used to train models.
+- If you had added one of these two as a custom provider with the prefix `adaption` or `system-duo`, give yours another prefix: the name now belongs to the built-in one.
 - **Skills** can be installed in your coding tools with `npx skills add keyzerra/9FlowGo`. The command is on the Skills page.
 
 ## Fixes
 - **OpenCode and Kilo Code** take about a third of the room. npm fetched the program for four kinds of Linux system, some 900 MB, of which one is used. Update an installed one to free the space.
 - **CLI Tools** no longer shows the settings of a tool, or calls it connected, while its program is not installed. Settings left by an earlier installation used to be enough for that.
 - **Settings** changed at almost the same moment are all kept. The later change used to undo the one before it.
+- **The ranking in the arena** is readable on a phone. Model names were squeezed to one letter a line.
+- **Context window** of a model is taken from the provider when it reports one, also under the names `max_input_tokens` and `max_model_len`. The list of a custom provider used to show a guess from the model's name.
 
 # v0.1.7 (2026-12-30)
 

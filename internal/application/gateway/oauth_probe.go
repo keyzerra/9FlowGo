@@ -312,6 +312,7 @@ func callSecret(p catalog.Provider, conn *connection.Connection) string {
 
 // keyURLs answer 200 to a valid API key and spend nothing.
 var keyURLs = map[string]string{
+	"adaption":          "https://api.prod.adaptionlabs.ai/api/v1/models",
 	"agnes":             "https://apihub.agnes-ai.com/v1/models",
 	"api-airforce":      "https://api.airforce/v1/models",
 	"atria":             "https://api.atria-asi.ai/v1/models",
@@ -356,6 +357,7 @@ var keyURLs = map[string]string{
 	"sensenova-intl":    "https://token.sensenova.ai/v1/models",
 	"siliconflow":       "https://api.siliconflow.com/v1/models",
 	"synthetic":         "https://api.synthetic.new/v2/quotas",
+	"system-duo":        "https://app.vllm-sr.ai/pt/api/keys/self", // its model list is open to all
 	"tagflow":           "https://api.tagflow-ai.com/v1/models",
 	"tencent":           "https://api.hunyuan.cloud.tencent.com/v1/models",
 	"tinyfish":          "https://api.search.tinyfish.ai/usage?limit=1",

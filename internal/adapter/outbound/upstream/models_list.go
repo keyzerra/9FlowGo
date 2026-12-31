@@ -139,6 +139,13 @@ func (e *HTTPExecutor) listModels(ctx context.Context, call port.UpstreamCall) (
 				entry[k] = v
 			}
 		}
+		// Anthropic and some OpenAI compatible servers, vLLM among them, have
+		// their own names for the context window.
+		for _, k := range []string{"max_input_tokens", "max_model_len"} {
+			if n, ok := m[k].(float64); ok && n > 0 && entry["context_length"] == nil {
+				entry["context_length"] = n
+			}
+		}
 		out = append(out, entry)
 	}
 	return jsonResult(map[string]any{"data": out})

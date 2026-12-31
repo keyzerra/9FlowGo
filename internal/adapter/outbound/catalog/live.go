@@ -3,6 +3,7 @@ package catalog
 // LiveCatalogs are the providers whose own model list replaces the built-in one
 // in /v1/models (9router src/shared/utils/selectableModels.js).
 var LiveCatalogs = map[string]bool{
+	"adaption":            true,
 	"agnes":               true,
 	"alicode":             true,
 	"alicode-intl":        true,
