@@ -12,9 +12,10 @@ import (
 // spec says where a tool comes from. Exactly one source is set.
 type spec struct {
 	npm string // package on registry.npmjs.org, run with our own Node.js
-	// oneBuild: npm would fetch the builds for every kind of processor and C
-	// library, four on Linux. Left out, its own script gets the one that runs here.
-	oneBuild bool
+	// oneBuild lists the systems where the package's own script fetches the one
+	// build that runs here. npm would bring the builds for every kind of processor
+	// and C library, four on Linux, so there they are left out.
+	oneBuild []string
 	github   *release
 	devin    bool   // Cognition's manifest with checksums
 	hermes   bool   // the project's own installer
@@ -45,11 +46,12 @@ var specs = map[string]spec{
 	"claude": {npm: "@anthropic-ai/claude-code", bins: []string{"claude"}, env: []string{"DISABLE_AUTOUPDATER=1"}},
 	"codex":  {npm: "@openai/codex", bins: []string{"codex"}},
 	// Version 2 moved here from "opencode-ai", which stays at 1.x.
-	"opencode":   {npm: "@opencode/cli", oneBuild: true, bins: []string{"opencode"}},
-	"openclaw":   {npm: "openclaw", bins: []string{"openclaw"}},
-	"droid":      {npm: "droid", bins: []string{"droid"}},
-	"cline":      {npm: "cline", bins: []string{"cline"}},
-	"kilo":       {npm: "@kilocode/cli", oneBuild: true, bins: []string{"kilo", "kilocode"}, leftovers: []string{".cache/kilo/bin"}},
+	"opencode": {npm: "@opencode/cli", oneBuild: []string{"linux", "darwin", "windows"}, bins: []string{"opencode"}},
+	"openclaw": {npm: "openclaw", bins: []string{"openclaw"}},
+	"droid":    {npm: "droid", bins: []string{"droid"}},
+	"cline":    {npm: "cline", bins: []string{"cline"}},
+	// On Windows its script fetches nothing.
+	"kilo":       {npm: "@kilocode/cli", oneBuild: []string{"linux", "darwin"}, bins: []string{"kilo", "kilocode"}, leftovers: []string{".cache/kilo/bin"}},
 	"amp":        {npm: "@ampcode/cli", bins: []string{"amp"}},
 	"qwen":       {npm: "@qwen-code/qwen-code", bins: []string{"qwen"}},
 	"grok-build": {npm: "@xai-official/grok", bins: []string{"grok"}},

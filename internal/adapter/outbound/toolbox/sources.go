@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -118,7 +119,7 @@ func (m *Manager) npmInstall(ctx context.Context, id string, s spec, dir string)
 		return "", nil, err
 	}
 	args := []string{npm, "install", s.npm + "@latest", "--no-audit", "--no-fund", "--loglevel=http"}
-	if s.oneBuild {
+	if slices.Contains(s.oneBuild, m.GOOS) {
 		args = append(args, "--omit=optional")
 		// The script downloads to the temporary folder. In here it counts for the
 		// progress, and the program is moved instead of copied.
